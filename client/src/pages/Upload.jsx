@@ -393,8 +393,7 @@ export default function Upload() {
           </div>
 
           <div className="lg:col-span-9 grid grid-cols-1 md:grid-cols-2 gap-8">
-            
-            {/* Resume & Level */}
+
             <div className="space-y-8">
               <section className="card p-6 border-transparent hover:border-primary-100 dark:hover:border-primary-900/50">
                 <h2 className="text-xl font-bold text-slate-900 dark:text-white mb-6 flex items-center gap-3">
