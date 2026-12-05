@@ -30,6 +30,9 @@ const questionResultSchema = new mongoose.Schema({
 })
 
 const testSessionSchema = new mongoose.Schema({
+  // Sessions created while logged in are linked to the account that owns them.
+  // Guest sessions leave this undefined so the existing no-signup flow works.
+  user:            { type: mongoose.Schema.Types.ObjectId, ref: 'User', index: true },
   resumeText:      String,
   resumeSummary:   String,
   resumeSkills:    [String],

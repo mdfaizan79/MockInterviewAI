@@ -1,5 +1,6 @@
 import express from 'express'
 import cors from 'cors'
+import cookieParser from 'cookie-parser'
 import dotenv from 'dotenv'
 import mongoose from 'mongoose'
 import path from 'path'
@@ -11,6 +12,10 @@ dotenv.config()
 import resumeRoutes  from './routes/resume.js'
 import testRoutes    from './routes/test.js'
 import resultsRoutes from './routes/results.js'
+import authRoutes    from './routes/auth.js'
+import profileRoutes from './routes/profile.js'
+import historyRoutes from './routes/history.js'
+import { attachUser } from './middleware/auth.js'
 
 const __filename = fileURLToPath(import.meta.url)
 const __dirname  = path.dirname(__filename)
@@ -20,6 +25,7 @@ const app  = express()
 const PORT = process.env.PORT || 5001
 
 app.disable('x-powered-by')
+app.set('trust proxy', 1)
 
 // Allow local development from any port plus any explicitly configured origin.
 const configuredOrigins = (process.env.CLIENT_ORIGIN || '')
@@ -35,13 +41,21 @@ app.use(cors({
     }
     return callback(null, false)
   },
+  credentials: true,
 }))
 app.use(express.json({ limit: '10mb' }))
 app.use(express.urlencoded({ extended: true }))
+app.use(cookieParser())
+
+// Attach req.user when a valid JWT cookie exists. Guest requests continue.
+app.use('/api', attachUser)
 
 // Routes
-app.use('/api/resume', resumeRoutes)
-app.use('/api/test',   testRoutes)
+app.use('/api/auth',    authRoutes)
+app.use('/api/profile', profileRoutes)
+app.use('/api/history', historyRoutes)
+app.use('/api/resume',  resumeRoutes)
+app.use('/api/test',    testRoutes)
 app.use('/api/results', resultsRoutes)
 
 app.get('/api/health', (_, res) => res.json({

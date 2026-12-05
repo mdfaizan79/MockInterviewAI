@@ -1,5 +1,6 @@
 import { GoogleGenerativeAI } from '@google/generative-ai'
 import TestSession from '../models/TestSession.js'
+import { ownsSession } from '../middleware/auth.js'
 
 const ALLOWED_TYPES = ['mcq', 'true_false', 'fill_blank', 'short_answer', 'code_output']
 const DIFFICULTIES = ['easy', 'medium', 'hard']
@@ -324,6 +325,7 @@ Quality rules:
     }
 
     const session = await TestSession.create({
+      user: req.user?._id,
       resumeText: typeof resumeText === 'string' ? resumeText.substring(0, 8000) : '',
       resumeSummary: asText(resumeSummary),
       resumeSkills: asStringList(resumeSkills),
@@ -376,9 +378,35 @@ Quality rules:
 export const getSession = async (req, res) => {
   try {
     const session = await TestSession.findById(req.params.sessionId)
-      .select('-questions.correctAnswer -questions.explanation -questions.whyOthersWrong -results -improvementPlan')
     if (!session) return res.status(404).json({ success: false, message: 'Session not found' })
-    res.json({ success: true, session })
+
+    if (!ownsSession(session, req.user)) {
+      return res.status(403).json({ success: false, message: 'This interview belongs to another account.' })
+    }
+
+    const questions = (session.questions || []).map(q => ({
+      id: q.id,
+      question: q.question,
+      type: q.type,
+      tech: q.tech,
+      difficulty: q.difficulty,
+      options: q.options,
+    }))
+
+    res.json({
+      success: true,
+      session: {
+        _id:            session._id,
+        status:         session.status,
+        candidateName:  session.candidateName,
+        selectedStacks: session.selectedStacks,
+        level:          session.level,
+        questionCount:  session.questionCount,
+        timeLimit:      session.timeLimit,
+        createdAt:      session.createdAt,
+        questions,
+      },
+    })
   } catch (error) {
     console.error('Get session error:', error)
     res.status(500).json({ success: false, message: 'Server error' })
@@ -396,6 +424,9 @@ export const submitTest = async (req, res) => {
 
     const session = await TestSession.findById(req.params.sessionId)
     if (!session) return res.status(404).json({ success: false, message: 'Session not found' })
+    if (!ownsSession(session, req.user)) {
+      return res.status(403).json({ success: false, message: 'This interview belongs to another account.' })
+    }
     if (session.status === 'evaluated') {
       return res.json({ success: true, message: 'Already evaluated', sessionId: session._id })
     }
@@ -429,8 +460,11 @@ export const submitTest = async (req, res) => {
 // @route GET /api/test/:sessionId/status
 export const getStatus = async (req, res) => {
   try {
-    const session = await TestSession.findById(req.params.sessionId).select('status evaluationError')
+    const session = await TestSession.findById(req.params.sessionId).select('status evaluationError user')
     if (!session) return res.status(404).json({ success: false, message: 'Not found' })
+    if (!ownsSession(session, req.user)) {
+      return res.status(403).json({ success: false, message: 'This interview belongs to another account.' })
+    }
     res.json({
       success: true,
       status: session.status,
@@ -602,16 +636,16 @@ Keep it encouraging, specific, and actionable. Use bullet points. Plain text, no
     }
 
     const badges = []
-    if (diffPct.easy?.pct === 100) badges.push({ emoji: '🏆', title: 'Flawless on Easy', desc: 'Got all easy questions right' })
-    if (percentage >= 90) badges.push({ emoji: '🎯', title: 'Sharpshooter', desc: 'Scored 90%+ overall' })
-    if (percentage >= 80) badges.push({ emoji: '🔥', title: 'Interview Ready', desc: 'Scored 80%+ — you can crack interviews' })
+    if (diffPct.easy?.pct === 100) badges.push({ kind: 'easy-perfect', emoji: '🏆', title: 'Flawless on Easy', desc: 'Got all easy questions right' })
+    if (percentage >= 90) badges.push({ kind: 'sharpshooter', emoji: '🎯', title: 'Sharpshooter', desc: 'Scored 90%+ overall' })
+    if (percentage >= 80) badges.push({ kind: 'interview-ready', emoji: '🔥', title: 'Interview Ready', desc: 'Scored 80%+ — you can crack interviews' })
     const averageTime = questions.length ? totalTimeTaken / questions.length : 0
     if (averageTime > 0 && averageTime < 45) {
-      badges.push({ emoji: '⚡', title: 'Speed Demon', desc: 'Average under 45 seconds per question' })
+      badges.push({ kind: 'speed-demon', emoji: '⚡', title: 'Speed Demon', desc: 'Average under 45 seconds per question' })
     }
     const perfectCategories = Object.entries(catPct).filter(([, value]) => value.pct === 100)
     if (perfectCategories.length > 0) {
-      badges.push({ emoji: '⭐', title: `${perfectCategories[0][0]} Expert`, desc: `100% on ${perfectCategories[0][0]} questions` })
+      badges.push({ kind: 'category-expert', tech: perfectCategories[0][0], emoji: '⭐', title: `${perfectCategories[0][0]} Expert`, desc: `100% on ${perfectCategories[0][0]} questions` })
     }
 
     session.results = {

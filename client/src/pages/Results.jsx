@@ -12,6 +12,11 @@ import {
 } from 'recharts'
 import { resultsAPI, messageFrom } from '../services/api'
 import ThemeToggle from '../components/ThemeToggle'
+import UserMenu from '../components/UserMenu'
+import StickerBadge from '../components/StickerBadge'
+import { useAuth } from '../context/AuthContext'
+import { downloadReport } from '../utils/downloadReport'
+import { celebrateScore } from '../utils/confetti'
 
 const ScoreRing = ({ pct, size = 140 }) => {
   const sw = 12
@@ -210,12 +215,15 @@ const QuestionReviewCard = ({ q, index }) => {
 export default function Results() {
   const { sessionId } = useParams()
   const navigate      = useNavigate()
+  const { user }      = useAuth()
   const [data, setData]     = useState(null)
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState('')
   const [evalNote, setEvalNote] = useState('')
   const [filter, setFilter] = useState('all')
+  const [downloading, setDownloading] = useState(false)
   const reportRef = useRef()
+  const celebratedRef = useRef(false)
 
   useEffect(() => {
     let active = true
@@ -270,6 +278,40 @@ export default function Results() {
     poll = setInterval(fetchResults, 2000)
     return () => { active = false; clearInterval(poll) }
   }, [sessionId])
+
+  // Celebrate strong scores once per session. The helper respects
+  // prefers-reduced-motion and skips the animation entirely.
+  useEffect(() => {
+    if (!data || celebratedRef.current) return
+    const percentage = Number(data.results?.percentage) || 0
+    if (percentage >= 80) {
+      celebratedRef.current = true
+      celebrateScore(percentage)
+    }
+  }, [data])
+
+  const handleDownload = () => {
+    if (!data || downloading) return
+    setDownloading(true)
+    // Give the button a frame to show its loading state before jsPDF runs.
+    setTimeout(() => {
+      try {
+        downloadReport({
+          session: data.session,
+          results: data.results,
+          questions: data.questions,
+          improvementPlan: data.improvementPlan,
+          badges: data.badges,
+          user,
+        })
+      } catch (error) {
+        console.error('Report download failed:', error)
+        alert('Could not generate the PDF. Please try again.')
+      } finally {
+        setDownloading(false)
+      }
+    }, 30)
+  }
 
   if (loadError) return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex flex-col items-center justify-center gap-4 p-6 text-center">
@@ -329,6 +371,7 @@ export default function Results() {
           <span className="font-semibold text-slate-900 dark:text-white text-sm">Mock Interview Results</span>
           <div className="flex items-center gap-2">
             <ThemeToggle />
+            <UserMenu />
             <button
               onClick={() => {
                 try {
@@ -337,7 +380,7 @@ export default function Results() {
                   alert('Score copied to clipboard!')
                 } catch { alert('Copy score manually') }
               }}
-              className="btn-ghost text-xs py-1.5 px-3 flex items-center gap-1.5"
+              className="btn-ghost text-xs py-1.5 px-3 flex items-center gap-1.5 hidden sm:inline-flex"
             >
               <Share2 className="w-3.5 h-3.5" /> Share
             </button>
@@ -355,6 +398,17 @@ export default function Results() {
               {session.selectedStacks?.join(' + ')} · {session.level} Level · {session.candidateName || 'Candidate'}
             </p>
             <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Mock Interview Results</h1>
+            <div className="mt-2">
+              {session.savedToAccount ? (
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-900/20 text-emerald-600 dark:text-emerald-400 text-[11px] font-bold">
+                  <CheckCircle className="w-3.5 h-3.5" /> Saved to your history
+                </span>
+              ) : (
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 text-[11px] font-bold">
+                  👤 Guest report · <button onClick={() => navigate('/login', { state: { from: `/results/${sessionId}` } })} className="text-primary-600 dark:text-primary-400 hover:underline">log in</button> before your next interview to save it
+                </span>
+              )}
+            </div>
           </div>
 
           <div className="flex flex-col items-center gap-4 mb-6">
@@ -384,24 +438,22 @@ export default function Results() {
 
           {/* Badges */}
           {badges?.length > 0 && (
-            <div className="flex flex-wrap justify-center gap-3">
-              {badges.map((b, i) => (
-                <div key={i} className="flex items-center gap-2 px-3 py-2 bg-amber-50 border border-amber-100 rounded-xl text-sm">
-                  <span className="text-lg">{b.emoji}</span>
-                  <div>
-                    <p className="font-semibold text-amber-800 text-xs">{b.title}</p>
-                    <p className="text-amber-600 text-xs">{b.desc}</p>
-                  </div>
-                </div>
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-5 justify-items-center pt-2 pb-4">
+              {badges.map((badge, index) => (
+                <StickerBadge key={`${badge.kind || badge.title}-${index}`} badge={badge} index={index} size={92} />
               ))}
             </div>
           )}
 
           <div className="flex flex-wrap justify-center gap-3 mt-5">
-            <button onClick={() => navigate('/upload')} className="btn-primary flex items-center gap-2">
+            <button onClick={handleDownload} disabled={downloading} className="btn-primary flex items-center gap-2">
+              {downloading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}
+              {downloading ? 'Preparing PDF…' : 'Download Report'}
+            </button>
+            <button onClick={() => navigate('/upload')} className="btn-secondary flex items-center gap-2">
               <RefreshCw className="w-4 h-4" /> New Test
             </button>
-            <button onClick={() => navigate(`/upload`)} className="btn-secondary flex items-center gap-2">
+            <button onClick={() => navigate('/upload')} className="btn-ghost flex items-center gap-2">
               🎯 Focus on Weak Areas
             </button>
           </div>
@@ -528,7 +580,11 @@ export default function Results() {
 
         {/*─ CTA ──*/}
         <div className="flex flex-wrap gap-3 pb-8">
-          <button onClick={() => navigate('/upload')} className="btn-primary flex items-center gap-2">
+          <button onClick={handleDownload} disabled={downloading} className="btn-primary flex items-center gap-2">
+            {downloading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}
+            {downloading ? 'Preparing PDF…' : 'Download Report'}
+          </button>
+          <button onClick={() => navigate('/upload')} className="btn-secondary flex items-center gap-2">
             <RefreshCw className="w-4 h-4" /> Retake Same Test
           </button>
           <button onClick={() => navigate('/upload')} className="btn-secondary flex items-center gap-2">

@@ -7,6 +7,7 @@ import {
 } from 'lucide-react'
 import { resumeAPI, testAPI, messageFrom } from '../services/api'
 import ThemeToggle from '../components/ThemeToggle'
+import UserMenu from '../components/UserMenu'
 
 
 const STACKS = {
@@ -372,7 +373,10 @@ export default function Upload() {
               <span className="font-bold text-slate-900 dark:text-white text-base">Setup Interview</span>
             </div>
           </div>
-          <ThemeToggle />
+          <div className="flex items-center gap-2">
+            <ThemeToggle />
+            <UserMenu />
+          </div>
         </div>
       </nav>
 

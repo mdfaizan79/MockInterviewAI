@@ -58,6 +58,16 @@
     -webkit-backdrop-filter: blur(12px);
     border: 1px solid var(--glass-border);
   }
+  .skeleton {
+    @apply bg-slate-200/70 dark:bg-slate-800/70;
+    background-image: linear-gradient(100deg, transparent 20%, rgba(255,255,255,.35) 50%, transparent 80%);
+    background-size: 200% 100%;
+    animation: shimmer 1.6s linear infinite;
+    border-radius: 0.75rem;
+  }
+  .dark .skeleton {
+    background-image: linear-gradient(100deg, transparent 20%, rgba(148,163,184,.12) 50%, transparent 80%);
+  }
   .input {
     @apply w-full px-4 py-3 border-2 border-slate-200 rounded-xl bg-white text-slate-900
            placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent
@@ -114,7 +124,12 @@
 .animate-drift { animation: drift 7s ease-in-out infinite; }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: .01ms !important;
+  }
 }
 
 /* Code blocks */
@@ -125,7 +140,7 @@
 
 /* Scrollbar */
 ::-webkit-scrollbar { width: 6px; }
-::-webkit-scrollbar-track { @apply bg-slate-100; }
+::-webkit-scrollbar-track { @apply bg-slate-100 dark:bg-slate-900; }
 ::-webkit-scrollbar-thumb { background: #6366f1; border-radius: 99px; }
 
 /* Selection */

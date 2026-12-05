@@ -32,6 +32,23 @@ After the interview, MockAI evaluates the answers using **Google Gemini AI** and
 
 # ✨ Features
 
+## 🔐 Accounts, Profile & History
+
+- Passwordless login with email **or** mobile number via a 6-digit OTP
+- Nodemailer (SMTP) for email, MSG91 or Twilio for SMS
+- Development mode prints the OTP to the server console (never sent to the browser)
+- Hashed OTPs, 5-minute expiry, 5 attempts, resend cooldown and rate limiting
+- JWT stored in an httpOnly cookie, with logout
+- Profile page: avatar, skills, total tests, average/best score, progress chart and badges
+- Interview history with date, technologies and score
+- Sessions are linked to the logged-in user and only visible to that user
+- Branded PDF report download with scores, strengths, weak areas, improvement plan and badges
+- Guest interviews still work — logging in is optional
+
+See **[AUTH_PROFILE_SETUP.md](./AUTH_PROFILE_SETUP.md)** for provider setup and the full testing checklist.
+
+---
+
 ## 📄 Resume Analysis
 
 - Upload PDF Resume
@@ -291,6 +308,13 @@ Result Dashboard
 | Method | Endpoint | Description |
 |---------|----------|-------------|
 | GET | `/api/health` | Server Status |
+| POST | `/api/auth/request-otp` | Send an OTP to an email or mobile number |
+| POST | `/api/auth/verify-otp` | Verify OTP and set the auth cookie |
+| GET | `/api/auth/me` | Current user (or `null`) |
+| POST | `/api/auth/logout` | Clear the auth cookie |
+| PATCH | `/api/auth/profile` | Update name, avatar and skills |
+| GET | `/api/profile` | Profile stats, progress and badges |
+| GET | `/api/history` | Paginated interview history for the user |
 | POST | `/api/resume/parse` | Parse Resume |
 | POST | `/api/test/generate` | Generate Interview |
 | GET | `/api/test/:id` | Fetch Questions |
@@ -351,7 +375,41 @@ MONGO_URI=your_mongodb_uri
 GEMINI_API_KEY=your_gemini_key
 
 GEMINI_MODEL=gemini-2.5-flash
+
+# Auth
+JWT_SECRET=replace_with_a_long_random_string
+JWT_EXPIRES_IN=7d
+AUTH_COOKIE_NAME=mockai_token
+AUTH_COOKIE_DAYS=7
+COOKIE_SECURE=false
+COOKIE_SAMESITE=lax
+
+# OTP
+OTP_TTL_MINUTES=5
+OTP_MAX_ATTEMPTS=5
+OTP_RESEND_SECONDS=30
+OTP_SECRET=
+NODE_ENV=development
+
+# Email OTP
+SMTP_HOST=
+SMTP_PORT=587
+SMTP_SECURE=false
+SMTP_USER=
+SMTP_PASS=
+MAIL_FROM=MockAI <no-reply@mockai.local>
+
+# SMS OTP: msg91 | twilio | console
+SMS_PROVIDER=console
+MSG91_AUTH_KEY=
+MSG91_TEMPLATE_ID=
+TWILIO_ACCOUNT_SID=
+TWILIO_AUTH_TOKEN=
+TWILIO_FROM=
 ```
+
+`SMS_PROVIDER=console` (and no SMTP host) keeps local development working without
+paid providers — the OTP is printed in the server console.
 
 ---
 
@@ -365,6 +423,8 @@ GEMINI_MODEL=gemini-2.5-flash
 - Framer Motion
 - Recharts
 - Axios
+- jsPDF
+- canvas-confetti
 
 ## Backend
 
@@ -376,6 +436,9 @@ GEMINI_MODEL=gemini-2.5-flash
 - Mammoth
 - dotenv
 - cors
+- cookie-parser
+- jsonwebtoken
+- nodemailer
 
 ---
 
@@ -390,6 +453,12 @@ GEMINI_MODEL=gemini-2.5-flash
 ✔ MongoDB secured
 
 ✔ Environment variables protected
+
+✔ OTPs hashed (HMAC-SHA256 + salt), expire in 5 minutes and are limited to 5 attempts
+
+✔ JWT stored in an httpOnly cookie; users can only access their own sessions and results
+
+✔ Auth endpoints rate-limited per IP, with a resend cooldown
 
 ---
 

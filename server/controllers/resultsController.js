@@ -1,4 +1,5 @@
 import TestSession from '../models/TestSession.js'
+import { ownsSession } from '../middleware/auth.js'
 
 // @desc  Get full results for a session
 // @route GET /api/results/:sessionId
@@ -6,6 +7,10 @@ export const getResults = async (req, res) => {
   try {
     const session = await TestSession.findById(req.params.sessionId)
     if (!session) return res.status(404).json({ success: false, message: 'Session not found' })
+
+    if (!ownsSession(session, req.user)) {
+      return res.status(403).json({ success: false, message: 'This result belongs to another account.' })
+    }
 
     if (session.status === 'failed') {
       return res.json({
@@ -60,6 +65,8 @@ export const getResults = async (req, res) => {
         questionCount:   session.questionCount,
         createdAt:       session.createdAt,
         submittedAt:     session.submittedAt,
+        evaluatedAt:     session.evaluatedAt,
+        savedToAccount:  Boolean(session.user),
       },
       results:         session.results,
       questions:       questionReview,

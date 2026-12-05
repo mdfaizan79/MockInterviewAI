@@ -5,6 +5,7 @@ import {
   Zap, Star, Shield, Clock, Target, Code2, Layers
 } from 'lucide-react'
 import ThemeToggle from '../components/ThemeToggle'
+import UserMenu from '../components/UserMenu'
 
 const TECH_TAGS = [
   'React', 'Vue', 'Angular', 'Next.js', 'Node.js', 'Express', 'Django',
@@ -26,7 +27,7 @@ const FEATURES = [
   { icon: Clock,    title: 'Timed Practice',            desc: 'Real interview pressure with per-question timer and auto-submit' },
   { icon: BarChart2, title: 'Detailed Score Report',   desc: 'Category breakdown, per-question explanations, why others are wrong' },
   { icon: Zap,      title: 'AI Improvement Plan',      desc: '5-day personalized study schedule targeting your exact weak spots' },
-  { icon: Shield,   title: 'No Signup Needed',         desc: 'Guest mode — just upload and test. No account required.' },
+  { icon: Shield,   title: 'Optional Account',       desc: 'Try as a guest, or log in to save history, badges and progress' },
 ]
 
 export default function Landing() {
@@ -45,7 +46,8 @@ export default function Landing() {
           </div>
           <div className="flex items-center gap-3">
             <ThemeToggle />
-            <button onClick={() => navigate('/upload')} className="btn-primary text-sm py-2.5">
+            <UserMenu />
+            <button onClick={() => navigate('/upload')} className="btn-primary text-sm py-2.5 hidden sm:inline-flex">
               Start Free Test
             </button>
           </div>
@@ -227,7 +229,7 @@ export default function Landing() {
          <div className="absolute top-0 left-0 w-full h-full opacity-10 pointer-events-none bg-mesh-gradient" />
         <div className="relative max-w-2xl mx-auto text-center">
           <h2 className="text-4xl font-black text-white mb-6">Ready to Know Where You Stand?</h2>
-          <p className="text-primary-100 text-lg mb-10 opacity-90">No signup. No credit card. Just upload your resume and start.</p>
+          <p className="text-primary-100 text-lg mb-10 opacity-90">Log in to save your progress, or jump straight in as a guest.</p>
           <button
             onClick={() => navigate('/upload')}
             className="px-10 py-5 bg-white text-primary-700 font-bold rounded-2xl text-xl hover:shadow-2xl hover:scale-105 transition-all flex items-center gap-3 mx-auto shadow-xl"

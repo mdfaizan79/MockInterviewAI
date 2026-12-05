@@ -1,10 +1,27 @@
 import axios from 'axios'
 
 // Give slow AI endpoints room to finish, but never spin forever.
-const api = axios.create({ baseURL: '/api', timeout: 180000 })
+// `withCredentials` sends the httpOnly auth cookie (same-origin via Vite proxy).
+const api = axios.create({ baseURL: '/api', timeout: 180000, withCredentials: true })
 
 const messageFrom = (error, fallback) =>
   error?.response?.data?.message || error?.message || fallback
+
+export const authAPI = {
+  requestOtp:    (data) => api.post('/auth/request-otp', data),
+  verifyOtp:     (data) => api.post('/auth/verify-otp', data),
+  me:            ()     => api.get('/auth/me'),
+  logout:        ()     => api.post('/auth/logout'),
+  updateProfile: (data) => api.patch('/auth/profile', data),
+}
+
+export const profileAPI = {
+  get: () => api.get('/profile'),
+}
+
+export const historyAPI = {
+  list: (params) => api.get('/history', { params }),
+}
 
 export const resumeAPI = {
   parse: (formData) => api.post('/resume/parse', formData, {
