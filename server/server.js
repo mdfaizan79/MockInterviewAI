@@ -19,7 +19,23 @@ fs.mkdirSync(path.join(__dirname, 'uploads'), { recursive: true })
 const app  = express()
 const PORT = process.env.PORT || 5001
 
-app.use(cors({ origin: ['http://localhost:5173', 'http://localhost:3000'] }))
+app.disable('x-powered-by')
+
+// Allow local development from any port plus any explicitly configured origin.
+const configuredOrigins = (process.env.CLIENT_ORIGIN || '')
+  .split(',')
+  .map(origin => origin.trim())
+  .filter(Boolean)
+const isLocalOrigin = (origin) => /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)
+
+app.use(cors({
+  origin: (origin, callback) => {
+    if (!origin || isLocalOrigin(origin) || configuredOrigins.includes(origin)) {
+      return callback(null, true)
+    }
+    return callback(null, false)
+  },
+}))
 app.use(express.json({ limit: '10mb' }))
 app.use(express.urlencoded({ extended: true }))
 
@@ -28,11 +44,24 @@ app.use('/api/resume', resumeRoutes)
 app.use('/api/test',   testRoutes)
 app.use('/api/results', resultsRoutes)
 
-app.get('/api/health', (_, res) => res.json({ status: 'ok' }))
+app.get('/api/health', (_, res) => res.json({
+  status: 'ok',
+  database: mongoose.connection.readyState === 1 ? 'connected' : 'disconnected',
+}))
+
+app.get('/', (_, res) => res.json({
+  success: true,
+  message: 'MockAI API is running. See /api/health for status.',
+}))
+
+// Unknown API routes should return JSON instead of Express HTML.
+app.use('/api', (req, res) => {
+  res.status(404).json({ success: false, message: `Route not found: ${req.method} ${req.originalUrl}` })
+})
 
 // Global error handler
 app.use((err, req, res, next) => {
-  console.error(err.stack)
+  console.error(err.stack || err)
   if (err.code === 'LIMIT_FILE_SIZE') {
     return res.status(400).json({ success: false, message: 'File must be under 5MB' })
   }
@@ -40,9 +69,15 @@ app.use((err, req, res, next) => {
 })
 
 // Connect to MongoDB and start
-mongoose.connect(process.env.MONGO_URI || 'mongodb://localhost:27017/mock-interview')
+const mongoUri = process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/mock-interview'
+
+mongoose.connect(mongoUri, { serverSelectionTimeoutMS: 10000 })
   .then(() => {
     console.log('MongoDB connected')
     app.listen(PORT, () => console.log(`Server running on http://localhost:${PORT}`))
   })
-  .catch(err => { console.error('MongoDB connection failed:', err); process.exit(1) })
+  .catch(err => {
+    console.error('MongoDB connection failed:', err.message)
+    console.error('Start MongoDB locally or update MONGO_URI in server/.env.')
+    process.exit(1)
+  })

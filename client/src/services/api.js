@@ -1,6 +1,10 @@
 import axios from 'axios'
 
-const api = axios.create({ baseURL: '/api' })
+// Give slow AI endpoints room to finish, but never spin forever.
+const api = axios.create({ baseURL: '/api', timeout: 180000 })
+
+const messageFrom = (error, fallback) =>
+  error?.response?.data?.message || error?.message || fallback
 
 export const resumeAPI = {
   parse: (formData) => api.post('/resume/parse', formData, {
@@ -18,3 +22,5 @@ export const testAPI = {
 export const resultsAPI = {
   get: (sessionId) => api.get(`/results/${sessionId}`),
 }
+
+export { messageFrom }

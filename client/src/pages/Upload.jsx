@@ -3,9 +3,9 @@ import { useNavigate } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
   UploadCloud, FileText, CheckCircle, Loader2, X, Plus, ChevronRight,
-  Brain, User, Briefcase, GraduationCap, Wrench, Folder, Building2, AlertCircle, ArrowLeft
+  Brain, User, Briefcase, GraduationCap, Wrench, Clock, AlertCircle, ArrowLeft
 } from 'lucide-react'
-import { resumeAPI, testAPI } from '../services/api'
+import { resumeAPI, testAPI, messageFrom } from '../services/api'
 import ThemeToggle from '../components/ThemeToggle'
 
 
@@ -14,7 +14,7 @@ const STACKS = {
   '🟢 Backend':   ['Node.js', 'Express', 'Django', 'FastAPI', 'Spring Boot', 'Go'],
   '🗄️ Database': ['MongoDB', 'MySQL', 'PostgreSQL', 'Redis', 'Elasticsearch'],
   '☁️ DevOps':   ['Docker', 'Kubernetes', 'AWS', 'CI/CD', 'Linux', 'Terraform'],
-  '🐍 Language':  ['Python', 'Java', 'JavaScript', 'TypeScript', 'C++', 'Rust'],
+  '🐍 Language':  ['Python', 'Java', 'JavaScript', 'C++', 'Rust'],
   '🤖 AI/ML':     ['TensorFlow', 'PyTorch', 'Scikit-learn', 'NLP', 'LangChain'],
 }
 
@@ -41,7 +41,20 @@ const TONES = [
 ]
 
 const COUNTS = [10, 15, 20]
-const TIME_PER_Q = 90 
+const TIME_PER_Q_OPTIONS = [60, 90, 120]
+
+const DIFFICULTY_PRESETS = [
+  { id: 'balanced', label: 'Balanced',  sub: '30 / 50 / 20', value: { easy: 30, medium: 50, hard: 20 } },
+  { id: 'easy',     label: 'Easy Focus', sub: '50 / 40 / 10', value: { easy: 50, medium: 40, hard: 10 } },
+  { id: 'hard',     label: 'Hard Focus', sub: '15 / 35 / 50', value: { easy: 15, medium: 35, hard: 50 } },
+]
+
+const normalizeParsedResume = (data) => ({
+  ...data,
+  skills: Array.isArray(data?.skills)
+    ? data.skills.map(s => String(s).trim()).filter(Boolean)
+    : [],
+})
 
 const UploadSection = ({ onParsed }) => {
   const [dragOver, setDragOver]   = useState(false)
@@ -87,11 +100,12 @@ const UploadSection = ({ onParsed }) => {
       const r = await resumeAPI.parse(form)
       clearInterval(stepTimer)
       setSteps([0, 1, 2, 3])
-      setParsed(r.data.data)
-      onParsed(r.data.data)
+      const normalized = normalizeParsedResume(r.data.data)
+      setParsed(normalized)
+      onParsed(normalized)
     } catch (e) {
       clearInterval(stepTimer)
-      setError(e.response?.data?.message || 'Failed to parse resume. Please try again.')
+      setError(messageFrom(e, 'Failed to parse resume. Please try again.'))
       setSteps([])
     } finally {
       setUploading(false)
@@ -101,17 +115,22 @@ const UploadSection = ({ onParsed }) => {
   const onDrop = useCallback((e) => {
     e.preventDefault()
     setDragOver(false)
-    processFile(e.dataTransfer.files[0])
+    const file = e.dataTransfer.files?.[0]
+    if (file) processFile(file)
   }, [])
 
   const removeSkill = (skill) => {
-    setParsed(p => ({ ...p, skills: p.skills.filter(s => s !== skill) }))
-    onParsed({ ...parsed, skills: parsed.skills.filter(s => s !== skill) })
+    if (!parsed) return
+    const updated = { ...parsed, skills: (parsed.skills || []).filter(s => s !== skill) }
+    setParsed(updated)
+    onParsed(updated)
   }
 
   const addSkill = () => {
-    if (newSkill.trim() && !parsed.skills.includes(newSkill.trim())) {
-      const updated = { ...parsed, skills: [...parsed.skills, newSkill.trim()] }
+    const value = newSkill.trim()
+    if (!parsed || !value) { setNewSkill(''); return }
+    if (!(parsed.skills || []).includes(value)) {
+      const updated = { ...parsed, skills: [...(parsed.skills || []), value] }
       setParsed(updated)
       onParsed(updated)
     }
@@ -329,9 +348,10 @@ export default function Upload() {
         level,
         tone,
       })
+      if (!r.data?.sessionId) throw new Error('The server did not return a session. Please try again.')
       navigate(`/test/${r.data.sessionId}`)
     } catch (e) {
-      setGenError(e.response?.data?.message || 'Failed to generate test. Please try again.')
+      setGenError(messageFrom(e, 'Failed to generate test. Please try again.'))
       setGenerating(false)
     }
   }
@@ -483,6 +503,90 @@ export default function Upload() {
                       ))}
                     </div>
                  </div>
+
+                 {/* Question Types */}
+                 <div>
+                    <p className="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-3">Question Types</p>
+                    <div className="flex flex-wrap gap-2">
+                      {Q_TYPES.map(t => {
+                        const active = qTypes.includes(t.id)
+                        return (
+                          <button key={t.id} onClick={() => toggleType(t.id)} title={t.sub}
+                            className={`px-3 py-2 rounded-xl text-xs font-bold border-2 transition-all ${
+                              active
+                                ? 'border-primary-500 bg-primary-600 text-white shadow-lg shadow-primary-500/20'
+                                : 'border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900/50 text-slate-600 dark:text-slate-400 hover:border-primary-200 dark:hover:border-primary-800'
+                            }`}
+                          >
+                            {t.label}
+                          </button>
+                        )
+                      })}
+                    </div>
+                    <p className="text-[10px] text-slate-400 dark:text-slate-500 mt-2 font-medium">Keep at least one selected.</p>
+                 </div>
+
+                 {/* Difficulty Distribution */}
+                 <div>
+                    <p className="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-3">Difficulty Mix</p>
+                    <div className="grid grid-cols-3 gap-2">
+                      {DIFFICULTY_PRESETS.map(p => {
+                        const active = difficulty.easy === p.value.easy
+                          && difficulty.medium === p.value.medium
+                          && difficulty.hard === p.value.hard
+                        return (
+                          <button key={p.id} onClick={() => setDifficulty(p.value)}
+                            className={`p-3 rounded-xl border-2 text-center transition-all ${
+                              active
+                                ? 'border-primary-500 bg-primary-50 dark:bg-primary-900/20'
+                                : 'border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900/50 hover:border-primary-200 dark:hover:border-primary-800'
+                            }`}
+                          >
+                            <span className={`block text-xs font-black ${active ? 'text-primary-700 dark:text-primary-400' : 'text-slate-600 dark:text-slate-400'}`}>{p.label}</span>
+                            <span className="block text-[10px] text-slate-400 mt-0.5">{p.sub}</span>
+                          </button>
+                        )
+                      })}
+                    </div>
+                 </div>
+
+                 {/* Interview Style */}
+                 <div>
+                    <p className="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-3">Interview Style</p>
+                    <div className="grid grid-cols-2 gap-2">
+                      {TONES.map(t => (
+                        <button key={t.id} onClick={() => setTone(t.id)}
+                          className={`px-3 py-2.5 rounded-xl text-xs font-bold border-2 text-left transition-all ${
+                            tone === t.id
+                              ? 'border-primary-500 bg-primary-50 dark:bg-primary-900/20 text-primary-700 dark:text-primary-400'
+                              : 'border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900/50 text-slate-600 dark:text-slate-400 hover:border-primary-200 dark:hover:border-primary-800'
+                          }`}
+                        >
+                          {t.label}
+                        </button>
+                      ))}
+                    </div>
+                 </div>
+
+                 {/* Time per question */}
+                 {timed && (
+                   <div>
+                      <p className="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-3">Time per Question</p>
+                      <div className="flex gap-2">
+                        {TIME_PER_Q_OPTIONS.map(s => (
+                          <button key={s} onClick={() => setTimePerQ(s)}
+                            className={`flex-1 py-2.5 rounded-xl border-2 text-xs font-black transition-all ${
+                              timePerQ === s
+                                ? 'border-primary-500 bg-primary-50 dark:bg-primary-900/20 text-primary-700 dark:text-primary-400'
+                                : 'border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900/50 text-slate-400'
+                            }`}
+                          >
+                            {s}s
+                          </button>
+                        ))}
+                      </div>
+                   </div>
+                 )}
 
                  {/* Timer Toggle */}
                  <div className="flex items-center justify-between p-4 bg-slate-50 dark:bg-slate-900/50 rounded-2xl">

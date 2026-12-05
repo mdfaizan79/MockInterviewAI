@@ -5,7 +5,7 @@ import {
   Clock, Flag, ChevronLeft, ChevronRight, CheckCircle, AlertTriangle,
   Send, Loader2, Eye, EyeOff, AlertCircle, Brain, X
 } from 'lucide-react'
-import { testAPI } from '../services/api'
+import { testAPI, messageFrom } from '../services/api'
 import ThemeToggle from '../components/ThemeToggle'
 
 const DIFF_STYLE = {
@@ -36,8 +36,9 @@ const QuestionCard = ({ q, userAnswer, onAnswer }) => {
 
   const diff = DIFF_STYLE[q.difficulty] || DIFF_STYLE.medium
 
-  const codeMatch = q.question.match(/```[\s\S]*?```/)
-  const questionText = q.question.replace(/```[\s\S]*?```/, '').trim()
+  const rawQuestion = typeof q.question === 'string' ? q.question : ''
+  const codeMatch = rawQuestion.match(/```[\s\S]*?```/)
+  const questionText = rawQuestion.replace(/```[\s\S]*?```/, '').trim()
   const codeContent  = codeMatch ? codeMatch[0].replace(/```\w*\n?/, '').replace(/```/, '') : null
 
   return (
@@ -122,7 +123,7 @@ const QuestionCard = ({ q, userAnswer, onAnswer }) => {
 
 // ── Submit Confirm Modal ─────────────────
 
-const SubmitModal = ({ answered, flagged, total, onCancel, onConfirm, submitting }) => (
+const SubmitModal = ({ answered, flagged, total, onCancel, onConfirm, submitting, error }) => (
   <div className="fixed inset-0 bg-slate-950/40 backdrop-blur-md z-50 flex items-center justify-center p-4">
     <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}
       className="bg-white dark:bg-slate-900 rounded-3xl p-8 max-w-sm w-full shadow-[0_32px_80px_-20px_rgba(0,0,0,0.5)] border border-white dark:border-slate-800 relative overflow-hidden">
@@ -160,6 +161,13 @@ const SubmitModal = ({ answered, flagged, total, onCancel, onConfirm, submitting
           </div>
         )}
       </div>
+
+      {error && (
+        <div className="mb-5 p-3 rounded-2xl bg-red-50 dark:bg-red-900/20 border border-red-100 dark:border-red-900/50 flex items-start gap-2">
+          <AlertCircle className="w-4 h-4 text-red-500 flex-shrink-0 mt-0.5" />
+          <p className="text-xs font-semibold text-red-600 dark:text-red-400 leading-relaxed">{error}</p>
+        </div>
+      )}
 
       <div className="flex flex-col gap-3">
         <button onClick={onConfirm} disabled={submitting}
@@ -236,39 +244,55 @@ export default function Test() {
   const [showSubmit, setShowSubmit] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const [evaluating, setEvaluating] = useState(false)
+  const [submitError, setSubmitError] = useState('')
   const [timerWarning, setTimerWarning] = useState(null)
   const [meta, setMeta]           = useState(null)
   const timerRef = useRef()
+  const pollRef = useRef()
   const startTimeRef = useRef(Date.now())
+  const submittedRef = useRef(false)
+  const submitRef = useRef(null)
 
   useEffect(() => {
+    let active = true
+    setLoading(true)
     testAPI.getSession(sessionId)
       .then(r => {
+        if (!active) return
         const sess = r.data.session
-        setQuestions(sess.questions || [])
+        if (sess.status === 'evaluated' || sess.status === 'failed') {
+          navigate(`/results/${sessionId}`, { replace: true })
+          return
+        }
+        setQuestions(Array.isArray(sess.questions) ? sess.questions : [])
         setMeta({ stacks: sess.selectedStacks, level: sess.level })
         if (sess.timeLimit > 0) {
           setTimeLeft(sess.timeLimit)
           setTimed(true)
         }
       })
-      .catch(() => navigate('/upload'))
-      .finally(() => setLoading(false))
-  }, [sessionId])
+      .catch(() => { if (active) navigate('/upload', { replace: true }) })
+      .finally(() => { if (active) setLoading(false) })
+    return () => { active = false }
+  }, [sessionId, navigate])
 
-  // Timer
+  // Count down once the timer is running. Stop the interval at zero; a
+  // separate effect below submits with the *current* answers.
   useEffect(() => {
-    if (!timed || !timeLeft) return
+    if (!timed || timeLeft <= 0) return
     timerRef.current = setInterval(() => {
-      setTimeLeft(t => {
-        if (t <= 120 && t > 60) setTimerWarning('yellow')
-        if (t <= 60) setTimerWarning('red')
-        if (t <= 1) { clearInterval(timerRef.current); handleAutoSubmit(); return 0 }
-        return t - 1
-      })
+      setTimeLeft(t => (t > 1 ? t - 1 : 0))
     }, 1000)
     return () => clearInterval(timerRef.current)
-  }, [timed])
+  }, [timed, timeLeft > 0]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    if (!timed) { setTimerWarning(null); return }
+    setTimerWarning(timeLeft <= 60 ? 'red' : timeLeft <= 120 ? 'yellow' : null)
+  }, [timed, timeLeft])
+
+  // Clear any running status poll when the page unmounts.
+  useEffect(() => () => clearInterval(pollRef.current), [])
 
   const formatTime = (s) => `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`
 
@@ -294,7 +318,11 @@ export default function Test() {
   }
 
   const handleSubmit = async () => {
+    if (submittedRef.current) return
+    submittedRef.current = true
     setSubmitting(true)
+    setSubmitError('')
+    setShowSubmit(false)
     clearInterval(timerRef.current)
     try {
       const elapsed = Math.round((Date.now() - qStartTime) / 1000)
@@ -312,28 +340,54 @@ export default function Test() {
         })),
         totalTimeTaken: totalTime,
       })
-      setShowSubmit(false)
       setEvaluating(true)
-      
 
+      const startedAt = Date.now()
+      const maxWaitMs = 5 * 60 * 1000
       const poll = setInterval(async () => {
+        if (Date.now() - startedAt > maxWaitMs) {
+          clearInterval(poll)
+          pollRef.current = null
+          submittedRef.current = false
+          setEvaluating(false)
+          setSubmitting(false)
+          setSubmitError('Evaluation is taking too long. Please try again or check the server logs.')
+          setShowSubmit(true)
+          return
+        }
         try {
           const s = await testAPI.getStatus(sessionId)
-          if (s.data.status === 'evaluated') {
+          const status = s.data?.status
+          if (status === 'evaluated' || status === 'failed') {
             clearInterval(poll)
-            navigate(`/results/${sessionId}`)
+            pollRef.current = null
+            navigate(`/results/${sessionId}`, { replace: true })
           }
-        } catch { clearInterval(poll); navigate(`/results/${sessionId}`) }
+        } catch {
+          clearInterval(poll)
+          pollRef.current = null
+          navigate(`/results/${sessionId}`, { replace: true })
+        }
       }, 2000)
-    } catch {
+      pollRef.current = poll
+    } catch (e) {
+      submittedRef.current = false
       setSubmitting(false)
+      setEvaluating(false)
+      setSubmitError(messageFrom(e, 'Could not submit your test. Please try again.'))
+      setShowSubmit(true)
     }
   }
 
-  const handleAutoSubmit = () => {
-    setShowSubmit(true) // Show modal briefly then auto-submit
-    setTimeout(handleSubmit, 3000)
-  }
+  // Keep a stable reference for the time-up effect so it always submits the
+  // latest answers instead of the state captured when the timer started.
+  submitRef.current = handleSubmit
+
+  useEffect(() => {
+    if (timed && timeLeft === 0 && questions.length > 0 && !loading) {
+      submitRef.current?.()
+    }
+  }, [timed, timeLeft, questions.length, loading])
 
   if (loading) return (
     <div className="min-h-screen bg-[#fcfcff] dark:bg-slate-950 flex items-center justify-center transition-colors duration-300">
@@ -552,6 +606,7 @@ export default function Test() {
           onCancel={() => !submitting && setShowSubmit(false)}
           onConfirm={handleSubmit}
           submitting={submitting}
+          error={submitError}
         />
       )}
     </div>

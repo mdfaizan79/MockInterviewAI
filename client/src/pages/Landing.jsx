@@ -11,7 +11,7 @@ const TECH_TAGS = [
   'FastAPI', 'Spring Boot', 'MongoDB', 'MySQL', 'PostgreSQL', 'Redis',
   'Docker', 'Kubernetes', 'AWS', 'Linux', 'Python', 'Java', 'TypeScript',
   'Go', 'Rust', 'TensorFlow', 'PyTorch', 'GraphQL', 'REST APIs', 'Git',
-  'CI/CD', 'Microservices', 'Kafka', 'Redis', 'Elasticsearch',
+  'CI/CD', 'Microservices', 'Kafka', 'Elasticsearch',
 ]
 
 const STEPS = [

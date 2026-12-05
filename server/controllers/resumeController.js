@@ -9,12 +9,39 @@ const getModel = () => {
 }
 
 const parseJSON = (text) => {
-  const cleaned = text.trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '')
+  const cleaned = String(text || '').trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '')
   const start = cleaned.indexOf('{')
   const end = cleaned.lastIndexOf('}')
   if (start < 0 || end < start) throw new Error('The AI returned an invalid resume analysis. Please try again.')
   return JSON.parse(cleaned.slice(start, end + 1))
 }
+
+const withTimeout = (promise, ms, message) => new Promise((resolve, reject) => {
+  const timer = setTimeout(() => reject(new Error(message)), ms)
+  timer.unref?.()
+  promise.then(
+    value => { clearTimeout(timer); resolve(value) },
+    error => { clearTimeout(timer); reject(error) },
+  )
+})
+
+const asText = (value, fallback = '') =>
+  typeof value === 'string' && value.trim() ? value.trim() : fallback
+
+const asList = (value) =>
+  Array.isArray(value)
+    ? value.map(item => String(item).trim()).filter(Boolean)
+    : []
+
+const normalizeResumeData = (parsed) => ({
+  name:       asText(parsed?.name, 'Not detected'),
+  experience: asText(parsed?.experience, 'Not detected'),
+  education:  asText(parsed?.education, 'Not detected'),
+  skills:     asList(parsed?.skills),
+  projects:   Number.isFinite(Number(parsed?.projects)) ? Number(parsed.projects) : 0,
+  companies:  asList(parsed?.companies),
+  summary:    asText(parsed?.summary, 'A candidate profile was extracted from the uploaded resume.'),
+})
 
 const extractText = async (file) => {
   const ext = path.extname(file.originalname).toLowerCase()
@@ -74,8 +101,12 @@ Rules:
 - projects should be the count of projects found
 - companies should list all work experience companies`
 
-    const result = await getModel().generateContent(prompt)
-    const parsed = parseJSON(result.response.text())
+    const result = await withTimeout(
+      getModel().generateContent(prompt),
+      60000,
+      'The AI took too long to analyze this resume. Please try again.',
+    )
+    const parsed = normalizeResumeData(parseJSON(result.response.text()))
 
     res.json({
       success: true,

@@ -61,7 +61,12 @@ const testSessionSchema = new mongoose.Schema({
   },
   improvementPlan: String,
   badges:          [mongoose.Schema.Types.Mixed],
-  status: { type: String, enum: ['configured', 'in_progress', 'submitted', 'evaluated'], default: 'configured' },
+  status: {
+    type: String,
+    enum: ['configured', 'in_progress', 'submitted', 'evaluated', 'failed'],
+    default: 'configured',
+  },
+  evaluationError: String,
   createdAt:   { type: Date, default: Date.now },
   submittedAt: Date,
   evaluatedAt: Date,

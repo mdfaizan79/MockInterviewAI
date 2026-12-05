@@ -7,38 +7,50 @@ export const getResults = async (req, res) => {
     const session = await TestSession.findById(req.params.sessionId)
     if (!session) return res.status(404).json({ success: false, message: 'Session not found' })
 
-    if (session.status !== 'evaluated') {
+    if (session.status === 'failed') {
+      return res.json({
+        success: true,
+        status: 'failed',
+        message: session.evaluationError || 'The evaluation failed. Please start a new interview.',
+      })
+    }
+
+    if (session.status !== 'evaluated' || !session.results) {
       return res.json({ success: true, status: session.status, message: 'Still evaluating…' })
     }
 
+    const questionResults = session.results.questionResults || []
+    const userAnswers = session.userAnswers || []
+
     // Build full Q&A review with answers and explanations
-    const questionReview = session.questions.map((q, i) => {
-      const qResult = session.results.questionResults?.find(r => r.questionId === q.id)
-      const userAns = session.userAnswers?.find(a => a.questionId === q.id)
+    const questionReview = (session.questions || []).map((q) => {
+      const qResult = questionResults.find(r => r.questionId === q.id)
+      const userAns = userAnswers.find(a => a.questionId === q.id)
       return {
-        id:              q.id,
-        question:        q.question,
-        type:            q.type,
-        tech:            q.tech,
-        difficulty:      q.difficulty,
-        options:         q.options,
-        correctAnswer:   q.correctAnswer,
-        userAnswer:      userAns?.answer || null,
-        timeTaken:       userAns?.timeTaken || 0,
-        flagged:         userAns?.flagged || false,
-        correct:         qResult?.correct || false,
-        partialScore:    qResult?.partialScore || 0,
-        aiEvaluation:    qResult?.aiEvaluation || null,
-        explanation:     q.explanation,
-        whyOthersWrong:  q.whyOthersWrong,
+        id:               q.id,
+        question:         q.question,
+        type:             q.type,
+        tech:             q.tech,
+        difficulty:       q.difficulty,
+        options:          q.options,
+        correctAnswer:    q.correctAnswer,
+        userAnswer:       userAns?.answer || null,
+        timeTaken:        userAns?.timeTaken || 0,
+        flagged:          userAns?.flagged || false,
+        correct:          qResult?.correct || false,
+        partialScore:     qResult?.partialScore || 0,
+        aiEvaluation:     qResult?.aiEvaluation || null,
+        explanation:      q.explanation,
+        whyOthersWrong:   q.whyOthersWrong,
         realWorldContext: q.realWorldContext,
-        topicsToStudy:   q.topicsToStudy,
-        resources:       q.resources,
+        topicsToStudy:    q.topicsToStudy,
+        resources:        q.resources,
       }
     })
 
     res.json({
       success: true,
+      status: 'evaluated',
       session: {
         _id:             session._id,
         candidateName:   session.candidateName,
