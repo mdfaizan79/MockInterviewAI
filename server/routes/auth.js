@@ -11,14 +11,24 @@ import { rateLimit } from '../middleware/rateLimit.js'
 
 const router = express.Router()
 
+const isProduction = process.env.NODE_ENV === 'production'
+const requestLimit = Math.max(
+  1,
+  Number(process.env.AUTH_RATE_LIMIT_REQUESTS) || (isProduction ? 10 : 100),
+)
+const verifyLimit = Math.max(
+  1,
+  Number(process.env.AUTH_RATE_LIMIT_VERIFY) || (isProduction ? 30 : 300),
+)
+
 const otpRequestLimiter = rateLimit({
   windowMs: 10 * 60 * 1000,
-  max: 10,
+  max: requestLimit,
   message: 'Too many code requests. Please try again in a few minutes.',
 })
 const otpVerifyLimiter = rateLimit({
   windowMs: 10 * 60 * 1000,
-  max: 30,
+  max: verifyLimit,
   message: 'Too many verification attempts. Please try again in a few minutes.',
 })
 

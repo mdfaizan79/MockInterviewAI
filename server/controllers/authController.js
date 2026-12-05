@@ -4,6 +4,7 @@ import User from '../models/User.js'
 import { httpError } from '../utils/httpError.js'
 import { publicUser } from '../utils/user.js'
 import {
+  OTP_GRACE_MS,
   OTP_MAX_ATTEMPTS,
   OTP_RESEND_SECONDS,
   OTP_TTL_MS,
@@ -67,17 +68,34 @@ export const requestOtp = async (req, res, next) => {
 
     const otp = generateOtp()
     const salt = crypto.randomBytes(16).toString('hex')
+    const expiresAt = new Date(now.getTime() + OTP_TTL_MS + OTP_GRACE_MS)
+
+    // Keep the code that was still usable as the previous code. A resend should
+    // not invalidate a code the user already copied from their inbox or console.
+    const carryPrevious = Boolean(existing?.otpHash && existing.expiresAt > now)
 
     await Otp.findOneAndUpdate(
       { identifier: value },
       {
-        identifier: value,
-        channel,
-        otpHash: hashOtp(otp, salt),
-        salt,
-        attempts: 0,
-        expiresAt: new Date(now.getTime() + OTP_TTL_MS),
-        lastSentAt: now,
+        $set: {
+          identifier: value,
+          channel,
+          otpHash: hashOtp(otp, salt),
+          salt,
+          attempts: 0,
+          expiresAt,
+          lastSentAt: now,
+          ...(carryPrevious
+            ? {
+                previousHash: existing.otpHash,
+                previousSalt: existing.salt,
+                previousExpiresAt: existing.expiresAt,
+              }
+            : {}),
+        },
+        ...(carryPrevious
+          ? {}
+          : { $unset: { previousHash: '', previousSalt: '', previousExpiresAt: '' } }),
       },
       { upsert: true, new: true, setDefaultsOnInsert: true },
     )
@@ -118,11 +136,20 @@ export const verifyOtp = async (req, res, next) => {
     if (!/^\d{6}$/.test(code)) throw httpError('Enter the 6-digit code from your message.')
 
     const record = await Otp.findOne({ identifier: value })
-    if (!record) throw httpError('This code is invalid or has expired. Request a new one.')
+    const now = new Date()
 
-    if (record.expiresAt <= new Date()) {
+    if (!record) {
+      if (process.env.NODE_ENV !== 'production') {
+        console.log(`[OTP] No active code for ${value} — it expired, was already used, or was never requested.`)
+      }
+      throw httpError(
+        `No active code found for ${maskIdentifier(value)}. It may have expired or already been used — request a new code.`,
+      )
+    }
+
+    if (record.expiresAt <= now) {
       await Otp.deleteOne({ _id: record._id })
-      throw httpError('This code has expired. Request a new one.')
+      throw httpError('This code has expired. Tap "Resend code" for a new one.')
     }
 
     if (record.attempts >= OTP_MAX_ATTEMPTS) {
@@ -130,7 +157,15 @@ export const verifyOtp = async (req, res, next) => {
       throw httpError('Too many incorrect attempts. Request a new code.', 429)
     }
 
-    if (!verifyOtpHash(code, record.salt, record.otpHash)) {
+    const matchesCurrent = verifyOtpHash(code, record.salt, record.otpHash)
+    const matchesPrevious = Boolean(
+      record.previousHash &&
+      record.previousSalt &&
+      record.previousExpiresAt > now &&
+      verifyOtpHash(code, record.previousSalt, record.previousHash),
+    )
+
+    if (!matchesCurrent && !matchesPrevious) {
       record.attempts += 1
       await record.save()
       const remaining = Math.max(0, OTP_MAX_ATTEMPTS - record.attempts)

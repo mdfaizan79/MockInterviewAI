@@ -5,6 +5,10 @@ import { httpError } from './httpError.js'
 const isProduction = () => process.env.NODE_ENV === 'production'
 
 export const OTP_TTL_MS = Math.max(1, Number(process.env.OTP_TTL_MINUTES) || 5) * 60 * 1000
+// Accept a code slightly past its advertised lifetime, and let MongoDB keep the
+// document around a little longer than that so the TTL monitor cannot remove it
+// just as someone is typing the last digit.
+export const OTP_GRACE_MS = Math.max(0, Number(process.env.OTP_GRACE_SECONDS) || 60) * 1000
 export const OTP_MAX_ATTEMPTS = Math.max(1, Number(process.env.OTP_MAX_ATTEMPTS) || 5)
 export const OTP_RESEND_SECONDS = Math.max(5, Number(process.env.OTP_RESEND_SECONDS) || 30)
 export const OTP_LENGTH = 6

@@ -13,7 +13,7 @@ adds saved history, profile stats, badges and downloadable reports.
 | Login | Email **or** mobile number + 6-digit OTP. No password. |
 | OTP delivery | Nodemailer (SMTP) for email, MSG91 **or** Twilio (REST) for SMS. |
 | Dev OTP | In development the code is printed to the **server console**. |
-| OTP security | HMAC-SHA256 hash + random salt, 5-minute expiry, 5 attempts, 30-second resend cooldown, per-IP rate limits. |
+| OTP security | HMAC-SHA256 hash + random salt, 5-minute expiry (with a 60-second grace window), 5 attempts, 30-second resend cooldown, per-IP rate limits. The previous code stays valid until its own expiry after a resend. |
 | Session | JWT in an `httpOnly` cookie (`SameSite=Lax`, `Secure` in production). |
 | Profile | Name, emoji/image avatar, email/mobile, skills, total tests, average/best score, progress chart and sticker badges. |
 | History | Every session created while logged in is linked to the user and listed with date, technologies and score. |
@@ -59,7 +59,10 @@ COOKIE_SAMESITE=lax
 OTP_TTL_MINUTES=5
 OTP_MAX_ATTEMPTS=5
 OTP_RESEND_SECONDS=30
+OTP_GRACE_SECONDS=60                          # accept slightly late codes
 OTP_SECRET=                                    # optional; falls back to JWT_SECRET
+AUTH_RATE_LIMIT_REQUESTS=                      # optional; dev default 100 / 10 min
+AUTH_RATE_LIMIT_VERIFY=                        # optional; dev default 300 / 10 min
 
 # Development: prints the OTP to the server console
 NODE_ENV=development
@@ -176,10 +179,10 @@ user are protected by the JWT cookie.
 ### C. OTP rules
 
 - Try a wrong code: the error shows how many attempts remain.
-- Wait for the resend countdown, then resend; the newest code works.
+- Wait for the resend countdown, then resend; both the newest code and the previous one still work until the previous one expires.
 - Request several codes quickly: the API returns `429` with `retryAfter`.
 - After 5 wrong attempts the code is invalidated and a new code is required.
-- The code expires after 5 minutes (`OTP_TTL_MINUTES`).
+- The code expires after 5 minutes (`OTP_TTL_MINUTES`) plus a 60-second grace window (`OTP_GRACE_SECONDS`).
 
 ### D. Profile & history
 

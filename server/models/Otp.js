@@ -13,6 +13,12 @@ const otpSchema = new mongoose.Schema(
     attempts:   { type: Number, default: 0 },
     expiresAt:  { type: Date, required: true, index: { expires: 0 } },
     lastSentAt: { type: Date, default: Date.now },
+    // The code sent before the most recent one stays valid until its own expiry.
+    // Without this, clicking "resend" instantly invalidates the code the user
+    // already copied from their inbox or the dev console.
+    previousHash:      String,
+    previousSalt:      String,
+    previousExpiresAt: Date,
   },
   { timestamps: true },
 )
