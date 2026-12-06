@@ -1,11 +1,13 @@
-import { useState, useRef, useCallback } from 'react'
+import { useState, useRef, useCallback, useMemo, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
   UploadCloud, FileText, CheckCircle, Loader2, X, Plus, ChevronRight,
-  Brain, User, Briefcase, GraduationCap, Wrench, Clock, AlertCircle, ArrowLeft
+  Brain, User, Briefcase, GraduationCap, Wrench, Clock, AlertCircle, ArrowLeft,
+  ShieldCheck, Lock,
 } from 'lucide-react'
 import { resumeAPI, testAPI, messageFrom } from '../services/api'
+import { matchProofSkills, proofCapacity, proofDepthCount, canonicalSkill } from '../utils/skills'
 import ThemeToggle from '../components/ThemeToggle'
 import UserMenu from '../components/UserMenu'
 
@@ -311,11 +313,52 @@ export default function Upload() {
 
   const [generating, setGenerating] = useState(false)
   const [genError, setGenError]     = useState('')
+  const [proofSkills, setProofSkills] = useState([])
+  const [proofTouched, setProofTouched] = useState(false)
+
+  // Skills that are both on the resume and selected for this test.
+  const matchedProofSkills = useMemo(
+    () => matchProofSkills(resumeData?.skills || [], selectedStacks),
+    [resumeData, selectedStacks],
+  )
+  const proofSlots = proofCapacity(qCount)
+  const autoProofSkills = matchedProofSkills.slice(0, proofSlots)
+  const selectedProofSkills = (proofTouched
+    ? proofSkills.filter(skill => matchedProofSkills.some(match => canonicalSkill(match) === canonicalSkill(skill)))
+    : matchedProofSkills
+  ).slice(0, proofSlots)
+  const plannedDepth = proofDepthCount(qCount, (selectedProofSkills.length || autoProofSkills.length) || 1)
+  const generalCount = Math.max(0, qCount - selectedProofSkills.length * proofDepthCount(qCount, selectedProofSkills.length))
+
+  // A new resume starts the proof selection fresh. Changing stacks keeps the
+  // user's explicit choices but drops skills that no longer match.
+  useEffect(() => {
+    setProofTouched(false)
+    setProofSkills([])
+  }, [resumeData])
 
   const toggleStack = (stack) => {
     setSelectedStacks(prev =>
       prev.includes(stack) ? prev.filter(s => s !== stack) : [...prev, stack]
     )
+  }
+
+  const toggleProofSkill = (skill) => {
+    if (!proofTouched) {
+      const base = selectedProofSkills
+      setProofSkills(base.some(item => canonicalSkill(item) === canonicalSkill(skill))
+        ? base.filter(item => canonicalSkill(item) !== canonicalSkill(skill))
+        : base.length >= proofSlots ? base : [...base, skill])
+      setProofTouched(true)
+      return
+    }
+
+    setProofSkills(prev => {
+      const exists = prev.some(item => canonicalSkill(item) === canonicalSkill(skill))
+      if (exists) return prev.filter(item => canonicalSkill(item) !== canonicalSkill(skill))
+      if (prev.length >= proofSlots) return prev
+      return [...prev, skill]
+    })
   }
 
   const toggleType = (t) => {
@@ -342,6 +385,7 @@ export default function Upload() {
         candidateExp:  resumeData.experience,
         candidateEdu:  resumeData.education,
         selectedStacks,
+        proofSkills: selectedProofSkills,
         difficulty,
         questionCount: qCount,
         questionTypes: qTypes,
@@ -484,6 +528,81 @@ export default function Upload() {
                    </motion.div>
                 )}
               </section>
+
+              {/* Resume Proof Score */}
+              {matchedProofSkills.length > 0 && (
+                <motion.section
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  className="card p-6 border-transparent overflow-hidden relative"
+                >
+                  <div className="absolute -top-16 -right-16 w-40 h-40 rounded-full bg-indigo-500/10 blur-2xl pointer-events-none" />
+                  <div className="relative">
+                    <div className="flex items-start justify-between gap-3 mb-2">
+                      <h2 className="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                        <ShieldCheck className="w-5 h-5 text-indigo-500" /> Resume Proof Score
+                      </h2>
+                      <span className="px-2.5 py-1 rounded-full bg-indigo-50 dark:bg-indigo-900/30 text-[10px] font-black uppercase tracking-widest text-indigo-600 dark:text-indigo-300">
+                        {selectedProofSkills.length}/{matchedProofSkills.length}
+                      </span>
+                    </div>
+                    <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed mb-4">
+                      {selectedProofSkills.length > 0
+                        ? `AI will verify these skills with ${plannedDepth} increasingly deep question${plannedDepth > 1 ? 's' : ''} each, then label them Proven, Shaky or Not Shown.`
+                        : `Select the skills you want to prove. Each one gets ${plannedDepth} increasingly deep question${plannedDepth > 1 ? 's' : ''}.`}
+                    </p>
+
+                    <div className="flex flex-wrap gap-2">
+                      {matchedProofSkills.map(skill => {
+                        const active = selectedProofSkills.some(item => canonicalSkill(item) === canonicalSkill(skill))
+                        const atLimit = !active && selectedProofSkills.length >= proofSlots
+                        return (
+                          <button
+                            key={skill}
+                            type="button"
+                            onClick={() => toggleProofSkill(skill)}
+                            disabled={atLimit}
+                            title={atLimit ? `Your test can verify up to ${proofSlots} skills` : skill}
+                            className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold border-2 transition-all ${
+                              active
+                                ? 'border-indigo-500 bg-indigo-600 text-white shadow-lg shadow-indigo-500/20'
+                                : atLimit
+                                  ? 'border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/40 text-slate-300 dark:text-slate-600 cursor-not-allowed'
+                                  : 'border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900/50 text-slate-600 dark:text-slate-400 hover:border-indigo-200 dark:hover:border-indigo-800'
+                            }`}
+                          >
+                            {active ? <CheckCircle className="w-3.5 h-3.5" /> : atLimit ? <Lock className="w-3 h-3 text-slate-300 dark:text-slate-600" /> : <ShieldCheck className="w-3.5 h-3.5" />}
+                            {skill}
+                          </button>
+                        )
+                      })}
+                    </div>
+
+                    {matchedProofSkills.length > proofSlots && (
+                      <p className="mt-3 text-[11px] font-semibold text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-900/20 border border-amber-100 dark:border-amber-900/50 rounded-xl px-3 py-2 leading-relaxed">
+                        Your {qCount}-question test can verify up to {proofSlots} skill{proofSlots > 1 ? 's' : ''}. Pick the ones you most want to prove.
+                      </p>
+                    )}
+
+                    <div className="mt-4 pt-4 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 text-[11px] font-bold">
+                      <span className="text-slate-500 dark:text-slate-400">
+                        {selectedProofSkills.length > 0
+                          ? `${generalCount} general + ${selectedProofSkills.length * proofDepthCount(qCount, selectedProofSkills.length)} resume-proof questions`
+                          : 'No skills selected — this test will only use general questions.'}
+                      </span>
+                      {selectedProofSkills.length > 0 && (
+                        <button
+                          type="button"
+                          onClick={() => { setProofTouched(true); setProofSkills([]) }}
+                          className="text-slate-400 hover:text-red-500 transition-colors"
+                        >
+                          Skip proof questions
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                </motion.section>
+              )}
 
               {/* Advanced Config */}
               <section className="card p-6 border-transparent space-y-6">

@@ -49,6 +49,7 @@ export const downloadReport = ({
   questions = [],
   improvementPlan = '',
   badges = [],
+  skillProofs = [],
   user = null,
 }) => {
   const doc = new jsPDF({ unit: 'mm', format: 'a4', compress: true })
@@ -252,6 +253,35 @@ export const downloadReport = ({
         doc.text(desc, MARGIN + 10, y + 4.4)
       }
       y += desc ? 11 : 8
+    }
+  }
+
+  // ── Resume Proof Score ────────────────────────────────────
+  if (skillProofs.length) {
+    heading('Resume Proof Score')
+    for (const proof of skillProofs.slice(0, 10)) {
+      const label = clean(proof.label || 'Not Shown')
+      const labelColor = label === 'Proven' ? GREEN : label === 'Shaky' ? AMBER : RED
+      const pct = Number(proof.percentage) || 0
+      const correct = Number(proof.correct) || 0
+      const total = Number(proof.total) || 0
+
+      ensure(20)
+      doc.setFillColor(...labelColor)
+      doc.roundedRect(MARGIN, y - 3, 3, 7, 1.2, 1.2, 'F')
+      doc.setFont('helvetica', 'bold')
+      doc.setFontSize(10.5)
+      doc.setTextColor(...INK)
+      doc.text(`${clean(proof.skill)} — ${label}`, MARGIN + 7, y)
+      doc.setFont('helvetica', 'normal')
+      doc.setFontSize(8.5)
+      doc.setTextColor(...labelColor)
+      doc.text(`${pct}% · ${correct}/${total} correct`, MARGIN + 7, y + 4.4)
+      y += 9
+
+      paragraph(proof.reason, { size: 9, color: INK, indent: 7 })
+      if (proof.tip) paragraph(`Tip: ${proof.tip}`, { size: 9, color: PRIMARY, indent: 7 })
+      y += 2.5
     }
   }
 

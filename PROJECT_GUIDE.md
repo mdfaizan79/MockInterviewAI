@@ -177,12 +177,25 @@ The user can choose:
 - Easy, medium, and hard question distribution.
 - Timed or untimed test.
 - Interview style, for example technical or FAANG style.
+- Which resume skills to verify with the Resume Proof Score.
 
 The selected settings and resume details are sent to `POST /api/test/generate`.
+
+#### Resume Proof Score setup
+
+The setup page matches skills detected on the resume against the selected tech stacks. Aliases such as `React.js`/`React` and `Node`/`Node.js` are treated as the same skill.
+
+- An explicit selection is sent as `proofSkills`.
+- When the field is omitted, the server automatically selects every matching skill it can fit.
+- An empty list means the user skipped proof questions.
+- The test keeps 2 general warm-up questions when the total question count allows it, then allocates 3 depth questions per skill if they fit, otherwise 2.
+- At most 6 skills are verified in one test.
 
 ### Step 3: Question generation
 
 The server asks Gemini to create questions based on the selected technologies and level. The full questions, answers, explanations, and learning resources are saved in MongoDB as a `TestSession`.
+
+When Resume Proof skills are selected, the server also generates a dedicated set of questions for each skill. Those questions are tagged with `proofSkill` and `proofDepth` (1 = fundamentals, 2 = applied, 3 = production edge cases). All questions are combined, renumbered, and saved together.
 
 The client receives only the question text and options. Correct answers are intentionally not sent to the browser before submission.
 
@@ -198,7 +211,8 @@ After submission:
 2. Short answers are assessed by Gemini.
 3. Scores are calculated by technology, difficulty, and question type.
 4. Gemini generates a personalized improvement plan.
-5. The result page polls the API until evaluation is complete, then displays the report.
+5. For each Resume Proof skill, the proof questions are scored by depth and the skill is labelled **Proven**, **Shaky**, or **Not Shown**, with a reason and improvement tip.
+6. The result page polls the API until evaluation is complete, then displays the report and animated proof badges.
 
 ## API routes
 

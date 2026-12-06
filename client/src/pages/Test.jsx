@@ -3,7 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
   Clock, Flag, ChevronLeft, ChevronRight, CheckCircle, AlertTriangle,
-  Send, Loader2, Eye, EyeOff, AlertCircle, Brain, X
+  Send, Loader2, Eye, EyeOff, AlertCircle, Brain, X, ShieldCheck
 } from 'lucide-react'
 import { testAPI, messageFrom } from '../services/api'
 import ThemeToggle from '../components/ThemeToggle'
@@ -47,6 +47,11 @@ const QuestionCard = ({ q, userAnswer, onAnswer }) => {
         <span className="badge bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 font-bold uppercase tracking-wider">{TYPE_LABEL[q.type] || q.type}</span>
         <span className={`badge ${diff.cls} font-bold uppercase tracking-wider`}>{diff.label}</span>
         {q.tech && <span className="badge badge-tech font-bold uppercase tracking-wider">{q.tech}</span>}
+        {q.proofSkill && (
+          <span className="badge bg-indigo-50 dark:bg-indigo-900/20 text-indigo-600 dark:text-indigo-300 font-bold uppercase tracking-wider inline-flex items-center gap-1.5 border border-indigo-100 dark:border-indigo-900/50">
+            <ShieldCheck className="w-3.5 h-3.5" /> Proof · {q.proofSkill} · D{q.proofDepth}
+          </span>
+        )}
       </div>
 
       <h2 className="text-xl lg:text-2xl font-bold text-slate-900 dark:text-white leading-relaxed mb-8">

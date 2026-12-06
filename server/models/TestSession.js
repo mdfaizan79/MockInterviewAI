@@ -13,6 +13,10 @@ const questionSchema = new mongoose.Schema({
   realWorldContext: String,
   topicsToStudy:  [String],
   resources:      [String],
+  // Only set on Resume Proof questions. Depth 1 = fundamentals, 2 = applied,
+  // 3 = production edge cases.
+  proofSkill:     String,
+  proofDepth:     Number,
 })
 
 const userAnswerSchema = new mongoose.Schema({
@@ -29,6 +33,18 @@ const questionResultSchema = new mongoose.Schema({
   aiEvaluation: mongoose.Schema.Types.Mixed, // for short answers
 })
 
+const skillProofSchema = new mongoose.Schema({
+  skill:      String,
+  label:      { type: String, enum: ['Proven', 'Shaky', 'Not Shown'] },
+  percentage: Number,
+  correct:    Number,
+  total:      Number,
+  answered:   Number,
+  reason:     String,
+  tip:        String,
+  depthBreakdown: [mongoose.Schema.Types.Mixed],
+}, { _id: false })
+
 const testSessionSchema = new mongoose.Schema({
   // Sessions created while logged in are linked to the account that owns them.
   // Guest sessions leave this undefined so the existing no-signup flow works.
@@ -40,6 +56,8 @@ const testSessionSchema = new mongoose.Schema({
   candidateExp:    String,
   candidateEdu:    String,
   selectedStacks:  [String],
+  // Resume skills the user chose to verify with depth questions.
+  proofSkills:     [String],
   difficulty: {
     easy:   { type: Number, default: 30 },
     medium: { type: Number, default: 50 },
@@ -61,6 +79,7 @@ const testSessionSchema = new mongoose.Schema({
     difficultyScores:  mongoose.Schema.Types.Mixed,
     typeScores:        mongoose.Schema.Types.Mixed,
     questionResults:   [questionResultSchema],
+    skillProofs:       [skillProofSchema],
   },
   improvementPlan: String,
   badges:          [mongoose.Schema.Types.Mixed],

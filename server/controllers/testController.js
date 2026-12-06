@@ -1,9 +1,73 @@
 import { GoogleGenerativeAI } from '@google/generative-ai'
 import TestSession from '../models/TestSession.js'
 import { ownsSession } from '../middleware/auth.js'
+import {
+  canonicalSkill,
+  matchProofSkills,
+  proofCapacity,
+  proofDepthCount,
+} from '../utils/skills.js'
 
 const ALLOWED_TYPES = ['mcq', 'true_false', 'fill_blank', 'short_answer', 'code_output']
 const DIFFICULTIES = ['easy', 'medium', 'hard']
+
+const QUESTION_SCHEMA_EXAMPLE = `[
+  {
+    "id": 1,
+    "question": "What is...",
+    "type": "mcq",
+    "tech": "React",
+    "difficulty": "easy",
+    "options": ["A) ...", "B) ...", "C) ...", "D) ..."],
+    "correctAnswer": "B",
+    "explanation": "Detailed 100-150 word explanation of why the correct answer is correct and educational context",
+    "whyOthersWrong": {
+      "A": "Why A is wrong...",
+      "C": "Why C is wrong...",
+      "D": "Why D is wrong..."
+    },
+    "realWorldContext": "How this concept is used in real production code",
+    "topicsToStudy": ["topic1", "topic2"],
+    "resources": ["Resource name 1", "Resource name 2"]
+  }
+]`
+
+const PROOF_QUESTION_SCHEMA_EXAMPLE = `[
+  {
+    "id": 1,
+    "proofDepth": 1,
+    "question": "What is...",
+    "type": "mcq",
+    "tech": "React",
+    "difficulty": "easy",
+    "options": ["A) ...", "B) ...", "C) ...", "D) ..."],
+    "correctAnswer": "B",
+    "explanation": "Detailed 100-150 word explanation of why the correct answer is correct and educational context",
+    "whyOthersWrong": {
+      "A": "Why A is wrong...",
+      "C": "Why C is wrong...",
+      "D": "Why D is wrong..."
+    },
+    "realWorldContext": "How this concept is used in real production code",
+    "topicsToStudy": ["topic1", "topic2"],
+    "resources": ["Resource name 1", "Resource name 2"]
+  }
+]`
+
+const QUESTION_RULES = `Rules per type:
+- "mcq": options = 4 strings ["A) ...", "B) ...", "C) ...", "D) ..."], correctAnswer = "A"/"B"/"C"/"D"
+- "true_false": options = ["True", "False"], correctAnswer = "True" or "False", whyOthersWrong = null
+- "fill_blank": question has _____ for the blank, options = null, correctAnswer = the exact word/phrase to fill
+- "short_answer": options = null, correctAnswer = ideal answer key points (50-80 words), whyOthersWrong = null
+- "code_output": include code snippet in question using backtick code block, options = 4 strings, correctAnswer = "A"/"B"/"C"/"D"`
+
+const QUESTION_QUALITY_RULES = `Quality rules:
+- Hard questions MUST test real gotchas, edge cases, or deep understanding
+- Never repeat the same concept twice
+- Distribute questions across ALL selected stacks proportionally
+- Questions must be specific to their tech, not generic
+- For fill_blank, the blank must have exactly ONE correct answer
+- Explanations must be educational and mention WHY others are wrong`
 
 const getModel = () => {
   if (!process.env.GEMINI_API_KEY) throw new Error('GEMINI_API_KEY is not configured on the server')
@@ -234,6 +298,101 @@ async function mapLimit(items, limit, fn) {
   return results
 }
 
+// ─── Question generation ────────────────────────────────────
+
+const generateGeneralQuestions = async ({
+  count,
+  stacks,
+  resumeSummary,
+  resumeSkills,
+  level,
+  tone,
+  types,
+  distribution,
+}) => {
+  if (count <= 0) return []
+
+  const easyCount = Math.round((distribution.easy / 100) * count)
+  const mediumCount = Math.round((distribution.medium / 100) * count)
+  const hardCount = Math.max(0, count - easyCount - mediumCount)
+  const background = resumeSummary || `Skills: ${asStringList(resumeSkills).slice(0, 10).join(', ')}`
+
+  const prompt = `You are a senior technical interviewer with 10+ years experience at FAANG companies.
+Generate exactly ${count} interview questions for a ${level} developer.
+
+Tech stacks to cover: ${stacks.join(', ')}
+Candidate background: ${background}
+Interview tone: ${tone}
+Question type distribution (use ONLY these types: ${types.join(', ')}): mix them naturally
+Difficulty: ${easyCount} easy, ${mediumCount} medium, ${hardCount} hard
+
+VERY IMPORTANT: Return ONLY a valid JSON array. No text before or after. No markdown.
+${QUESTION_SCHEMA_EXAMPLE}
+
+${QUESTION_RULES}
+
+${QUESTION_QUALITY_RULES}`
+
+  return parseQuestions(await callGemini(prompt, 180000))
+    .map(normalizeQuestion)
+    .filter(Boolean)
+    .slice(0, count)
+}
+
+const generateProofQuestionsForSkill = async ({
+  skill,
+  count,
+  level,
+  tone,
+  types,
+  resumeSummary,
+}) => {
+  if (count <= 0) return []
+
+  const depthGuide = count >= 3
+    ? `1. Depth 1 — fundamentals: define or identify the core concept.
+2. Depth 2 — applied reasoning: choose an approach, debug a problem, or explain a trade-off.
+3. Depth 3 — production depth: edge cases, performance, security, or gotchas.`
+    : `1. Depth 1 — fundamentals: define or identify the core concept.
+2. Depth 2 — production depth: edge cases, troubleshooting, or trade-offs.`
+
+  const prompt = `You are a senior technical interviewer with 10+ years experience at FAANG companies.
+Create a Resume Proof challenge for a ${level} developer who claims "${skill}" on their resume.
+
+Candidate background: ${resumeSummary || `Claims ${skill}`}
+Interview tone: ${tone}
+Generate exactly ${count} questions for ${skill}. Each question must be deeper than the one before it:
+${depthGuide}
+
+Use ONLY these question types: ${types.join(', ')}.
+Tag each question with "proofDepth" 1..${count} and set "tech": "${skill}".
+Every question must be specifically about ${skill}; do not drift into unrelated stacks.
+
+VERY IMPORTANT: Return ONLY a valid JSON array. No text before or after. No markdown.
+${PROOF_QUESTION_SCHEMA_EXAMPLE}
+
+${QUESTION_RULES}
+
+${QUESTION_QUALITY_RULES}`
+
+  try {
+    const questions = parseQuestions(await callGemini(prompt, 120000))
+      .map(normalizeQuestion)
+      .filter(Boolean)
+      .slice(0, count)
+
+    return questions.map((question, index) => ({
+      ...question,
+      proofSkill: skill,
+      proofDepth: index + 1,
+      tech: question.tech && question.tech !== 'General' ? question.tech : skill,
+    }))
+  } catch (error) {
+    console.error(`Proof generation failed for ${skill}:`, error.message)
+    return []
+  }
+}
+
 // ─── Controllers ────────────────────────────────────────────
 
 // @desc  Generate interview questions and create session
@@ -248,6 +407,7 @@ export const generateTest = async (req, res) => {
       candidateExp,
       candidateEdu,
       selectedStacks,
+      proofSkills,
       difficulty,
       questionCount,
       questionTypes,
@@ -266,59 +426,46 @@ export const generateTest = async (req, res) => {
     const types = normalizeQuestionTypes(questionTypes)
     const secondsLimit = Number.isFinite(Number(timeLimit)) ? Math.max(0, Number(timeLimit)) : 0
 
-    const easyCount = Math.round((distribution.easy / 100) * totalQuestions)
-    const mediumCount = Math.round((distribution.medium / 100) * totalQuestions)
-    const hardCount = Math.max(0, totalQuestions - easyCount - mediumCount)
-
-    const prompt = `You are a senior technical interviewer with 10+ years experience at FAANG companies.
-Generate exactly ${totalQuestions} interview questions for a ${level} developer.
-
-Tech stacks to cover: ${stacks.join(', ')}
-Candidate background: ${resumeSummary || `Skills: ${asStringList(resumeSkills).slice(0, 10).join(', ')}`}
-Interview tone: ${tone}
-Question type distribution (use ONLY these types: ${types.join(', ')}): mix them naturally
-Difficulty: ${easyCount} easy, ${mediumCount} medium, ${hardCount} hard
-
-VERY IMPORTANT: Return ONLY a valid JSON array. No text before or after. No markdown.
-[
-  {
-    "id": 1,
-    "question": "What is...",
-    "type": "mcq",
-    "tech": "React",
-    "difficulty": "easy",
-    "options": ["A) ...", "B) ...", "C) ...", "D) ..."],
-    "correctAnswer": "B",
-    "explanation": "Detailed 100-150 word explanation of why the correct answer is correct and educational context",
-    "whyOthersWrong": {
-      "A": "Why A is wrong...",
-      "C": "Why C is wrong...",
-      "D": "Why D is wrong..."
-    },
-    "realWorldContext": "How this concept is used in real production code",
-    "topicsToStudy": ["topic1", "topic2"],
-    "resources": ["Resource name 1", "Resource name 2"]
-  }
-]
-
-Rules per type:
-- "mcq": options = 4 strings ["A) ...", "B) ...", "C) ...", "D) ..."], correctAnswer = "A"/"B"/"C"/"D"
-- "true_false": options = ["True", "False"], correctAnswer = "True" or "False", whyOthersWrong = null
-- "fill_blank": question has _____ for the blank, options = null, correctAnswer = the exact word/phrase to fill
-- "short_answer": options = null, correctAnswer = ideal answer key points (50-80 words), whyOthersWrong = null
-- "code_output": include code snippet in question using backtick code block, options = 4 strings, correctAnswer = "A"/"B"/"C"/"D"
-
-Quality rules:
-- Hard questions MUST test real gotchas, edge cases, or deep understanding
-- Never repeat the same concept twice
-- Distribute questions across ALL selected stacks proportionally
-- Questions must be specific to their tech, not generic
-- For fill_blank, the blank must have exactly ONE correct answer
-- Explanations must be educational and mention WHY others are wrong`
-
-    const questions = parseQuestions(await callGemini(prompt, 180000))
-      .map(normalizeQuestion)
+    // Decide which resume skills to verify. An explicit empty array means the
+    // user chose not to use Resume Proof; only auto-select when omitted.
+    const resumeSkillList = asStringList(resumeSkills)
+    const matchedProofSkills = matchProofSkills(resumeSkillList, stacks)
+    const capacity = proofCapacity(totalQuestions)
+    const requestedProofSkills = Array.isArray(proofSkills) ? asStringList(proofSkills) : null
+    const selectedProofSkills = (requestedProofSkills === null ? matchedProofSkills : requestedProofSkills)
+      .map(skill => matchedProofSkills.find(match => canonicalSkill(match) === canonicalSkill(skill)))
       .filter(Boolean)
+      .filter((skill, index, list) => list.findIndex(item => canonicalSkill(item) === canonicalSkill(skill)) === index)
+      .slice(0, capacity)
+
+    const depthCount = proofDepthCount(totalQuestions, selectedProofSkills.length)
+    const generalCount = Math.max(0, totalQuestions - selectedProofSkills.length * depthCount)
+
+    // Generate the general warm-up and the per-skill depth questions together.
+    // Each proof skill is isolated, so one failed AI call cannot sink the test.
+    const [generalQuestions, proofGroups] = await Promise.all([
+      generateGeneralQuestions({
+        count: generalCount,
+        stacks,
+        resumeSummary,
+        resumeSkills: resumeSkillList,
+        level,
+        tone,
+        types,
+        distribution,
+      }),
+      mapLimit(selectedProofSkills, 3, skill => generateProofQuestionsForSkill({
+        skill,
+        count: depthCount,
+        level,
+        tone,
+        types,
+        resumeSummary,
+      })),
+    ])
+
+    const questions = [...generalQuestions, ...proofGroups.flat()]
+      .map((question, index) => ({ ...question, id: index + 1 }))
 
     if (!questions.length) {
       throw new Error('The AI did not return any usable questions. Please try again.')
@@ -328,11 +475,12 @@ Quality rules:
       user: req.user?._id,
       resumeText: typeof resumeText === 'string' ? resumeText.substring(0, 8000) : '',
       resumeSummary: asText(resumeSummary),
-      resumeSkills: asStringList(resumeSkills),
+      resumeSkills: resumeSkillList,
       candidateName: asText(candidateName),
       candidateExp: asText(candidateExp),
       candidateEdu: asText(candidateEdu),
       selectedStacks: stacks,
+      proofSkills: selectedProofSkills,
       difficulty: distribution,
       questionCount: questions.length,
       questionTypes: types,
@@ -351,6 +499,8 @@ Quality rules:
       tech: q.tech,
       difficulty: q.difficulty,
       options: q.options,
+      proofSkill: q.proofSkill,
+      proofDepth: q.proofDepth,
     }))
 
     res.json({
@@ -362,6 +512,8 @@ Quality rules:
         total: questions.length,
         stacks,
         level,
+        proofSkills: selectedProofSkills,
+        proofDepth: depthCount,
       },
     })
   } catch (error) {
@@ -391,6 +543,8 @@ export const getSession = async (req, res) => {
       tech: q.tech,
       difficulty: q.difficulty,
       options: q.options,
+      proofSkill: q.proofSkill,
+      proofDepth: q.proofDepth,
     }))
 
     res.json({
@@ -400,6 +554,7 @@ export const getSession = async (req, res) => {
         status:         session.status,
         candidateName:  session.candidateName,
         selectedStacks: session.selectedStacks,
+        proofSkills:    session.proofSkills || [],
         level:          session.level,
         questionCount:  session.questionCount,
         timeLimit:      session.timeLimit,
@@ -477,6 +632,155 @@ export const getStatus = async (req, res) => {
 }
 
 // ─── Internal: evaluate answers asynchronously ───────────────
+
+const buildSkillProofBase = (session, evaluated) => {
+  const requested = asStringList(session.proofSkills)
+  const groups = new Map()
+
+  for (const skill of requested) {
+    groups.set(canonicalSkill(skill), { skill, items: [] })
+  }
+
+  for (const item of evaluated) {
+    const proofSkill = asText(item.question?.proofSkill)
+    if (!proofSkill) continue
+    const key = canonicalSkill(proofSkill)
+    if (!groups.has(key)) groups.set(key, { skill: proofSkill, items: [] })
+    groups.get(key).items.push(item)
+  }
+
+  return [...groups.values()].map(group => {
+    const items = [...group.items].sort((a, b) => {
+      const depthA = Number(a.question?.proofDepth) || 0
+      const depthB = Number(b.question?.proofDepth) || 0
+      return depthA - depthB
+    })
+
+    const total = items.length
+    const answered = items.filter(item => String(item.userAnswer ?? '').trim()).length
+    const correct = items.filter(item => item.correct || Number(item.partialScore) >= 0.8).length
+    const scoreSum = items.reduce((sum, item) => sum + Math.max(0, Number(item.partialScore) || 0), 0)
+    const percentage = total ? Math.round((scoreSum / total) * 100) : 0
+    const deepest = items[items.length - 1]
+    const deepestScore = Number(deepest?.partialScore) || 0
+    const deepestDepth = Number(deepest?.question?.proofDepth) || total || 1
+
+    let label = 'Not Shown'
+    if (total && answered > 0) {
+      if (percentage >= 70 && deepestScore >= 0.7) label = 'Proven'
+      else if (percentage >= 40) label = 'Shaky'
+    }
+
+    const missed = items.filter(item => !(item.correct || Number(item.partialScore) >= 0.8))
+    const missedTopics = [...new Set(
+      missed.flatMap(item => asStringList(item.question?.topicsToStudy)),
+    )].slice(0, 4)
+
+    const reason = (() => {
+      if (!total) return `We couldn't generate proof questions for ${group.skill} in this session.`
+      if (!answered) return `You didn't answer the ${group.skill} proof questions, so there's no evidence yet.`
+      if (label === 'Proven') return `You answered ${correct}/${total} ${group.skill} questions correctly and cleared the deepest one.`
+      if (label === 'Shaky') return `You showed working knowledge of ${group.skill} (${correct}/${total} correct), but the deeper questions exposed gaps.`
+      return `Your ${group.skill} answers (${correct}/${total} correct) didn't show enough depth to verify the claim.`
+    })()
+
+    const tip = (() => {
+      if (missedTopics.length) return `Review ${missedTopics.slice(0, 3).join(', ')} and retry the depth-${deepestDepth} question.`
+      if (label === 'Proven') return `Keep ${group.skill} sharp by revisiting the hardest question and applying it in a small project.`
+      if (label === 'Shaky') return `Re-answer the ${group.skill} questions you missed and practise one production-style exercise.`
+      return `Start with ${group.skill} fundamentals, then build one small feature that uses it before retesting.`
+    })()
+
+    return {
+      skill: group.skill,
+      label,
+      percentage,
+      correct,
+      total,
+      answered,
+      reason,
+      tip,
+      missedTopics,
+      depthBreakdown: items.map((item, index) => ({
+        depth: Number(item.question?.proofDepth) || index + 1,
+        questionId: item.question?.id,
+        correct: Boolean(item.correct),
+        partialScore: Math.round((Number(item.partialScore) || 0) * 100) / 100,
+        answered: Boolean(String(item.userAnswer ?? '').trim()),
+      })),
+    }
+  })
+}
+
+const generateSkillFeedback = async (proofs) => {
+  const feedback = new Map()
+  if (!proofs.length) return feedback
+
+  const payload = proofs.map(proof => ({
+    skill: proof.skill,
+    label: proof.label,
+    percentage: proof.percentage,
+    correct: proof.correct,
+    total: proof.total,
+    answered: proof.answered,
+    missedTopics: proof.missedTopics,
+  }))
+
+  const prompt = `You are a resume-verification coach. For each skill below, write a concise reason (max 25 words) and one actionable improvement tip (max 25 words). Match the given label exactly (Proven, Shaky, or Not Shown). Be specific to the evidence.
+
+Skills:
+${JSON.stringify(payload)}
+
+Return ONLY a valid JSON array:
+[{ "skill": "React", "reason": "...", "tip": "..." }]`
+
+  try {
+    const parsed = parseJSON(await callGemini(prompt, 60000))
+    const list = Array.isArray(parsed)
+      ? parsed
+      : Array.isArray(parsed?.skills)
+        ? parsed.skills
+        : Array.isArray(parsed?.feedback)
+          ? parsed.feedback
+          : []
+
+    for (const item of list) {
+      const key = canonicalSkill(item?.skill)
+      const reason = asText(item?.reason)
+      const tip = asText(item?.tip)
+      if (key && reason && tip) feedback.set(key, { reason, tip })
+    }
+  } catch (error) {
+    console.error('Skill proof feedback generation failed:', error.message)
+  }
+
+  return feedback
+}
+
+const generateImprovementPlan = async ({ session, percentage, catPct, diffPct, weakAreas }) => {
+  try {
+    const planPrompt = `Generate a personalized study plan based on this mock interview performance.
+
+Candidate Level: ${session.level}
+Stacks Tested: ${(session.selectedStacks || []).join(', ')}
+Overall Score: ${percentage}%
+Category Scores: ${JSON.stringify(catPct)}
+Difficulty Scores: ${JSON.stringify(diffPct)}
+Weak Areas: ${weakAreas.join(', ') || 'None — excellent work!'}
+
+Write a structured improvement plan with these exact sections:
+1. 🔴 WEAK AREAS (below 60%) - for each: what to study, why it matters, hours needed, free resource, practice task
+2. 🟡 AVERAGE AREAS (60-79%) - brief improvement notes
+3. 🟢 STRONG AREAS (80%+) - brief congratulation and maintenance tips
+4. 📅 5-DAY STUDY SCHEDULE - specific daily plan
+Keep it encouraging, specific, and actionable. Use bullet points. Plain text, no JSON.`
+
+    return (await callGemini(planPrompt, 120000)).trim()
+  } catch (error) {
+    console.error('Improvement plan generation failed:', error.message)
+    return 'Focus on your weak areas and practice a little every day. Review the explanations for the questions you missed.'
+  }
+}
 
 async function evaluateAnswers(sessionId, answers, totalTimeTaken) {
   try {
@@ -556,7 +860,7 @@ verdict: "correct" | "partial" | "incorrect"`
         partialScore = correct ? 1 : 0
       }
 
-      return { question, correct, partialScore, aiEvaluation }
+      return { question, correct, partialScore, aiEvaluation, userAnswer }
     })
 
     let totalScore = 0
@@ -611,29 +915,17 @@ verdict: "correct" | "partial" | "incorrect"`
       .slice(0, 4)
       .map(([key, value]) => `${key}: ${value.pct}%`)
 
-    let improvementPlan = ''
-    try {
-      const planPrompt = `Generate a personalized study plan based on this mock interview performance.
-
-Candidate Level: ${session.level}
-Stacks Tested: ${(session.selectedStacks || []).join(', ')}
-Overall Score: ${percentage}%
-Category Scores: ${JSON.stringify(catPct)}
-Difficulty Scores: ${JSON.stringify(diffPct)}
-Weak Areas: ${weakAreas.join(', ') || 'None — excellent work!'}
-
-Write a structured improvement plan with these exact sections:
-1. 🔴 WEAK AREAS (below 60%) - for each: what to study, why it matters, hours needed, free resource, practice task
-2. 🟡 AVERAGE AREAS (60-79%) - brief improvement notes
-3. 🟢 STRONG AREAS (80%+) - brief congratulation and maintenance tips
-4. 📅 5-DAY STUDY SCHEDULE - specific daily plan
-Keep it encouraging, specific, and actionable. Use bullet points. Plain text, no JSON.`
-
-      improvementPlan = (await callGemini(planPrompt, 120000)).trim()
-    } catch (error) {
-      console.error('Improvement plan generation failed:', error.message)
-      improvementPlan = 'Focus on your weak areas and practice a little every day. Review the explanations for the questions you missed.'
-    }
+    // Build the deterministic proof verdicts first, then let the AI polish the
+    // reason/tip while the improvement plan is generated in parallel.
+    const proofBase = buildSkillProofBase(session, evaluated)
+    const [improvementPlan, skillFeedback] = await Promise.all([
+      generateImprovementPlan({ session, percentage, catPct, diffPct, weakAreas }),
+      generateSkillFeedback(proofBase),
+    ])
+    const skillProofs = proofBase.map(({ missedTopics, ...proof }) => {
+      const ai = skillFeedback.get(canonicalSkill(proof.skill))
+      return ai ? { ...proof, ...ai } : proof
+    })
 
     const badges = []
     if (diffPct.easy?.pct === 100) badges.push({ kind: 'easy-perfect', emoji: '🏆', title: 'Flawless on Easy', desc: 'Got all easy questions right' })
@@ -657,6 +949,7 @@ Keep it encouraging, specific, and actionable. Use bullet points. Plain text, no
       difficultyScores: diffPct,
       typeScores: typePct,
       questionResults,
+      skillProofs,
     }
     session.improvementPlan = improvementPlan
     session.badges = badges

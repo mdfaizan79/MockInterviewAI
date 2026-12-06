@@ -127,6 +127,28 @@ Timer
 
 ---
 
+## 🛡️ Resume Proof Score
+
+MockAI can verify the skills your resume actually claims to know.
+
+- Skills are matched between your resume and the tech stacks you select for the test.
+- Each selected skill gets **2–3 questions of increasing depth** (fundamentals → applied reasoning → production edge cases).
+- When the test has room, general warm-up questions are kept alongside the depth questions.
+- If the question count cannot cover every matched skill, you choose which skills to verify.
+- Every verified skill is labelled **Proven**, **Shaky**, or **Not Shown**, with a short reason and one improvement tip.
+
+Scoring rules:
+
+| Label | Rule |
+| --- | --- |
+| ✅ Proven | Skill score ≥ 70% **and** the deepest question scored ≥ 70% |
+| 🟡 Shaky | Skill score ≥ 40% |
+| 🔴 Not Shown | Below 40%, unanswered, or no usable questions |
+
+An empty skill selection opts out and generates a normal test.
+
+---
+
 # 🧠 AI Powered Evaluation
 
 MockAI automatically evaluates
@@ -165,6 +187,7 @@ The report contains
 - AI Suggestions
 - Improvement Roadmap
 - Achievement Badges
+- Resume Proof Score badges for claimed skills
 
 ---
 
