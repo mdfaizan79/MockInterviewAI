@@ -133,7 +133,7 @@ export default function Landing() {
               <div className="mt-3 px-3 py-2 bg-amber-50 dark:bg-amber-900/20 border border-amber-100 dark:border-amber-800/50 rounded-xl text-xs text-amber-800 dark:text-amber-300">
                 🤖 <strong>AI Plan:</strong> Focus on MongoDB aggregation pipelines — asked in 90% of backend interviews
               </div>
-              {/* Blur overlay */}
+              
               <div className="absolute inset-0 rounded-3xl bg-gradient-to-t from-white/60 dark:from-slate-900/60 via-transparent to-transparent pointer-events-none" />
             </div>
           </motion.div>
