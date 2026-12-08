@@ -426,7 +426,7 @@ export default function Results() {
   const handleDownload = () => {
     if (!data || downloading) return
     setDownloading(true)
-    // Give the button a frame to show its loading state before jsPDF runs.
+    
     setTimeout(() => {
       try {
         downloadReport({
