@@ -24,9 +24,8 @@ export const historyAPI = {
 }
 
 export const resumeAPI = {
-  parse: (formData) => api.post('/resume/parse', formData, {
-    headers: { 'Content-Type': 'multipart/form-data' },
-  }),
+  // Do NOT set Content-Type manually for FormData; the browser/axios must add the multipart boundary.
+  parse: (formData) => api.post('/resume/parse', formData),
 }
 
 export const testAPI = {

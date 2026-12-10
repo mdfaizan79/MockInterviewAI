@@ -7,8 +7,17 @@
     <meta name="description" content="Upload your resume, AI reads your skills, get a personalized interview test in 30 seconds." />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-    <script type="module" crossorigin src="/assets/index-CfIbQOeR.js"></script>
-    <link rel="stylesheet" crossorigin href="/assets/index-DTJdhoYX.css">
+    <script>
+      // Apply the saved theme before first paint to avoid a flash.
+      try {
+        var saved = localStorage.getItem('theme')
+        document.documentElement.classList.add(saved === 'dark' ? 'dark' : 'light')
+      } catch (e) {
+        document.documentElement.classList.add('light')
+      }
+    </script>
+    <script type="module" crossorigin src="/assets/index--QKFzVOB.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-DAg75Cko.css">
   </head>
   <body>
     <div id="root"></div>

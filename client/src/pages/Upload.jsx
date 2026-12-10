@@ -158,7 +158,7 @@ const UploadSection = ({ onParsed }) => {
             }`}
           >
             <input ref={inputRef} type="file" accept=".pdf,.docx" className="hidden"
-              onChange={e => processFile(e.target.files[0])} />
+              onChange={e => { const file = e.target.files?.[0]; e.target.value = ''; processFile(file) }} />
 
             {uploading ? (
               <div className="flex flex-col items-center gap-3">
@@ -284,7 +284,7 @@ const UploadSection = ({ onParsed }) => {
             </div>
 
             <button
-              onClick={() => { setParsed(null); setSteps([]); onParsed(null) }}
+              onClick={() => { setParsed(null); setSteps([]); setError(''); onParsed(null); if (inputRef.current) inputRef.current.value = '' }}
               className="flex items-center gap-2 text-xs font-bold text-slate-400 hover:text-red-500 transition-colors uppercase tracking-widest"
             >
               <X className="w-3.5 h-3.5" /> Change Resume
