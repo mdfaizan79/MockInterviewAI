@@ -16,6 +16,7 @@ import ErrorBoundary from './components/ErrorBoundary'
 import ProtectedRoute from './components/ProtectedRoute'
 import { AuthProvider } from './context/AuthContext'
 import BackgroundOrbs from './components/visuals/BackgroundOrbs'
+import { ToastProvider } from './components/ui/Toast'
 
 function AnimatedRoutes() {
   const location = useLocation()
@@ -58,9 +59,11 @@ export default function App() {
   return (
     <ErrorBoundary>
       <AuthProvider>
-        <Router>
-          <AnimatedRoutes />
-        </Router>
+        <ToastProvider>
+          <Router>
+            <AnimatedRoutes />
+          </Router>
+        </ToastProvider>
       </AuthProvider>
     </ErrorBoundary>
   )

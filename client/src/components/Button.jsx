@@ -3,11 +3,11 @@ import { motion, useReducedMotion } from 'framer-motion'
 import { Loader2, CheckCircle } from 'lucide-react'
 
 const variants = {
-  primary: 'bg-gradient-to-b from-indigo-500 to-indigo-700 text-white shadow-[0_10px_24px_-10px_rgba(79,70,229,.75),inset_0_1px_0_rgba(255,255,255,.35)] border-indigo-500/40 hover:shadow-[0_16px_30px_-12px_rgba(79,70,229,.85),0_0_0_1px_rgba(129,140,248,.35)]',
-  secondary: 'bg-white/90 dark:bg-white/[0.06] text-slate-800 dark:text-slate-100 border-slate-200/80 dark:border-white/10 shadow-[0_8px_20px_-14px_rgba(15,23,42,.35),inset_0_1px_0_rgba(255,255,255,.8)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,.08)] hover:border-indigo-300/60 dark:hover:border-indigo-400/30',
-  outline: 'bg-transparent text-indigo-700 dark:text-indigo-300 border-indigo-300/70 dark:border-indigo-400/30 hover:bg-indigo-50/70 dark:hover:bg-indigo-500/10',
+  primary: 'text-white border-white/25 shadow-[0_10px_24px_-10px_rgba(124,92,255,.8),inset_0_1px_0_rgba(255,255,255,.35)] hover:shadow-[0_16px_30px_-12px_rgba(59,167,255,.75),inset_0_1px_0_rgba(255,255,255,.4)] bg-[linear-gradient(180deg,rgba(255,255,255,.22),transparent_42%),linear-gradient(135deg,#5B3DF0_0%,#2A6FD0_100%)]',
+  secondary: 'bg-panel/90 dark:bg-white/[0.06] text-ink dark:text-ink-dark border-ink/10 dark:border-white/10 shadow-[0_8px_20px_-14px_rgba(11,16,32,.35),inset_0_1px_0_rgba(255,255,255,.8)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,.08)] hover:border-accent-violet/50 dark:hover:border-accent-blue/40',
+  outline: 'bg-transparent text-primary-700 dark:text-primary-300 border-primary-300/70 dark:border-accent-violet/40 hover:bg-primary-50/80 dark:hover:bg-accent-violet/10',
   danger: 'bg-gradient-to-b from-rose-500 to-rose-700 text-white shadow-[0_10px_24px_-10px_rgba(225,29,72,.7),inset_0_1px_0_rgba(255,255,255,.3)] border-rose-500/40 hover:shadow-[0_16px_30px_-12px_rgba(225,29,72,.8)]',
-  ghost: 'bg-transparent text-slate-600 dark:text-slate-300 border-transparent hover:bg-slate-100 dark:hover:bg-white/[0.06]',
+  ghost: 'bg-transparent text-ink-muted dark:text-ink-muted-dark border-transparent hover:bg-ink/5 dark:hover:bg-white/[0.06]',
 }
 
 const sizes = {
@@ -55,7 +55,7 @@ const Button = forwardRef(function Button({
       transition={{ type: 'spring', stiffness: 400, damping: 24 }}
       className={[
         'relative inline-flex items-center justify-center font-semibold border overflow-hidden select-none transition-[box-shadow,background-color,border-color,color,opacity] duration-200',
-        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#0a0d1a]',
+        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-violet focus-visible:ring-offset-2 focus-visible:ring-offset-canvas dark:focus-visible:ring-offset-canvas-dark',
         'disabled:opacity-55 disabled:cursor-not-allowed disabled:shadow-none',
         variants[variant] || variants.primary,
         sizes[size] || sizes.md,
