@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import {
   CheckCircle, XCircle, ChevronDown, ChevronUp, Download, RefreshCw,
   Target, BarChart2, Brain, Zap, Trophy, Clock, ArrowRight, Loader2,
-  BookOpen, AlertCircle, Star, Share2, ShieldCheck, ShieldAlert, ShieldX
+  BookOpen, AlertCircle, Star, Share2, ShieldCheck, ShieldAlert, ShieldX, RotateCcw
 } from 'lucide-react'
 import {
   RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, Radar, ResponsiveContainer,
@@ -593,6 +593,9 @@ export default function Results() {
             </button>
             <button onClick={() => navigate('/upload')} className="btn-secondary flex items-center gap-2">
               <RefreshCw className="w-4 h-4" /> New Test
+            </button>
+            <button onClick={() => navigate('/practice')} className="btn-secondary flex items-center gap-2">
+              <RotateCcw className="w-4 h-4" /> Practice My Mistakes
             </button>
             <button onClick={() => navigate('/upload')} className="btn-ghost flex items-center gap-2">
               🎯 Focus on Weak Areas

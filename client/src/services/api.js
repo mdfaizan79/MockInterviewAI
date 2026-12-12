@@ -70,4 +70,10 @@ export const atsAPI = {
   recheck: (id, data = {}) => api.post(`/ats/reports/${id}/recheck`, data, { timeout: 120000 }),
 }
 
+export const practiceAPI = {
+  list: (params) => api.get('/practice', { params }),
+  get: (id) => api.get(`/practice/${id}`),
+  review: (id, answer) => api.post(`/practice/${id}/review`, { answer }),
+}
+
 export { messageFrom }

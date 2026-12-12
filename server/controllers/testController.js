@@ -7,6 +7,7 @@ import {
   proofCapacity,
   proofDepthCount,
 } from '../utils/skills.js'
+import { upsertMistakesFromEvaluation } from './practiceController.js'
 
 const ALLOWED_TYPES = ['mcq', 'true_false', 'fill_blank', 'short_answer', 'code_output']
 const DIFFICULTIES = ['easy', 'medium', 'hard']
@@ -1099,6 +1100,13 @@ verdict: "correct" | "partial" | "incorrect"`
     session.evaluationError = undefined
     session.evaluatedAt = new Date()
     await session.save()
+
+    // Save wrong/unanswered/flagged questions for spaced review (logged-in users only).
+    try {
+      await upsertMistakesFromEvaluation({ userId: session.user, session })
+    } catch (mistakeError) {
+      console.error('Practice mistake upsert failed:', mistakeError)
+    }
   } catch (error) {
     console.error('Evaluation failed:', error)
     try {
