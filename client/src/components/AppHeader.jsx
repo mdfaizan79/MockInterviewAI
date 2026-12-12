@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, NavLink } from 'react-router-dom'
-import { Brain, History, PlusCircle, User, Menu, X, FileText, RotateCcw } from 'lucide-react'
+import { Brain, History, PlusCircle, User, Menu, X, FileText, RotateCcw, Briefcase } from 'lucide-react'
 import { motion, useReducedMotion } from 'framer-motion'
 import ThemeToggle from './ThemeToggle'
 import UserMenu from './UserMenu'
@@ -37,6 +37,7 @@ export default function AppHeader({ title }) {
 
         <nav className="hidden sm:flex items-center gap-1">
           <NavLink to="/upload" className={linkClass}><span className="inline-flex items-center gap-1.5"><PlusCircle className="w-4 h-4" /> New</span></NavLink>
+          <NavLink to="/jd-interview" className={linkClass}><span className="inline-flex items-center gap-1.5"><Briefcase className="w-4 h-4" /> JD</span></NavLink>
           <NavLink to="/ats" className={linkClass}><span className="inline-flex items-center gap-1.5"><FileText className="w-4 h-4" /> ATS</span></NavLink>
           <NavLink to="/practice" className={linkClass}><span className="inline-flex items-center gap-1.5"><RotateCcw className="w-4 h-4" /> Practice</span></NavLink>
           <NavLink to="/history" className={linkClass}><span className="inline-flex items-center gap-1.5"><History className="w-4 h-4" /> History</span></NavLink>
@@ -60,6 +61,7 @@ export default function AppHeader({ title }) {
       {open && (
         <div className="sm:hidden border-t border-slate-200/70 dark:border-white/10 bg-white/95 dark:bg-[#0a0d1a]/95 backdrop-blur-xl px-4 py-3 space-y-1">
           <NavLink to="/upload" onClick={() => setOpen(false)} className={linkClass}><span className="inline-flex items-center gap-2"><PlusCircle className="w-4 h-4" /> New interview</span></NavLink>
+          <NavLink to="/jd-interview" onClick={() => setOpen(false)} className={linkClass}><span className="inline-flex items-center gap-2"><Briefcase className="w-4 h-4" /> Job Description Interview</span></NavLink>
           <NavLink to="/ats" onClick={() => setOpen(false)} className={linkClass}><span className="inline-flex items-center gap-2"><FileText className="w-4 h-4" /> ATS Resume Checker</span></NavLink>
           <NavLink to="/practice" onClick={() => setOpen(false)} className={linkClass}><span className="inline-flex items-center gap-2"><RotateCcw className="w-4 h-4" /> Practice mistakes</span></NavLink>
           <NavLink to="/history" onClick={() => setOpen(false)} className={linkClass}><span className="inline-flex items-center gap-2"><History className="w-4 h-4" /> History</span></NavLink>

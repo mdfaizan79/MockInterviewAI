@@ -76,4 +76,9 @@ export const practiceAPI = {
   review: (id, answer) => api.post(`/practice/${id}/review`, { answer }),
 }
 
+export const jdAPI = {
+  analyze: (formData) => api.post('/jd/analyze', formData, { timeout: 120000 }),
+  generateTest: (data) => api.post('/jd/generate-test', data, { timeout: 180000 }),
+}
+
 export { messageFrom }

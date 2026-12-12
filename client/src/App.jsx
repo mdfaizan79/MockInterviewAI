@@ -9,6 +9,7 @@ import Profile    from './pages/Profile'
 import History    from './pages/History'
 import ATSChecker from './pages/ATSChecker'
 import Practice from './pages/Practice'
+import JobInterview from './pages/JobInterview'
 import ErrorBoundary from './components/ErrorBoundary'
 import ProtectedRoute from './components/ProtectedRoute'
 import { AuthProvider } from './context/AuthContext'
@@ -41,6 +42,7 @@ function AnimatedRoutes() {
         <Route path="/profile"             element={<ProtectedRoute><Profile /></ProtectedRoute>} />
         <Route path="/history"             element={<ProtectedRoute><History /></ProtectedRoute>} />
         <Route path="/practice"            element={<ProtectedRoute><Practice /></ProtectedRoute>} />
+        <Route path="/jd-interview"        element={<ProtectedRoute><JobInterview /></ProtectedRoute>} />
         <Route path="*"                    element={<Navigate to="/" replace />} />
       </Routes>
       </motion.div>

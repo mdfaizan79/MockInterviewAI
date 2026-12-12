@@ -161,10 +161,16 @@ function ScoreBar({ label, score, max, details }) {
   )
 }
 
+const JD_STORAGE_KEY = 'mockai_jd_input'
+
 export default function ATSChecker() {
   const [file, setFile] = useState(null)
-  const [jobDescription, setJobDescription] = useState('')
-  const [targetRole, setTargetRole] = useState('')
+  const [jobDescription, setJobDescription] = useState(() => {
+    try { return JSON.parse(localStorage.getItem(JD_STORAGE_KEY) || '{}').jobDescription || '' } catch { return '' }
+  })
+  const [targetRole, setTargetRole] = useState(() => {
+    try { return JSON.parse(localStorage.getItem(JD_STORAGE_KEY) || '{}').targetRole || '' } catch { return '' }
+  })
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [report, setReport] = useState(null)
@@ -200,6 +206,10 @@ export default function ATSChecker() {
     if (f.size > 5 * 1024 * 1024) { setError('File must be under 5MB.'); return }
     setFile(f)
   }
+
+  useEffect(() => {
+    try { localStorage.setItem(JD_STORAGE_KEY, JSON.stringify({ jobDescription, targetRole })) } catch {}
+  }, [jobDescription, targetRole])
 
   const submit = async (e) => {
     e.preventDefault()
