@@ -42,7 +42,7 @@ const QuestionCard = ({ q, userAnswer, onAnswer }) => {
   const codeContent  = codeMatch ? codeMatch[0].replace(/```\w*\n?/, '').replace(/```/, '') : null
 
   return (
-    <div className="card p-6 lg:p-10 border-transparent shadow-2xl shadow-primary-500/5 transition-all">
+    <div className="card p-5 sm:p-6 lg:p-10 border-transparent shadow-sm transition-all">
       <div className="flex items-center gap-2 mb-6 flex-wrap">
         <span className="badge bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 font-bold uppercase tracking-wider">{TYPE_LABEL[q.type] || q.type}</span>
         <span className={`badge ${diff.cls} font-bold uppercase tracking-wider`}>{diff.label}</span>
@@ -477,8 +477,8 @@ export default function Test() {
               )}
 
               {/* Progress Count */}
-              <div className="text-xs font-bold text-slate-400 uppercase tracking-widest hidden lg:block">
-                 Question <span className="text-slate-900 dark:text-white">{currentIdx + 1}</span> of {questions.length}
+              <div className="text-xs font-bold text-slate-400 uppercase tracking-widest">
+                 <span className="hidden lg:inline">Question </span><span className="text-slate-900 dark:text-white">{currentIdx + 1}</span><span className="text-slate-400">/{questions.length}</span>
               </div>
 
               <div className="flex items-center gap-3">
@@ -505,7 +505,35 @@ export default function Test() {
       </div>
 
       <div className="flex flex-1 pt-24 pb-32 max-w-7xl mx-auto w-full px-4 lg:px-8">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 w-full">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 w-full">
+          {/* Mobile question navigator */}
+          <div className="lg:hidden card p-4 border-transparent">
+            <div className="flex items-center justify-between mb-3">
+              <p className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Questions</p>
+              <p className="text-xs font-bold text-slate-500">{answered}/{questions.length} answered</p>
+            </div>
+            <div className="flex gap-2 overflow-x-auto pb-1 -mx-1 px-1">
+              {questions.map((question, i) => {
+                const isCurrent  = i === currentIdx
+                const isAnswered = !!answers[question.id]
+                const isFlaggedQ = flagged.has(question.id)
+                return (
+                  <button
+                    key={i}
+                    onClick={() => navigateTo(i)}
+                    className={`min-w-[2.25rem] h-9 rounded-xl text-xs font-black transition-all border ${
+                      isCurrent  ? 'bg-primary-600 border-primary-600 text-white' :
+                      isAnswered ? 'bg-emerald-50 dark:bg-emerald-900/20 border-emerald-200 dark:border-emerald-900/50 text-emerald-700 dark:text-emerald-400' :
+                      isFlaggedQ ? 'bg-yellow-50 dark:bg-yellow-900/20 border-yellow-200 dark:border-yellow-900/50 text-yellow-700 dark:text-yellow-400' :
+                      'bg-slate-50 dark:bg-slate-900/50 border-slate-200 dark:border-slate-800 text-slate-400'
+                    }`}
+                  >
+                    {i + 1}
+                  </button>
+                )
+              })}
+            </div>
+          </div>
           
           {/* Navigator (Sidebar) */}
           <div className="hidden lg:block lg:col-span-3 sticky top-28 h-fit">

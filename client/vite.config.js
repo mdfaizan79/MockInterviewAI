@@ -9,4 +9,15 @@ export default defineConfig({
       '/api': { target: 'http://localhost:5001', changeOrigin: true },
     },
   },
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (id.includes('node_modules/three') || id.includes('@react-three')) return 'three-vendor'
+          if (id.includes('node_modules/recharts') || id.includes('d3-')) return 'charts'
+          if (id.includes('node_modules/framer-motion')) return 'motion'
+        },
+      },
+    },
+  },
 })

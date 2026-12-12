@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
-import { authAPI } from '../services/api'
+import { authAPI, profileAPI } from '../services/api'
 
 const AuthContext = createContext(null)
 
@@ -55,7 +55,7 @@ export function AuthProvider({ children }) {
   }, [])
 
   const updateProfile = useCallback(async (updates) => {
-    const response = await authAPI.updateProfile(updates)
+    const response = await profileAPI.update(updates)
     setUser(response.data?.user || null)
     return response.data?.user || null
   }, [])

@@ -15,6 +15,7 @@ import resultsRoutes from './routes/results.js'
 import authRoutes    from './routes/auth.js'
 import profileRoutes from './routes/profile.js'
 import historyRoutes from './routes/history.js'
+import atsRoutes     from './routes/ats.js'
 import { attachUser } from './middleware/auth.js'
 
 const __filename = fileURLToPath(import.meta.url)
@@ -55,6 +56,7 @@ app.use('/api/auth',    authRoutes)
 app.use('/api/profile', profileRoutes)
 app.use('/api/history', historyRoutes)
 app.use('/api/resume',  resumeRoutes)
+app.use('/api/ats',     atsRoutes)
 app.use('/api/test',    testRoutes)
 app.use('/api/results', resultsRoutes)
 

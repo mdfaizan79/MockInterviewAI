@@ -33,6 +33,10 @@ export const authAPI = {
 
 export const profileAPI = {
   get: () => api.get('/profile'),
+  update: (data) => api.patch('/profile', data),
+  saveResume: (data) => api.put('/profile/resume', data),
+  deleteResume: () => api.delete('/profile/resume'),
+  deleteAccount: () => api.delete('/profile'),
 }
 
 export const historyAPI = {
@@ -53,6 +57,17 @@ export const testAPI = {
 
 export const resultsAPI = {
   get: (sessionId) => api.get(`/results/${sessionId}`),
+}
+
+export const atsAPI = {
+  check: (formData) => api.post('/ats/check', formData, { timeout: 120000 }),
+  list: () => api.get('/ats/reports'),
+  get: (id) => api.get(`/ats/reports/${id}`),
+  remove: (id) => api.delete(`/ats/reports/${id}`),
+  generateDraft: (id, data = {}) => api.post(`/ats/reports/${id}/draft`, data, { timeout: 120000 }),
+  updateDraft: (id, data) => api.patch(`/ats/reports/${id}/draft`, data),
+  updateChange: (id, changeId, status) => api.patch(`/ats/reports/${id}/draft/changes/${changeId}`, { status }),
+  recheck: (id, data = {}) => api.post(`/ats/reports/${id}/recheck`, data, { timeout: 120000 }),
 }
 
 export { messageFrom }

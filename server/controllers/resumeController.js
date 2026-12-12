@@ -1,37 +1,6 @@
-import { GoogleGenerativeAI } from '@google/generative-ai'
-import fs from 'fs'
-import path from 'path'
+import { getGeminiModel, parseJSON, withTimeout, asText, asList, assertValidResumeFile, extractTextFromUpload, cleanupUploadedFile, normalizeExtractedText } from '../utils/resumeFile.js'
 
-const getModel = () => {
-  if (!process.env.GEMINI_API_KEY) throw new Error('GEMINI_API_KEY is not configured on the server')
-  const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY)
-  return genAI.getGenerativeModel({ model: process.env.GEMINI_MODEL || 'gemini-2.5-flash' })
-}
-
-const parseJSON = (text) => {
-  const cleaned = String(text || '').trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '')
-  const start = cleaned.indexOf('{')
-  const end = cleaned.lastIndexOf('}')
-  if (start < 0 || end < start) throw new Error('The AI returned an invalid resume analysis. Please try again.')
-  return JSON.parse(cleaned.slice(start, end + 1))
-}
-
-const withTimeout = (promise, ms, message) => new Promise((resolve, reject) => {
-  const timer = setTimeout(() => reject(new Error(message)), ms)
-  timer.unref?.()
-  promise.then(
-    value => { clearTimeout(timer); resolve(value) },
-    error => { clearTimeout(timer); reject(error) },
-  )
-})
-
-const asText = (value, fallback = '') =>
-  typeof value === 'string' && value.trim() ? value.trim() : fallback
-
-const asList = (value) =>
-  Array.isArray(value)
-    ? value.map(item => String(item).trim()).filter(Boolean)
-    : []
+const getModel = () => getGeminiModel(process.env.GEMINI_MODEL || 'gemini-2.5-flash')
 
 const normalizeResumeData = (parsed) => ({
   name:       asText(parsed?.name, 'Not detected'),
@@ -42,47 +11,6 @@ const normalizeResumeData = (parsed) => ({
   companies:  asList(parsed?.companies),
   summary:    asText(parsed?.summary, 'A candidate profile was extracted from the uploaded resume.'),
 })
-
-const isPdfBuffer = (buffer) => buffer?.slice(0, 4).toString('utf8') === '%PDF'
-const isZipBuffer = (buffer) => buffer?.length >= 4 && buffer[0] === 0x50 && buffer[1] === 0x4b && buffer[2] === 0x03 && buffer[3] === 0x04
-
-const assertValidResumeFile = (file) => {
-  const ext = path.extname(file.originalname).toLowerCase()
-  const buffer = fs.readFileSync(file.path)
-  if (ext === '.pdf' && !isPdfBuffer(buffer)) {
-    throw Object.assign(new Error('The uploaded file is not a valid PDF document.'), { status: 422 })
-  }
-  if (ext === '.docx' && !isZipBuffer(buffer)) {
-    throw Object.assign(new Error('The uploaded file is not a valid DOCX document.'), { status: 422 })
-  }
-}
-
-const extractText = async (file) => {
-  const ext = path.extname(file.originalname).toLowerCase()
-
-  if (ext === '.pdf') {
-    const { default: pdfParse } = await import('pdf-parse/lib/pdf-parse.js')
-    const buffer = fs.readFileSync(file.path)
-    const data = await withTimeout(
-      pdfParse(buffer),
-      30000,
-      'Reading the PDF took too long. Please upload a smaller, text-based PDF.',
-    )
-    return data.text || ''
-  }
-
-  if (ext === '.docx') {
-    const mammoth = await import('mammoth')
-    const result = await withTimeout(
-      mammoth.extractRawText({ path: file.path }),
-      30000,
-      'Reading the DOCX file took too long. Please try another file.',
-    )
-    return result.value || ''
-  }
-
-  return ''
-}
 
 const looksLikeResume = (text, parsed) => {
   const cleaned = String(text || '').replace(/\s+/g, ' ').trim()
@@ -107,8 +35,8 @@ export const parseResume = async (req, res) => {
 
     uploadedPath = req.file.path
     assertValidResumeFile(req.file)
-    const rawText = await extractText(req.file)
-    const cleanedText = String(rawText || '').replace(/\u0000/g, ' ').replace(/\s+/g, ' ').trim()
+    const { text: rawText } = await extractTextFromUpload(req.file)
+    const cleanedText = normalizeExtractedText(rawText)
 
     if (cleanedText.length < 80) {
       return res.status(422).json({
@@ -153,7 +81,12 @@ ${cleanedText.substring(0, 4000)}
       60000,
       'The AI took too long to analyze this resume. Please try again.',
     )
-    const rawParsed = parseJSON(result.response.text())
+    let rawParsed
+    try {
+      rawParsed = parseJSON(result.response.text())
+    } catch {
+      throw new Error('The AI returned an invalid resume analysis. Please try again.')
+    }
     if (rawParsed?.error === 'NOT_A_RESUME') {
       return res.status(422).json({
         success: false,
@@ -191,6 +124,6 @@ ${cleanedText.substring(0, 4000)}
           : `Resume analysis failed: ${message}`,
     })
   } finally {
-    if (uploadedPath) fs.unlink(uploadedPath, () => {})
+    cleanupUploadedFile(uploadedPath)
   }
 }

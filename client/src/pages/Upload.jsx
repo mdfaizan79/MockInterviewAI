@@ -6,7 +6,7 @@ import {
   Brain, User, Briefcase, GraduationCap, Wrench, Clock, AlertCircle, ArrowLeft,
   ShieldCheck, Lock,
 } from 'lucide-react'
-import { resumeAPI, testAPI, messageFrom } from '../services/api'
+import { resumeAPI, testAPI, profileAPI, messageFrom } from '../services/api'
 import { matchProofSkills, proofCapacity, proofDepthCount, canonicalSkill } from '../utils/skills'
 import ThemeToggle from '../components/ThemeToggle'
 import UserMenu from '../components/UserMenu'
@@ -67,6 +67,9 @@ const UploadSection = ({ onParsed }) => {
   const [error, setError]         = useState('')
   const [editSkills, setEditSkills] = useState(false)
   const [newSkill, setNewSkill]   = useState('')
+  const [savingResume, setSavingResume] = useState(false)
+  const [savedMsg, setSavedMsg] = useState('')
+  const [uploadedName, setUploadedName] = useState('')
   const inputRef = useRef()
 
   const UPLOAD_STEPS = [
@@ -104,6 +107,7 @@ const UploadSection = ({ onParsed }) => {
       clearInterval(stepTimer)
       setSteps([0, 1, 2, 3])
       const normalized = normalizeParsedResume(r.data.data)
+      setUploadedName(file.name)
       setParsed(normalized)
       onParsed(normalized)
     } catch (e) {
@@ -283,12 +287,34 @@ const UploadSection = ({ onParsed }) => {
               </div>
             </div>
 
-            <button
-              onClick={() => { setParsed(null); setSteps([]); setError(''); onParsed(null); if (inputRef.current) inputRef.current.value = '' }}
-              className="flex items-center gap-2 text-xs font-bold text-slate-400 hover:text-red-500 transition-colors uppercase tracking-widest"
-            >
-              <X className="w-3.5 h-3.5" /> Change Resume
-            </button>
+            <div className="flex flex-wrap items-center gap-3">
+              <button
+                onClick={async () => {
+                  try {
+                    setSavingResume(true)
+                    await profileAPI.saveResume({ ...parsed, fileName: uploadedName || 'resume' })
+                    setSavedMsg('Saved to profile')
+                    setTimeout(() => setSavedMsg(''), 2500)
+                  } catch (e) {
+                    setError(messageFrom(e, 'Could not save resume to profile.'))
+                  } finally {
+                    setSavingResume(false)
+                  }
+                }}
+                disabled={savingResume}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-primary-600 text-white text-xs font-bold hover:bg-primary-700 transition-colors disabled:opacity-60"
+              >
+                {savingResume ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <CheckCircle className="w-3.5 h-3.5" />}
+                {savingResume ? 'Saving…' : 'Save to profile'}
+              </button>
+              <button
+                onClick={() => { setParsed(null); setSteps([]); setError(''); setSavedMsg(''); onParsed(null); if (inputRef.current) inputRef.current.value = '' }}
+                className="flex items-center gap-2 text-xs font-bold text-slate-400 hover:text-red-500 transition-colors uppercase tracking-widest"
+              >
+                <X className="w-3.5 h-3.5" /> Change Resume
+              </button>
+              {savedMsg && <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400">{savedMsg}</span>}
+            </div>
           </div>
         </div>
       )}

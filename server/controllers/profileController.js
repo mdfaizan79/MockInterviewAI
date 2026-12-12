@@ -1,5 +1,9 @@
+import mongoose from 'mongoose'
 import TestSession from '../models/TestSession.js'
+import User from '../models/User.js'
 import { publicUser } from '../utils/user.js'
+import { httpError } from '../utils/httpError.js'
+import { clearAuthCookie } from '../middleware/auth.js'
 
 const scoreOf = (session) => {
   const percentage = Number(session?.results?.percentage)
@@ -20,6 +24,144 @@ export const summarizeSession = (session) => ({
   hasReport:     Boolean(session.results),
   badges:        Array.isArray(session.badges) ? session.badges : [],
 })
+
+const asText = (value, max = 200) => String(value ?? '').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, max)
+
+const isValidUrl = (value) => {
+  if (!value) return true
+  try {
+    const url = new URL(value)
+    return url.protocol === 'http:' || url.protocol === 'https:'
+  } catch {
+    return false
+  }
+}
+
+const normalizeLinks = (links = {}) => {
+  const out = {
+    github: asText(links.github, 200),
+    linkedin: asText(links.linkedin, 200),
+    portfolio: asText(links.portfolio, 200),
+  }
+  for (const [key, value] of Object.entries(out)) {
+    if (value && !isValidUrl(value)) throw httpError(`Enter a valid ${key} URL (https://...).`)
+  }
+  return out
+}
+
+const normalizeSkills = (value) => {
+  const list = Array.isArray(value) ? value : []
+  return [...new Set(list.map(skill => asText(skill, 40)).filter(Boolean))].slice(0, 30)
+}
+
+const startOfDay = (date) => {
+  const d = new Date(date)
+  d.setHours(0, 0, 0, 0)
+  return d
+}
+
+const computeStreak = (sessions) => {
+  const days = [...new Set(
+    sessions
+      .map(s => s.evaluatedAt || s.createdAt)
+      .filter(Boolean)
+      .map(d => startOfDay(d).getTime())
+  )].sort((a, b) => b - a)
+
+  if (!days.length) return { current: 0, longest: 0, activeToday: false, lastActiveDate: null }
+
+  const today = startOfDay(new Date()).getTime()
+  const oneDay = 24 * 60 * 60 * 1000
+  const activeToday = days[0] === today
+  let current = 0
+  let cursor = activeToday ? today : (today - oneDay)
+  // allow streak if last active was yesterday or today
+  if (days[0] !== today && days[0] !== today - oneDay) {
+    current = 0
+  } else {
+    for (const day of days) {
+      if (day === cursor) { current += 1; cursor -= oneDay }
+      else if (day < cursor) break
+    }
+  }
+
+  // longest
+  let longest = 1
+  let run = 1
+  for (let i = 1; i < days.length; i++) {
+    const diff = days[i - 1] - days[i]
+    if (diff === oneDay) { run += 1; longest = Math.max(longest, run) }
+    else if (diff === 0) continue
+    else run = 1
+  }
+  if (days.length === 0) longest = 0
+
+  return { current, longest, activeToday, lastActiveDate: new Date(days[0]).toISOString() }
+}
+
+const computeWeeklyProgress = (sessions, weeklyGoal) => {
+  const now = new Date()
+  const start = startOfDay(now)
+  const day = start.getDay() // 0 Sun
+  const diffToMonday = (day + 6) % 7
+  start.setDate(start.getDate() - diffToMonday)
+  const startMs = start.getTime()
+  const completed = sessions.filter(s => {
+    const d = new Date(s.evaluatedAt || s.createdAt).getTime()
+    return d >= startMs
+  }).length
+  const goal = Math.min(20, Math.max(1, Number(weeklyGoal) || 3))
+  return { completed, goal, percent: Math.min(100, Math.round((completed / goal) * 100)) }
+}
+
+const buildInsights = (sessions, user) => {
+  const skillMap = new Map()
+  for (const session of sessions) {
+    const cat = session?.results?.categoryScores || {}
+    for (const [name, value] of Object.entries(cat)) {
+      const key = name.trim()
+      if (!key) continue
+      const entry = skillMap.get(key) || { skill: key, total: 0, correct: 0, attempts: 0 }
+      entry.total += Number(value?.total) || 0
+      entry.correct += Number(value?.correct) || 0
+      entry.attempts += 1
+      skillMap.set(key, entry)
+    }
+  }
+
+  const skillProgress = [...skillMap.values()]
+    .map(item => ({
+      skill: item.skill,
+      percentage: item.total ? Math.round((item.correct / item.total) * 100) : 0,
+      correct: Math.round(item.correct * 10) / 10,
+      total: item.total,
+      attempts: item.attempts,
+    }))
+    .sort((a, b) => b.percentage - a.percentage || b.total - a.total)
+
+  const weakTopics = [...skillProgress]
+    .filter(item => item.total > 0)
+    .sort((a, b) => a.percentage - b.percentage || b.total - a.total)
+    .slice(0, 5)
+
+  const recentWeak = weakTopics[0]
+  const savedSkills = Array.isArray(user?.skills) ? user.skills : []
+  const resumeSkills = Array.isArray(user?.savedResume?.skills) ? user.savedResume.skills : []
+  const pool = [...new Set([...savedSkills, ...resumeSkills].map(s => String(s).trim()).filter(Boolean))]
+  const recommendedSkill = recentWeak?.skill || pool[0] || (sessions[0]?.selectedStacks?.[0]) || 'JavaScript'
+  const lastLevel = sessions[0]?.level || 'junior'
+  const recommended = {
+    skill: recommendedSkill,
+    level: lastLevel,
+    reason: recentWeak
+      ? `${recentWeak.skill} is your weakest area (${recentWeak.percentage}%). A focused retest will help.`
+      : pool.length
+        ? `Start with ${recommendedSkill} based on your saved skills.`
+        : 'Take a quick JavaScript fundamentals test to build your baseline.',
+  }
+
+  return { skillProgress, weakTopics, recommended }
+}
 
 // @desc  Profile with aggregate stats, progress and badges
 // @route GET /api/profile
@@ -57,16 +199,15 @@ export const getProfile = async (req, res, next) => {
           existing.count += 1
           existing.earnedAt = existing.earnedAt || session.evaluatedAt || session.createdAt
         } else {
-          badgeMap.set(key, {
-            ...badge,
-            count: 1,
-            earnedAt: session.evaluatedAt || session.createdAt,
-          })
+          badgeMap.set(key, { ...badge, count: 1, earnedAt: session.evaluatedAt || session.createdAt })
         }
       }
     }
 
     const badges = [...badgeMap.values()].sort((a, b) => b.count - a.count)
+    const streak = computeStreak(sessions)
+    const weeklyGoal = computeWeeklyProgress(sessions, req.user.weeklyGoal)
+    const insights = buildInsights(sessions, req.user)
 
     res.json({
       success: true,
@@ -80,7 +221,116 @@ export const getProfile = async (req, res, next) => {
       progress,
       badges,
       recent: sessions.slice(0, 3).map(summarizeSession),
+      streak,
+      weeklyGoal,
+      ...insights,
     })
+  } catch (error) {
+    next(error)
+  }
+}
+
+// @desc  Update profile details
+// @route PATCH /api/profile
+export const updateProfileDetails = async (req, res, next) => {
+  try {
+    const body = req.body || {}
+    const updates = {}
+
+    if (body.name !== undefined) {
+      const name = asText(body.name, 80)
+      if (!name) throw httpError('Name cannot be empty.')
+      updates.name = name
+    }
+    if (body.avatar !== undefined) {
+      const avatar = asText(body.avatar, 500)
+      updates.avatar = avatar || '🧑‍💻'
+    }
+    if (body.skills !== undefined) {
+      if (!Array.isArray(body.skills)) throw httpError('Skills must be a list.')
+      updates.skills = normalizeSkills(body.skills)
+    }
+    if (body.bio !== undefined) updates.bio = asText(body.bio, 500)
+    if (body.education !== undefined) updates.education = asText(body.education, 200)
+    if (body.experience !== undefined) updates.experience = asText(body.experience, 120)
+    if (body.targetRole !== undefined) updates.targetRole = asText(body.targetRole, 120)
+    if (body.links !== undefined) {
+      if (!body.links || typeof body.links !== 'object' || Array.isArray(body.links)) throw httpError('Links must be an object.')
+      updates.links = normalizeLinks(body.links)
+    }
+    if (body.weeklyGoal !== undefined) {
+      const goal = Number(body.weeklyGoal)
+      if (!Number.isInteger(goal) || goal < 1 || goal > 20) throw httpError('Weekly goal must be a number between 1 and 20.')
+      updates.weeklyGoal = goal
+    }
+
+    if (!Object.keys(updates).length) throw httpError('Nothing to update.')
+
+    const user = await User.findByIdAndUpdate(req.user._id, updates, { new: true, runValidators: true })
+    if (!user) throw httpError('User not found.', 404)
+    res.json({ success: true, user: publicUser(user) })
+  } catch (error) {
+    next(error)
+  }
+}
+
+// @desc  Save parsed resume to profile
+// @route PUT /api/profile/resume
+export const saveResume = async (req, res, next) => {
+  try {
+    const body = req.body || {}
+    const savedResume = {
+      fileName: asText(body.fileName, 160) || 'resume',
+      uploadedAt: new Date(),
+      name: asText(body.name, 120),
+      experience: asText(body.experience, 120),
+      education: asText(body.education, 240),
+      skills: normalizeSkills(body.skills),
+      projects: Math.max(0, Math.min(100, Number(body.projects) || 0)),
+      companies: Array.isArray(body.companies) ? body.companies.map(c => asText(c, 80)).filter(Boolean).slice(0, 20) : [],
+      summary: asText(body.summary, 1200),
+      rawText: String(body.rawText || '').slice(0, 6000),
+    }
+
+    const hasMeaning = savedResume.skills.length || savedResume.summary || savedResume.rawText.length >= 40
+    if (!hasMeaning) throw httpError('Resume data is empty. Upload and parse a resume first.')
+
+    // Also merge skills into profile skills (non-destructive)
+    const mergedSkills = [...new Set([...(req.user.skills || []), ...savedResume.skills])].slice(0, 30)
+
+    const user = await User.findByIdAndUpdate(
+      req.user._id,
+      { $set: { savedResume, skills: mergedSkills } },
+      { new: true, runValidators: true },
+    )
+    if (!user) throw httpError('User not found.', 404)
+    res.json({ success: true, user: publicUser(user), message: 'Resume saved to your profile.' })
+  } catch (error) {
+    next(error)
+  }
+}
+
+// @desc  Delete saved resume
+// @route DELETE /api/profile/resume
+export const deleteSavedResume = async (req, res, next) => {
+  try {
+    const user = await User.findByIdAndUpdate(req.user._id, { $set: { savedResume: null } }, { new: true })
+    if (!user) throw httpError('User not found.', 404)
+    res.json({ success: true, user: publicUser(user), message: 'Saved resume deleted.' })
+  } catch (error) {
+    next(error)
+  }
+}
+
+// @desc  Delete account and owned data
+// @route DELETE /api/profile
+export const deleteAccount = async (req, res, next) => {
+  try {
+    const userId = req.user._id
+    await TestSession.deleteMany({ user: userId })
+    await User.findByIdAndDelete(userId)
+    clearAuthCookie(res)
+    res.json({ success: true, message: 'Your account and data were deleted.' })
   } catch (error) {
     next(error)
   }
