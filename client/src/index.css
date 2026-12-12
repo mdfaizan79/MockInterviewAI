@@ -17,7 +17,7 @@
 
   body {
     @apply bg-slate-50 text-slate-900 antialiased transition-colors duration-300 overflow-x-hidden;
-    font-family: 'Inter', system-ui, sans-serif;
+    font-family: 'DM Sans', Inter, system-ui, sans-serif;
     background-image: radial-gradient(circle at 12% -10%, rgba(99, 102, 241, .14), transparent 32rem), radial-gradient(circle at 95% 8%, rgba(139, 92, 246, .12), transparent 28rem);
   }
 
@@ -32,25 +32,53 @@
 
 @layer components {
   .btn-primary {
-    @apply px-6 py-3 bg-gradient-to-r from-primary-600 to-indigo-600 text-white font-semibold rounded-xl
-           shadow-lg shadow-primary-500/25 hover:shadow-xl hover:shadow-primary-500/35
-           hover:scale-[1.02] active:scale-[0.98]
-           transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100;
+    @apply relative overflow-hidden px-6 py-3 bg-gradient-to-b from-indigo-500 to-indigo-700 text-white font-semibold rounded-2xl
+           border border-indigo-400/30
+           shadow-[0_10px_24px_-10px_rgba(79,70,229,.75),inset_0_1px_0_rgba(255,255,255,.35)]
+           hover:-translate-y-0.5 hover:shadow-[0_16px_30px_-12px_rgba(79,70,229,.85)]
+           active:translate-y-[1px] active:shadow-[0_6px_14px_-10px_rgba(79,70,229,.75)]
+           transition-all duration-200
+           disabled:opacity-55 disabled:cursor-not-allowed disabled:hover:translate-y-0 disabled:hover:shadow-none
+           focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#0a0d1a];
   }
   .btn-secondary {
-    @apply px-6 py-3 bg-white text-slate-700 font-semibold rounded-xl border-2 border-slate-200
-           hover:border-primary-400 hover:text-primary-700 hover:shadow-lg
-           dark:bg-slate-900 dark:text-slate-300 dark:border-slate-800 dark:hover:border-primary-500 dark:hover:text-primary-400
-           transition-all duration-200;
+    @apply relative overflow-hidden px-6 py-3 bg-white/90 dark:bg-white/[0.06] text-slate-800 dark:text-slate-100 font-semibold rounded-2xl
+           border border-slate-200/80 dark:border-white/10
+           shadow-[0_8px_20px_-14px_rgba(15,23,42,.35),inset_0_1px_0_rgba(255,255,255,.8)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,.08)]
+           hover:-translate-y-0.5 hover:border-indigo-300/60 dark:hover:border-indigo-400/30
+           active:translate-y-[1px] transition-all duration-200
+           disabled:opacity-55 disabled:cursor-not-allowed
+           focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#0a0d1a];
   }
   .btn-ghost {
-    @apply px-4 py-2 text-slate-600 font-medium rounded-lg hover:bg-slate-100 hover:text-slate-900 
-           dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100 transition-all;
+    @apply px-4 py-2 text-slate-600 font-medium rounded-xl hover:bg-slate-100 hover:text-slate-900 
+           dark:text-slate-400 dark:hover:bg-white/[0.06] dark:hover:text-slate-100 transition-all
+           focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500;
+  }
+  .btn-outline {
+    @apply relative overflow-hidden px-6 py-3 bg-transparent text-indigo-700 dark:text-indigo-300 font-semibold rounded-2xl
+           border border-indigo-300/70 dark:border-indigo-400/30
+           hover:bg-indigo-50/70 dark:hover:bg-indigo-500/10 hover:-translate-y-0.5 active:translate-y-[1px]
+           transition-all duration-200 disabled:opacity-55 disabled:cursor-not-allowed
+           focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#0a0d1a];
+  }
+  .btn-danger {
+    @apply relative overflow-hidden px-6 py-3 bg-gradient-to-b from-rose-500 to-rose-700 text-white font-semibold rounded-2xl
+           border border-rose-400/30 shadow-[0_10px_24px_-10px_rgba(225,29,72,.7),inset_0_1px_0_rgba(255,255,255,.3)]
+           hover:-translate-y-0.5 hover:shadow-[0_16px_30px_-12px_rgba(225,29,72,.8)]
+           active:translate-y-[1px] transition-all duration-200 disabled:opacity-55 disabled:cursor-not-allowed
+           focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#0a0d1a];
+  }
+  .btn-icon {
+    @apply inline-flex items-center justify-center p-2.5 rounded-xl border border-slate-200/80 dark:border-white/10
+           bg-white/80 dark:bg-white/[0.06] text-slate-600 dark:text-slate-300
+           hover:-translate-y-0.5 active:translate-y-[1px] transition-all duration-200
+           focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500;
   }
   .card {
-    @apply bg-white/90 backdrop-blur-sm rounded-2xl border border-white shadow-[0_10px_35px_-18px_rgba(15,23,42,0.3)] 
-           hover:shadow-[0_18px_45px_-20px_rgba(79,70,229,0.28)] transition-all duration-300
-           dark:bg-slate-900/80 dark:border-slate-800 dark:shadow-2xl dark:shadow-black/50;
+    @apply bg-white/85 backdrop-blur-sm rounded-3xl border border-slate-200/70 shadow-[0_14px_40px_-24px_rgba(15,23,42,.35)] 
+           hover:shadow-[0_20px_50px_-24px_rgba(79,70,229,.25)] transition-all duration-300
+           dark:bg-white/[0.04] dark:border-white/10 dark:shadow-[0_20px_50px_-30px_rgba(0,0,0,.6)];
   }
   .glass {
     background: var(--glass-bg);
@@ -146,3 +174,8 @@
 /* Selection */
 ::selection { @apply bg-primary-200 text-primary-900; }
 html { scroll-behavior: smooth; }
+
+@keyframes ripple {
+  0% { transform: scale(0); opacity: .7; }
+  100% { transform: scale(18); opacity: 0; }
+}

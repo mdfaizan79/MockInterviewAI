@@ -18,12 +18,25 @@ export default {
           900: '#312e81',
           950: '#1e1b4b',
         },
+        gold: {
+          50: '#fbf7ef',
+          100: '#f5ebd6',
+          200: '#ead3a8',
+          300: '#ddb772',
+          400: '#d4a853',
+          500: '#c18a2f',
+          600: '#a66c25',
+          700: '#855220',
+          800: '#6e4321',
+          900: '#5d381f',
+        },
         slate: {
           950: '#020617',
         }
       },
       fontFamily: {
-        sans: ['Inter', 'system-ui', 'sans-serif'],
+        sans: ['DM Sans', 'Inter', 'system-ui', 'sans-serif'],
+        display: ['Sora', 'DM Sans', 'system-ui', 'sans-serif'],
         mono: ['JetBrains Mono', 'Fira Code', 'monospace'],
       },
       boxShadow: {

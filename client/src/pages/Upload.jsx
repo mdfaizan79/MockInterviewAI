@@ -7,6 +7,7 @@ import {
   ShieldCheck, Lock,
 } from 'lucide-react'
 import { resumeAPI, testAPI, profileAPI, messageFrom } from '../services/api'
+import Button from '../components/Button'
 import { matchProofSkills, proofCapacity, proofDepthCount, canonicalSkill } from '../utils/skills'
 import ThemeToggle from '../components/ThemeToggle'
 import UserMenu from '../components/UserMenu'
@@ -193,7 +194,7 @@ const UploadSection = ({ onParsed }) => {
                   <span className="text-xs text-slate-400 uppercase tracking-widest font-bold">or</span>
                   <div className="h-px bg-slate-200 dark:bg-slate-800 flex-1" />
                 </div>
-                <button className="mt-6 inline-flex items-center gap-2 px-6 py-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 rounded-xl text-sm font-bold hover:shadow-lg transition-all">
+                <button type="button" onClick={(e) => { e.stopPropagation(); inputRef.current?.click() }} className="mt-6 inline-flex items-center gap-2 px-6 py-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 rounded-xl text-sm font-bold hover:shadow-lg transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500">
                    Browse Files
                 </button>
               </>
