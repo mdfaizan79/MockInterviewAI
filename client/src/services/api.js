@@ -81,4 +81,9 @@ export const jdAPI = {
   generateTest: (data) => api.post('/jd/generate-test', data, { timeout: 180000 }),
 }
 
+export const projectDeepDiveAPI = {
+  followUps: (data) => api.post('/project-deepdive/followups', data, { timeout: 90000 }),
+  report: (data) => api.post('/project-deepdive/report', data, { timeout: 120000 }),
+}
+
 export { messageFrom }

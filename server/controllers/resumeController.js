@@ -2,15 +2,29 @@ import { getGeminiModel, parseJSON, withTimeout, asText, asList, assertValidResu
 
 const getModel = () => getGeminiModel(process.env.GEMINI_MODEL || 'gemini-2.5-flash')
 
-const normalizeResumeData = (parsed) => ({
-  name:       asText(parsed?.name, 'Not detected'),
-  experience: asText(parsed?.experience, 'Not detected'),
-  education:  asText(parsed?.education, 'Not detected'),
-  skills:     asList(parsed?.skills),
-  projects:   Number.isFinite(Number(parsed?.projects)) ? Number(parsed.projects) : 0,
-  companies:  asList(parsed?.companies),
-  summary:    asText(parsed?.summary, 'A candidate profile was extracted from the uploaded resume.'),
-})
+const normalizeProjectItems = (value) => {
+  const list = Array.isArray(value) ? value : []
+  return list.map(item => ({
+    name: asText(item?.name, ''),
+    description: asText(item?.description, ''),
+    tech: asList(item?.tech).slice(0, 12),
+  })).filter(item => item.name || item.description).slice(0, 8)
+}
+
+const normalizeResumeData = (parsed) => {
+  const projectItems = normalizeProjectItems(parsed?.projectItems)
+  const count = Number.isFinite(Number(parsed?.projects)) ? Number(parsed.projects) : projectItems.length
+  return {
+    name:       asText(parsed?.name, 'Not detected'),
+    experience: asText(parsed?.experience, 'Not detected'),
+    education:  asText(parsed?.education, 'Not detected'),
+    skills:     asList(parsed?.skills),
+    projects:   Math.max(0, count),
+    projectItems,
+    companies:  asList(parsed?.companies),
+    summary:    asText(parsed?.summary, 'A candidate profile was extracted from the uploaded resume.'),
+  }
+}
 
 const looksLikeResume = (text, parsed) => {
   const cleaned = String(text || '').replace(/\s+/g, ' ').trim()
@@ -61,6 +75,9 @@ OR
   "education": "Degree, Institution, Year or null",
   "skills": ["skill1", "skill2", ...],
   "projects": 3,
+  "projectItems": [
+    { "name": "Project name", "description": "1-2 sentence plain summary from resume only", "tech": ["React", "Node.js"] }
+  ],
   "companies": ["Company1", "Company2"],
   "summary": "2-3 sentence professional summary based on the resume"
 }
@@ -70,6 +87,8 @@ Rules:
 - Include ALL technical skills found (languages, frameworks, tools, platforms, databases)
 - experience should be like "2 years", "3.5 years", "Fresher"
 - projects should be the count of projects found
+- projectItems should list projects found on the resume (name, short description, tech). If none found, return []
+- Do not invent project details. Use only what the resume states.
 - companies should list all work experience companies
 
 <resume_text>

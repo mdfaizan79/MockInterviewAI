@@ -1,5 +1,5 @@
 import { useState, useRef, useCallback, useMemo, useEffect } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
   UploadCloud, FileText, CheckCircle, Loader2, X, Plus, ChevronRight,
@@ -573,11 +573,15 @@ export default function Upload() {
                         {selectedProofSkills.length}/{matchedProofSkills.length}
                       </span>
                     </div>
-                    <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed mb-4">
+                    <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed mb-3">
                       {selectedProofSkills.length > 0
                         ? `AI will verify these skills with ${plannedDepth} increasingly deep question${plannedDepth > 1 ? 's' : ''} each, then label them Proven, Shaky or Not Shown.`
                         : `Select the skills you want to prove. Each one gets ${plannedDepth} increasingly deep question${plannedDepth > 1 ? 's' : ''}.`}
                     </p>
+                    <Link to="/project-deepdive" className="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:text-indigo-500 mb-4">
+                      <span>Try Project Deep-dive (explain a resume project)</span>
+                      <ChevronRight className="w-3.5 h-3.5" />
+                    </Link>
 
                     <div className="flex flex-wrap gap-2">
                       {matchedProofSkills.map(skill => {

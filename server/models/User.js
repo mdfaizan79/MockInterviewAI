@@ -6,6 +6,12 @@ const linkSchema = new mongoose.Schema({
   portfolio: { type: String, trim: true, maxlength: 200, default: '' },
 }, { _id: false })
 
+const projectItemSchema = new mongoose.Schema({
+  name: { type: String, trim: true, maxlength: 120, default: '' },
+  description: { type: String, trim: true, maxlength: 500, default: '' },
+  tech: { type: [String], default: [] },
+}, { _id: false })
+
 const savedResumeSchema = new mongoose.Schema({
   fileName: { type: String, trim: true, maxlength: 160, default: '' },
   uploadedAt: { type: Date },
@@ -14,6 +20,7 @@ const savedResumeSchema = new mongoose.Schema({
   education: { type: String, trim: true, maxlength: 240, default: '' },
   skills: { type: [String], default: [] },
   projects: { type: Number, default: 0 },
+  projectItems: { type: [projectItemSchema], default: [] },
   companies: { type: [String], default: [] },
   summary: { type: String, trim: true, maxlength: 1200, default: '' },
   rawText: { type: String, maxlength: 6000, default: '' },

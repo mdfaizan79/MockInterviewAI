@@ -54,6 +54,15 @@ const normalizeSkills = (value) => {
   return [...new Set(list.map(skill => asText(skill, 40)).filter(Boolean))].slice(0, 30)
 }
 
+const normalizeProjectItems = (value) => {
+  const list = Array.isArray(value) ? value : []
+  return list.map(item => ({
+    name: asText(item?.name, 120),
+    description: asText(item?.description, 500),
+    tech: normalizeSkills(item?.tech).slice(0, 12),
+  })).filter(item => item.name || item.description).slice(0, 10)
+}
+
 const startOfDay = (date) => {
   const d = new Date(date)
   d.setHours(0, 0, 0, 0)
@@ -279,6 +288,7 @@ export const updateProfileDetails = async (req, res, next) => {
 export const saveResume = async (req, res, next) => {
   try {
     const body = req.body || {}
+    const projectItems = normalizeProjectItems(body.projectItems)
     const savedResume = {
       fileName: asText(body.fileName, 160) || 'resume',
       uploadedAt: new Date(),
@@ -286,7 +296,8 @@ export const saveResume = async (req, res, next) => {
       experience: asText(body.experience, 120),
       education: asText(body.education, 240),
       skills: normalizeSkills(body.skills),
-      projects: Math.max(0, Math.min(100, Number(body.projects) || 0)),
+      projects: Math.max(0, Math.min(100, Number(body.projects) || projectItems.length || 0)),
+      projectItems,
       companies: Array.isArray(body.companies) ? body.companies.map(c => asText(c, 80)).filter(Boolean).slice(0, 20) : [],
       summary: asText(body.summary, 1200),
       rawText: String(body.rawText || '').slice(0, 6000),
