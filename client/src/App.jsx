@@ -11,6 +11,7 @@ import ATSChecker from './pages/ATSChecker'
 import Practice from './pages/Practice'
 import JobInterview from './pages/JobInterview'
 import ProjectDeepDive from './pages/ProjectDeepDive'
+import HRRound from './pages/HRRound'
 import ErrorBoundary from './components/ErrorBoundary'
 import ProtectedRoute from './components/ProtectedRoute'
 import { AuthProvider } from './context/AuthContext'
@@ -45,6 +46,7 @@ function AnimatedRoutes() {
         <Route path="/practice"            element={<ProtectedRoute><Practice /></ProtectedRoute>} />
         <Route path="/jd-interview"        element={<ProtectedRoute><JobInterview /></ProtectedRoute>} />
         <Route path="/project-deepdive"    element={<ProtectedRoute><ProjectDeepDive /></ProtectedRoute>} />
+        <Route path="/hr-round"            element={<ProtectedRoute><HRRound /></ProtectedRoute>} />
         <Route path="*"                    element={<Navigate to="/" replace />} />
       </Routes>
       </motion.div>

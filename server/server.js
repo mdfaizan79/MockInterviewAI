@@ -19,6 +19,7 @@ import atsRoutes     from './routes/ats.js'
 import practiceRoutes from './routes/practice.js'
 import jdRoutes       from './routes/jd.js'
 import projectDeepDiveRoutes from './routes/projectDeepDive.js'
+import hrRoutes       from './routes/hr.js'
 import { attachUser } from './middleware/auth.js'
 
 const __filename = fileURLToPath(import.meta.url)
@@ -63,6 +64,7 @@ app.use('/api/ats',     atsRoutes)
 app.use('/api/practice', practiceRoutes)
 app.use('/api/jd', jdRoutes)
 app.use('/api/project-deepdive', projectDeepDiveRoutes)
+app.use('/api/hr', hrRoutes)
 app.use('/api/test',    testRoutes)
 app.use('/api/results', resultsRoutes)
 

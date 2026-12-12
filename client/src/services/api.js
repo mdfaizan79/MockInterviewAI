@@ -86,4 +86,8 @@ export const projectDeepDiveAPI = {
   report: (data) => api.post('/project-deepdive/report', data, { timeout: 120000 }),
 }
 
+export const hrAPI = {
+  evaluate: (data) => api.post('/hr/evaluate', data, { timeout: 90000 }),
+}
+
 export { messageFrom }
