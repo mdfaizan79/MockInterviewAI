@@ -23,7 +23,10 @@ export default function Login() {
   const { user, requestOtp, verifyOtp } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
-  const from = location.state?.from || '/profile'
+  const params = new URLSearchParams(location.search)
+  const nextParam = params.get('next')
+  const safeNext = nextParam && nextParam.startsWith('/') && !nextParam.startsWith('//') ? nextParam : null
+  const from = location.state?.from || safeNext || '/profile'
 
   const [step, setStep] = useState('identifier')
   const [identifier, setIdentifier] = useState('')
@@ -217,11 +220,9 @@ export default function Login() {
                   {busy ? <><Loader2 className="w-5 h-5 animate-spin" /> Sending code…</> : <>Send me a code <ArrowRight className="w-5 h-5" /></>}
                 </button>
 
-                <div className="text-center">
-                  <Link to="/upload" className="text-xs font-bold text-slate-400 dark:text-slate-500 hover:text-primary-600 dark:hover:text-primary-400 transition-colors">
-                    Continue as guest instead →
-                  </Link>
-                </div>
+                <p className="text-center text-[11px] text-slate-400 dark:text-slate-500">
+                  Sign in is required to upload resumes, take tests, and view results.
+                </p>
               </form>
             ) : (
               <form onSubmit={handleVerify} className="space-y-5">

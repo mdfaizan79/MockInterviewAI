@@ -276,10 +276,27 @@ export default function Test() {
           setTimed(true)
         }
       })
-      .catch(() => { if (active) navigate('/upload', { replace: true }) })
+      .catch((err) => {
+        if (!active) return
+        const status = err?.response?.status
+        if (status === 401) return // interceptor handles redirect
+        if (status === 403) {
+          navigate('/history', { replace: true })
+          return
+        }
+        navigate('/upload', { replace: true })
+      })
       .finally(() => { if (active) setLoading(false) })
     return () => { active = false }
   }, [sessionId, navigate])
+
+  // Warn on refresh/close while the test is in progress.
+  useEffect(() => {
+    if (loading || submitting || evaluating || questions.length === 0) return
+    const handler = (e) => { e.preventDefault(); e.returnValue = '' }
+    window.addEventListener('beforeunload', handler)
+    return () => window.removeEventListener('beforeunload', handler)
+  }, [loading, submitting, evaluating, questions.length])
 
   // Count down once the timer is running. Stop the interval at zero; a
   // separate effect below submits with the *current* answers.

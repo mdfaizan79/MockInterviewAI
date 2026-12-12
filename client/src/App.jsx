@@ -28,9 +28,9 @@ function AnimatedRoutes() {
       <Routes location={location}>
         <Route path="/"                    element={<Landing />} />
         <Route path="/login"               element={<Login />} />
-        <Route path="/upload"              element={<Upload />} />
-        <Route path="/test/:sessionId"     element={<Test />} />
-        <Route path="/results/:sessionId"  element={<Results />} />
+        <Route path="/upload"              element={<ProtectedRoute><Upload /></ProtectedRoute>} />
+        <Route path="/test/:sessionId"     element={<ProtectedRoute><Test /></ProtectedRoute>} />
+        <Route path="/results/:sessionId"  element={<ProtectedRoute><Results /></ProtectedRoute>} />
         <Route path="/profile"             element={<ProtectedRoute><Profile /></ProtectedRoute>} />
         <Route path="/history"             element={<ProtectedRoute><History /></ProtectedRoute>} />
         <Route path="*"                    element={<Navigate to="/" replace />} />

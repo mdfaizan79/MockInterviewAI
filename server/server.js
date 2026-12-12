@@ -75,17 +75,30 @@ app.use('/api', (req, res) => {
 
 // Global error handler
 app.use((err, req, res, next) => {
-  const status = err.status || 500
+  let status = err.status || 500
+  let message = err.message || 'Internal server error'
+
+  if (err.name === 'CastError') {
+    status = 400
+    message = 'Invalid ID format.'
+  }
+  if (err.code === 'LIMIT_FILE_SIZE') {
+    status = 400
+    message = 'File must be under 5MB'
+  }
+  if (err.type === 'entity.parse.failed') {
+    status = 400
+    message = 'Invalid JSON request body.'
+  }
+
   if (status >= 500) {
     console.error(err.stack || err)
   } else {
     // Expected validation/auth failures should not fill the log with stacks.
     console.warn(`[${status}] ${req.method} ${req.originalUrl} — ${err.message}`)
   }
-  if (err.code === 'LIMIT_FILE_SIZE') {
-    return res.status(400).json({ success: false, message: 'File must be under 5MB' })
-  }
-  res.status(status).json({ success: false, message: err.message || 'Internal server error' })
+
+  res.status(status).json({ success: false, message })
 })
 
 // Connect to MongoDB and start

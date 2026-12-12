@@ -4,6 +4,7 @@ import path from 'path'
 import fs from 'fs'
 import { fileURLToPath } from 'url'
 import { parseResume } from '../controllers/resumeController.js'
+import { requireAuth } from '../middleware/auth.js'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const uploadDir = path.join(__dirname, '../uploads')
@@ -41,6 +42,6 @@ const uploadSingle = (req, res, next) => {
   })
 }
 
-router.post('/parse', uploadSingle, parseResume)
+router.post('/parse', requireAuth, uploadSingle, parseResume)
 
 export default router

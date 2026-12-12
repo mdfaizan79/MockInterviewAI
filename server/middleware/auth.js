@@ -60,11 +60,9 @@ export const requireAuth = (req, res, next) => {
 }
 
 /**
- * Sessions created while logged in belong to that user. Guest sessions keep
- * their unguessable capability URL so the existing no-signup flow still works.
+ * Only the authenticated owner can access a session. Guest sessions are no longer allowed.
  */
 export const ownsSession = (session, user) => {
-  if (!session) return false
-  if (!session.user) return true
-  return Boolean(user && String(session.user) === String(user._id))
+  if (!session || !user) return false
+  return Boolean(session.user && String(session.user) === String(user._id))
 }

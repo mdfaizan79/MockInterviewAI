@@ -4,6 +4,22 @@ import axios from 'axios'
 // `withCredentials` sends the httpOnly auth cookie (same-origin via Vite proxy).
 const api = axios.create({ baseURL: '/api', timeout: 180000, withCredentials: true })
 
+api.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    const status = error?.response?.status
+    const url = String(error?.config?.url || '')
+    // On auth expiry, send the user to login (but don't loop on auth probes).
+    if (status === 401 && !url.includes('/auth/me') && !url.includes('/auth/logout')) {
+      const next = encodeURIComponent(window.location.pathname + window.location.search)
+      if (!window.location.pathname.startsWith('/login')) {
+        window.location.assign(`/login?next=${next}`)
+      }
+    }
+    return Promise.reject(error)
+  },
+)
+
 const messageFrom = (error, fallback) =>
   error?.response?.data?.message || error?.message || fallback
 
