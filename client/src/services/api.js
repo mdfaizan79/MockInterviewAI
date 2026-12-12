@@ -90,4 +90,12 @@ export const hrAPI = {
   evaluate: (data) => api.post('/hr/evaluate', data, { timeout: 90000 }),
 }
 
+export const followUpAPI = {
+  start: (data) => api.post('/followup/start', data, { timeout: 120000 }),
+  get: (id) => api.get(`/followup/${id}`),
+  answer: (id, data) => api.post(`/followup/${id}/answer`, data, { timeout: 90000 }),
+  hint: (id) => api.post(`/followup/${id}/hint`, {}, { timeout: 60000 }),
+  end: (id) => api.post(`/followup/${id}/end`, {}, { timeout: 120000 }),
+}
+
 export { messageFrom }
