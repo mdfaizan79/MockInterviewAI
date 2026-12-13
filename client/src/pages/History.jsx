@@ -1,10 +1,10 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { motion, useReducedMotion } from 'framer-motion'
 import {
   AlertCircle, ArrowLeftRight, Calendar, CheckCircle2, ChevronLeft, ChevronRight,
   Clock, History as HistoryIcon, Inbox, Layers, LayoutGrid, List, Loader2,
-  PlusCircle, RefreshCw, Settings2, Sparkles, Trophy, X, XCircle, Zap,
+  Mic, PlusCircle, RefreshCw, Settings2, Sparkles, Trophy, X, XCircle, Zap,
 } from 'lucide-react'
 import AppHeader from '../components/AppHeader'
 import Footer from '../components/layout/Footer'
@@ -12,7 +12,7 @@ import {
   Badge, Button, Chip, EmptyState, Modal, ProgressBar, SegmentedControl,
   Skeleton, Table, useToast,
 } from '../components/ui'
-import { historyAPI, messageFrom } from '../services/api'
+import { historyAPI, followUpAPI, messageFrom } from '../services/api'
 import { formatDate, scoreTone } from '../lib/formatters'
 import { cx } from '../components/ui/cx'
 
@@ -26,6 +26,13 @@ const FILTERS = [
   { id: 'submitted', label: 'Evaluating' },
   { id: 'failed', label: 'Failed' },
   { id: 'configured', label: 'Configured' },
+]
+
+// Voice/follow-up sessions only have two practical states.
+const VOICE_FILTERS = [
+  { id: '', label: 'All' },
+  { id: 'evaluated', label: 'Completed' },
+  { id: 'in_progress', label: 'In progress' },
 ]
 
 const STATUS_META = {
@@ -44,10 +51,22 @@ const TONE_TEXT = {
 }
 
 const destinationFor = (session) => {
+  if (session.voice) return `/voice-interview/${session.id}`
   if (session.status === 'in_progress') return `/test/${session.id}`
   if (session.status === 'configured') return '/upload'
   return `/results/${session.id}`
 }
+
+/** Voice/follow-up list rows are normalised into the standard history shape. */
+const normalizeVoiceSession = (session) => ({
+  ...session,
+  voice: true,
+  status: session.status === 'completed'
+    ? 'evaluated'
+    : session.status === 'in_progress' ? 'in_progress' : session.status,
+  stacks: session.technologies?.length ? session.technologies : (session.stacks || []),
+  hasReport: session.status === 'completed',
+})
 
 function StatusBadge({ status }) {
   const meta = STATUS_META[status] || STATUS_META.configured
@@ -93,7 +112,7 @@ function ScoreBlock({ session, size = 'md' }) {
 
 function RecentCard({ session, compareMode, selected, onToggleSelect, index = 0 }) {
   const reduce = useReducedMotion()
-  const canCompare = session.status === 'evaluated' && session.hasReport
+  const canCompare = !session.voice && session.status === 'evaluated' && session.hasReport
   const active = selected.includes(session.id)
   const destination = destinationFor(session)
   const tone = scoreTone(session.score)
@@ -114,6 +133,7 @@ function RecentCard({ session, compareMode, selected, onToggleSelect, index = 0 
         <div className="min-w-0 flex-1">
           <div className="mb-1.5 flex flex-wrap items-center gap-1.5">
             <StatusBadge status={session.status} />
+            {session.voice && <Badge tone="cyan" icon={Mic}>Voice</Badge>}
             {session.badges?.length > 0 && (
               <Badge tone="amber" icon={Trophy}>{session.badges.length}</Badge>
             )}
@@ -267,6 +287,7 @@ export default function History() {
   const toast = useToast()
   const navigate = useNavigate()
 
+  const [mode, setMode] = useState('standard')
   const [filter, setFilter] = useState('')
   const [page, setPage] = useState(1)
   const [view, setView] = useState('cards')
@@ -277,28 +298,48 @@ export default function History() {
   const [compareMode, setCompareMode] = useState(false)
   const [selected, setSelected] = useState([])
   const [compareOpen, setCompareOpen] = useState(false)
+  const requestRef = useRef(0)
+
+  const activeFilters = mode === 'voice' ? VOICE_FILTERS : FILTERS
 
   const fetchPage = useCallback(async (targetPage) => {
+    const requestId = ++requestRef.current
     setLoading(true)
     setError('')
     try {
-      const response = await historyAPI.list({
-        page: targetPage,
-        limit: PAGE_SIZE,
-        status: filter || undefined,
-      })
-      setSessions(response.data?.sessions || [])
-      setPagination(response.data?.pagination || null)
+      if (mode === 'voice') {
+        // "Completed" in the standard history maps to the follow-up status.
+        const status = filter === 'evaluated' ? 'completed' : (filter || undefined)
+        const response = await followUpAPI.list({
+          page: targetPage,
+          limit: PAGE_SIZE,
+          status,
+        })
+        if (requestId !== requestRef.current) return
+        setSessions((response.data?.sessions || []).map(normalizeVoiceSession))
+        setPagination(response.data?.pagination || null)
+      } else {
+        const response = await historyAPI.list({
+          page: targetPage,
+          limit: PAGE_SIZE,
+          status: filter || undefined,
+        })
+        if (requestId !== requestRef.current) return
+        setSessions(response.data?.sessions || [])
+        setPagination(response.data?.pagination || null)
+      }
     } catch (loadError) {
+      if (requestId !== requestRef.current) return
       setError(messageFrom(loadError, 'Could not load your interview history. Please try again.'))
     } finally {
-      setLoading(false)
+      if (requestId === requestRef.current) setLoading(false)
     }
-  }, [filter])
+  }, [filter, mode])
 
   useEffect(() => {
     setPage(1)
     setSelected([])
+    setCompareMode(false)
     fetchPage(1)
   }, [fetchPage])
 
@@ -313,7 +354,7 @@ export default function History() {
   )
 
   const total = pagination?.total ?? sessions.length
-  const filterLabel = FILTERS.find(item => item.id === filter)?.label || 'All'
+  const filterLabel = activeFilters.find(item => item.id === filter)?.label || 'All'
 
   const goToPage = (target) => {
     const pages = pagination?.pages || 1
@@ -329,6 +370,14 @@ export default function History() {
     if (next === filter) return
     setFilter(next)
     setSelected([])
+  }
+
+  const changeMode = (next) => {
+    if (next === mode) return
+    setMode(next)
+    setFilter('')
+    setSelected([])
+    setCompareMode(false)
   }
 
   const toggleSelect = (id) => {
@@ -369,19 +418,35 @@ export default function History() {
             <h1 className="mt-1 font-display text-2xl font-semibold tracking-tight text-ink sm:text-3xl">Interview history</h1>
             <p className="mt-1.5 text-sm text-ink-muted">
               {total
-                ? `${total} ${filter === '' ? '' : filterLabel.toLowerCase()} interview${total === 1 ? '' : 's'} saved to your account.`
-                : 'Every interview you finish is saved here.'}
+                ? `${total} ${filter === '' ? '' : filterLabel.toLowerCase()} ${mode === 'voice' ? 'voice ' : ''}interview${total === 1 ? '' : 's'} saved to your account.`
+                : mode === 'voice'
+                  ? 'Voice interviews you finish are saved here.'
+                  : 'Every interview you finish is saved here.'}
             </p>
           </div>
-          <Button onClick={() => navigate('/upload')} className="self-start sm:self-auto">
-            <PlusCircle className="h-4 w-4" /> New interview
-          </Button>
+          <div className="flex flex-col items-start gap-2 sm:items-end">
+            <div className="w-full min-w-[15rem] sm:w-auto">
+              <SegmentedControl
+                options={[
+                  { id: 'standard', label: 'Standard' },
+                  { id: 'voice', label: 'Voice', icon: Mic },
+                ]}
+                value={mode}
+                onChange={changeMode}
+                label="History type"
+                size="sm"
+              />
+            </div>
+            <Button onClick={() => navigate(mode === 'voice' ? '/voice-interview' : '/upload')}>
+              <PlusCircle className="h-4 w-4" /> {mode === 'voice' ? 'New voice interview' : 'New interview'}
+            </Button>
+          </div>
         </div>
 
         {/* Toolbar */}
         <div className="mt-6 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
           <div className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1" role="group" aria-label="Filter by status">
-            {FILTERS.map(item => (
+            {activeFilters.map(item => (
               <Chip
                 key={item.id || 'all'}
                 selected={filter === item.id}
@@ -394,22 +459,24 @@ export default function History() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={() => {
-                if (compareMode) exitCompare()
-                else setCompareMode(true)
-              }}
-              aria-pressed={compareMode}
-              className={cx(
-                'inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--violet)]',
-                compareMode
-                  ? 'border-violet-400/50 bg-violet-400/15 text-ink'
-                  : 'border-white/10 bg-white/[0.03] text-ink-muted hover:text-ink',
-              )}
-            >
-              <ArrowLeftRight className="h-3.5 w-3.5" aria-hidden /> Compare
-            </button>
+            {mode === 'standard' && (
+              <button
+                type="button"
+                onClick={() => {
+                  if (compareMode) exitCompare()
+                  else setCompareMode(true)
+                }}
+                aria-pressed={compareMode}
+                className={cx(
+                  'inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--violet)]',
+                  compareMode
+                    ? 'border-violet-400/50 bg-violet-400/15 text-ink'
+                    : 'border-white/10 bg-white/[0.03] text-ink-muted hover:text-ink',
+                )}
+              >
+                <ArrowLeftRight className="h-3.5 w-3.5" aria-hidden /> Compare
+              </button>
+            )}
 
             <div className="min-w-[15rem]">
               <SegmentedControl
@@ -473,7 +540,7 @@ export default function History() {
                     ...(compareMode ? [{
                       key: 'select',
                       header: '',
-                      render: session => (session.status === 'evaluated' && session.hasReport ? (
+                      render: session => (session.status === 'evaluated' && session.hasReport && !session.voice ? (
                         <button
                           type="button"
                           onClick={(event) => { event.stopPropagation(); toggleSelect(session.id) }}
@@ -493,7 +560,10 @@ export default function History() {
                       header: 'Interview',
                       render: session => (
                         <div className="min-w-0">
-                          <p className="truncate font-medium text-ink">{session.stacks?.length ? session.stacks.join(' + ') : 'General interview'}</p>
+                          <p className="flex items-center gap-1.5 truncate font-medium text-ink">
+                            {session.stacks?.length ? session.stacks.join(' + ') : 'General interview'}
+                            {session.voice && <Mic className="h-3 w-3 shrink-0 text-cyan-300" aria-label="Voice interview" />}
+                          </p>
                           <p className="mt-0.5 text-[11px] capitalize text-ink-muted">{session.level} level · {session.questionCount} questions</p>
                         </div>
                       ),
@@ -546,11 +616,13 @@ export default function History() {
               <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_0%,rgba(124,92,255,.12),transparent_70%)]" />
               <EmptyState
                 icon={filter ? Inbox : HistoryIcon}
-                title={filter ? 'Nothing in this filter' : 'No interviews yet'}
+                title={filter ? 'Nothing in this filter' : (mode === 'voice' ? 'No voice interviews yet' : 'No interviews yet')}
                 description={filter
                   ? 'Try another filter, or start a new interview to fill this view.'
-                  : 'Take your first mock interview and your scores, badges and reports will appear here automatically.'}
-                action={<Button onClick={() => navigate('/upload')}><Zap className="h-4 w-4" /> Take your first interview</Button>}
+                  : mode === 'voice'
+                    ? 'Start a voice interview, speak your answers, and your report will appear here.'
+                    : 'Take your first mock interview and your scores, badges and reports will appear here automatically.'}
+                action={<Button onClick={() => navigate(mode === 'voice' ? '/voice-interview' : '/upload')}><Zap className="h-4 w-4" /> {mode === 'voice' ? 'Start a voice interview' : 'Take your first interview'}</Button>}
                 className="border-0 py-12"
               />
             </div>

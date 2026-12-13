@@ -4,6 +4,7 @@
  */
 const buckets = new Map()
 const MAX_BUCKETS = 10_000
+let limiterSeq = 0
 
 const sweep = (now) => {
   if (buckets.size < MAX_BUCKETS) return
@@ -12,12 +13,23 @@ const sweep = (now) => {
   }
 }
 
-export const rateLimit = ({ windowMs, max, message = 'Too many requests. Please try again later.' }) => {
+export const rateLimit = ({
+  windowMs,
+  max,
+  message = 'Too many requests. Please try again later.',
+  keyGenerator = null,
+}) => {
+  // Scope each limiter so different windows/quotas cannot share or overwrite
+  // one another's buckets for the same IP.
+  const scope = `limiter:${(limiterSeq += 1)}`
   return (req, res, next) => {
     const now = Date.now()
     sweep(now)
 
-    const key = req.ip || req.socket?.remoteAddress || 'unknown'
+    const baseKey = keyGenerator
+      ? String(keyGenerator(req))
+      : (req.ip || req.socket?.remoteAddress || 'unknown')
+    const key = `${scope}:${baseKey}`
     let bucket = buckets.get(key)
 
     if (!bucket || bucket.resetAt <= now) {

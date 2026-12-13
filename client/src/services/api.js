@@ -91,6 +91,7 @@ export const hrAPI = {
 }
 
 export const followUpAPI = {
+  list: (params) => api.get('/followup', { params }),
   start: (data) => api.post('/followup/start', data, { timeout: 120000 }),
   get: (id) => api.get(`/followup/${id}`),
   answer: (id, data) => api.post(`/followup/${id}/answer`, data, { timeout: 90000 }),

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import {
-  ArrowRight, BarChart3, Command, Download, History, Home, Moon, Search,
+  ArrowRight, BarChart3, Command, Download, History, Home, Mic, Moon, Search,
   Sparkles, Sun, Upload, User, FileText, Palette,
 } from 'lucide-react'
 import { useTheme } from '../../context/ThemeContext'
@@ -17,6 +17,7 @@ const NAV_ITEMS = [
   { id: 'home', label: 'Go to landing page', icon: Home, path: '/' },
   { id: 'new', label: 'Start a new interview', icon: Upload, path: '/upload' },
   { id: 'history', label: 'Open interview history', icon: History, path: '/history' },
+  { id: 'voice', label: 'Start a voice interview', icon: Mic, path: '/voice-interview' },
   { id: 'profile', label: 'Open profile', icon: User, path: '/profile' },
   { id: 'ats', label: 'Open ATS resume checker', icon: FileText, path: '/ats' },
   { id: 'design', label: 'Open design system', icon: Palette, path: '/design' },

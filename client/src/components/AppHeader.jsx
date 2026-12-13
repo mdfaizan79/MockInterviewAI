@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink } from 'react-router-dom'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import {
-  Briefcase, ChevronDown, FileSearch, History, MessageSquare, Menu, PlusCircle,
+  Briefcase, ChevronDown, FileSearch, History, MessageSquare, Menu, Mic, PlusCircle,
   Search, Sparkles, User, X, Brain, Command,
 } from 'lucide-react'
 import ThemeToggle from './ThemeToggle'
@@ -13,6 +13,7 @@ import Kbd from './ui/Kbd'
 
 const TOOL_LINKS = [
   { to: '/ats', label: 'ATS Resume Check', desc: 'Score your resume for real ATS filters', icon: FileSearch },
+  { to: '/voice-interview', label: 'Voice Interview', desc: 'Answer out loud with a live transcript', icon: Mic },
   { to: '/practice', label: 'Practice Mistakes', desc: 'Revisit questions you got wrong', icon: Brain },
   { to: '/jd-interview', label: 'Job Description Interview', desc: 'Target a specific role', icon: Briefcase },
   { to: '/project-deepdive', label: 'Project Deep Dive', desc: 'Get grilled on your own projects', icon: Sparkles },

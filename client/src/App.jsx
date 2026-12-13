@@ -20,6 +20,7 @@ const Practice = lazy(() => import('./pages/Practice'))
 const JobInterview = lazy(() => import('./pages/JobInterview'))
 const ProjectDeepDive = lazy(() => import('./pages/ProjectDeepDive'))
 const HRRound = lazy(() => import('./pages/HRRound'))
+const VoiceInterview = lazy(() => import('./pages/VoiceInterview'))
 const NotFound = lazy(() => import('./pages/NotFound'))
 const DesignSystem = lazy(() => import('./pages/DesignSystem'))
 const Maintenance = lazy(() => import('./pages/Maintenance'))
@@ -80,6 +81,8 @@ function AnimatedRoutes() {
         <Route path="/jd-interview" element={<ProtectedRoute><JobInterview /></ProtectedRoute>} />
         <Route path="/project-deepdive" element={<ProtectedRoute><ProjectDeepDive /></ProtectedRoute>} />
         <Route path="/hr-round" element={<ProtectedRoute><HRRound /></ProtectedRoute>} />
+        <Route path="/voice-interview" element={<ProtectedRoute><VoiceInterview /></ProtectedRoute>} />
+        <Route path="/voice-interview/:id" element={<ProtectedRoute><VoiceInterview /></ProtectedRoute>} />
         <Route path="/maintenance" element={<Maintenance />} />
         {import.meta.env.DEV && <Route path="/design" element={<DesignSystem />} />}
         <Route path="*" element={<NotFound />} />

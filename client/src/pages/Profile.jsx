@@ -4,7 +4,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import {
   AlertCircle, ArrowRight, BadgeCheck, BarChart3, BookOpen, Briefcase, Calendar,
   Check, ChevronRight, Crosshair, ExternalLink, FileText, Flame, Github, Globe,
-  GraduationCap, Linkedin, LogOut, Mail, Pencil, Plus, RefreshCw, ShieldCheck,
+  GraduationCap, Linkedin, LogOut, Mail, Mic, Pencil, Plus, RefreshCw, ShieldCheck,
   Smartphone, Sparkles, Target, TrendingUp, Trophy, Trash2, Zap,
 } from 'lucide-react'
 import AppHeader from '../components/AppHeader'
@@ -293,6 +293,9 @@ export default function Profile() {
                   </Button>
                   <Button variant="secondary" onClick={() => navigate('/history')}>
                     <Calendar className="h-4 w-4" /> History
+                  </Button>
+                  <Button variant="secondary" onClick={() => navigate('/voice-interview')}>
+                    <Mic className="h-4 w-4" /> Voice interview
                   </Button>
                 </div>
               </div>

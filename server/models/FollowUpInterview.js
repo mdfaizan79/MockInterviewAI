@@ -1,5 +1,10 @@
 import mongoose from 'mongoose'
 
+const fillerWordSchema = new mongoose.Schema({
+  word: { type: String, required: true },
+  count: { type: Number, default: 0 },
+}, { _id: false })
+
 const turnSchema = new mongoose.Schema({
   questionId: { type: Number, required: true },
   mainQuestion: { type: String, default: '' },
@@ -8,6 +13,13 @@ const turnSchema = new mongoose.Schema({
   answer: { type: String, default: '' },
   hintUsed: { type: Boolean, default: false },
   skipped: { type: Boolean, default: false },
+  // Voice metadata. Audio itself is never sent to this server.
+  mode: { type: String, enum: ['voice', 'typed'], default: 'typed' },
+  edited: { type: Boolean, default: false },
+  durationSec: { type: Number, default: 0 },
+  wpm: { type: Number, default: 0 },
+  fillerCount: { type: Number, default: 0 },
+  fillerWords: { type: [fillerWordSchema], default: [] },
   createdAt: { type: Date, default: Date.now },
 }, { _id: false })
 
