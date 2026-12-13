@@ -1,212 +1,607 @@
-import { useCallback, useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
-import { motion } from 'framer-motion'
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import { motion, useReducedMotion } from 'framer-motion'
 import {
-  AlertCircle, Calendar, ChevronRight, History as HistoryIcon, Inbox,
-  Layers, Loader2, PlusCircle, RefreshCw, Trophy,
+  AlertCircle, ArrowLeftRight, Calendar, CheckCircle2, ChevronLeft, ChevronRight,
+  Clock, History as HistoryIcon, Inbox, Layers, LayoutGrid, List, Loader2,
+  PlusCircle, RefreshCw, Settings2, Sparkles, Trophy, X, XCircle, Zap,
 } from 'lucide-react'
 import AppHeader from '../components/AppHeader'
+import Footer from '../components/layout/Footer'
+import {
+  Badge, Button, Chip, EmptyState, Modal, ProgressBar, SegmentedControl,
+  Skeleton, Table, useToast,
+} from '../components/ui'
 import { historyAPI, messageFrom } from '../services/api'
+import { formatDate, scoreTone } from '../lib/formatters'
+import { cx } from '../components/ui/cx'
+
+const PAGE_SIZE = 10
+const MAX_COMPARE = 3
 
 const FILTERS = [
   { id: '', label: 'All' },
   { id: 'evaluated', label: 'Completed' },
   { id: 'in_progress', label: 'In progress' },
+  { id: 'submitted', label: 'Evaluating' },
   { id: 'failed', label: 'Failed' },
+  { id: 'configured', label: 'Configured' },
 ]
 
 const STATUS_META = {
-  evaluated:   { label: 'Completed',   cls: 'bg-emerald-50 text-emerald-600 dark:bg-emerald-900/20 dark:text-emerald-400' },
-  in_progress: { label: 'In progress', cls: 'bg-blue-50 text-blue-600 dark:bg-blue-900/20 dark:text-blue-400' },
-  submitted:   { label: 'Evaluating',  cls: 'bg-amber-50 text-amber-600 dark:bg-amber-900/20 dark:text-amber-400' },
-  failed:      { label: 'Failed',      cls: 'bg-red-50 text-red-600 dark:bg-red-900/20 dark:text-red-400' },
-  configured:  { label: 'Configured',  cls: 'bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400' },
+  evaluated: { label: 'Completed', tone: 'lime', icon: CheckCircle2 },
+  in_progress: { label: 'In progress', tone: 'cyan', icon: Clock },
+  submitted: { label: 'Evaluating', tone: 'amber', icon: Loader2, spin: true },
+  failed: { label: 'Failed', tone: 'rose', icon: XCircle },
+  configured: { label: 'Configured', tone: 'neutral', icon: Settings2 },
 }
 
-const formatDate = (value) => {
-  const date = new Date(value)
-  if (Number.isNaN(date.getTime())) return ''
-  return date.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })
+const TONE_TEXT = {
+  lime: 'text-lime-300',
+  cyan: 'text-cyan-300',
+  amber: 'text-amber-300',
+  rose: 'text-rose-300',
 }
 
-const scoreTone = (score) =>
-  score >= 80 ? 'text-emerald-500' : score >= 60 ? 'text-amber-500' : 'text-red-500'
+const destinationFor = (session) => {
+  if (session.status === 'in_progress') return `/test/${session.id}`
+  if (session.status === 'configured') return '/upload'
+  return `/results/${session.id}`
+}
 
-const SessionLink = ({ session }) => {
-  const status = STATUS_META[session.status] || STATUS_META.configured
-  const destination = session.status === 'in_progress'
-    ? `/test/${session.id}`
-    : session.status === 'configured'
-      ? '/upload'
-      : `/results/${session.id}`
+function StatusBadge({ status }) {
+  const meta = STATUS_META[status] || STATUS_META.configured
+  return (
+    <Badge tone={meta.tone} icon={meta.icon} className={meta.spin ? '[&_svg]:animate-spin' : ''}>
+      {meta.label}
+    </Badge>
+  )
+}
+
+function ScoreBlock({ session, size = 'md' }) {
+  const tone = scoreTone(session.score)
+  const hasScore = session.hasReport && session.score != null
+  return (
+    <div
+      className={cx(
+        'flex shrink-0 flex-col items-center justify-center rounded-2xl border text-center',
+        size === 'lg' ? 'h-16 w-16' : 'h-14 w-14',
+        hasScore
+          ? 'border-violet-400/20 bg-[linear-gradient(150deg,rgba(124,92,255,.18),rgba(34,211,238,.06))]'
+          : 'border-white/[0.07] bg-white/[0.03]',
+      )}
+    >
+      {hasScore ? (
+        <>
+          <span className={cx('font-display font-semibold leading-none', size === 'lg' ? 'text-xl' : 'text-lg', TONE_TEXT[tone])}>
+            {session.score}%
+          </span>
+          <span className="mt-1 text-[9px] font-bold uppercase tracking-[0.12em] text-ink-muted">score</span>
+        </>
+      ) : session.status === 'in_progress' ? (
+        <Clock className="h-5 w-5 text-cyan-300" aria-hidden />
+      ) : session.status === 'failed' ? (
+        <XCircle className="h-5 w-5 text-rose-300" aria-hidden />
+      ) : session.status === 'submitted' ? (
+        <Loader2 className="h-5 w-5 animate-spin text-amber-300" aria-hidden />
+      ) : (
+        <HistoryIcon className="h-5 w-5 text-ink-muted" aria-hidden />
+      )}
+    </div>
+  )
+}
+
+function RecentCard({ session, compareMode, selected, onToggleSelect, index = 0 }) {
+  const reduce = useReducedMotion()
+  const canCompare = session.status === 'evaluated' && session.hasReport
+  const active = selected.includes(session.id)
+  const destination = destinationFor(session)
+  const tone = scoreTone(session.score)
 
   return (
-    <motion.div layout initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
-      <Link
-        to={destination}
-        className="group flex items-center gap-4 p-4 sm:p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 hover:border-primary-200 dark:hover:border-primary-800 hover:shadow-lg hover:shadow-primary-500/5 transition-all"
-      >
-        <div className={`w-14 h-14 sm:w-16 sm:h-16 rounded-2xl flex flex-col items-center justify-center flex-shrink-0 border ${
-          session.hasReport
-            ? 'bg-gradient-to-br from-primary-50 to-violet-50 dark:from-primary-900/20 dark:to-violet-900/20 border-primary-100 dark:border-primary-900/40'
-            : 'bg-slate-50 dark:bg-slate-800/60 border-slate-100 dark:border-slate-800'
-        }`}>
-          {session.hasReport ? (
-            <>
-              <span className={`text-lg sm:text-xl font-black leading-none ${scoreTone(session.score)}`}>{session.score}%</span>
-              <span className="text-[9px] font-bold uppercase tracking-wider text-slate-400 mt-1">score</span>
-            </>
-          ) : (
-            <span className="text-xl">{session.status === 'in_progress' ? '⏳' : session.status === 'failed' ? '💥' : '🧠'}</span>
-          )}
-        </div>
+    <motion.div
+      initial={reduce ? false : { opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: reduce ? 0 : 0.35, delay: reduce ? 0 : Math.min(index * 0.04, 0.3), ease: [0.16, 1, 0.3, 1] }}
+      className={cx(
+        'group relative overflow-hidden rounded-2xl border bg-white/[0.02] transition-colors',
+        active ? 'border-violet-400/50 bg-violet-400/[0.06]' : 'border-white/[0.07] hover:border-violet-400/30 hover:bg-white/[0.04]',
+      )}
+    >
+      <Link to={destination} className="flex items-center gap-3 p-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--violet)] sm:gap-4 sm:p-5">
+        <ScoreBlock session={session} />
 
-        <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-2 flex-wrap mb-1.5">
-            <span className={`text-[10px] font-black uppercase tracking-widest px-2 py-0.5 rounded-full ${status.cls}`}>{status.label}</span>
+        <div className="min-w-0 flex-1">
+          <div className="mb-1.5 flex flex-wrap items-center gap-1.5">
+            <StatusBadge status={session.status} />
             {session.badges?.length > 0 && (
-              <span className="text-[10px] font-bold text-amber-500">🏅 {session.badges.length} badge{session.badges.length > 1 ? 's' : ''}</span>
+              <Badge tone="amber" icon={Trophy}>{session.badges.length}</Badge>
             )}
           </div>
-          <p className="font-bold text-slate-900 dark:text-white truncate">
+          <p className="truncate font-display text-sm font-semibold text-ink sm:text-base">
             {session.stacks?.length ? session.stacks.join(' + ') : 'General interview'}
           </p>
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1 text-xs text-slate-400 dark:text-slate-500">
-            <span className="inline-flex items-center gap-1"><Calendar className="w-3.5 h-3.5" /> {formatDate(session.date)}</span>
-            <span className="inline-flex items-center gap-1"><Layers className="w-3.5 h-3.5" /> {session.questionCount} questions</span>
-            <span className="capitalize">{session.level}</span>
+          <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-ink-muted">
+            <span className="inline-flex items-center gap-1"><Calendar className="h-3 w-3" aria-hidden /> {formatDate(session.date)}</span>
+            <span className="inline-flex items-center gap-1"><Layers className="h-3 w-3" aria-hidden /> {session.questionCount} questions</span>
+            <span className="capitalize">{session.level} level</span>
           </div>
         </div>
 
-        <div className="flex items-center gap-2 flex-shrink-0">
+        <div className="flex shrink-0 items-center gap-2">
           {session.hasReport && (
-            <span className="hidden sm:block text-xs font-bold text-slate-400 dark:text-slate-500">{session.totalScore}/{session.maxScore}</span>
+            <span className="hidden font-mono text-xs font-semibold text-ink-muted sm:block">
+              {session.totalScore}/{session.maxScore}
+            </span>
           )}
-          <ChevronRight className="w-5 h-5 text-slate-300 dark:text-slate-600 group-hover:text-primary-500 group-hover:translate-x-0.5 transition-all" />
+          <ChevronRight className="h-5 w-5 text-ink-muted transition group-hover:translate-x-0.5 group-hover:text-violet-300" aria-hidden />
         </div>
       </Link>
+
+      {compareMode && canCompare && (
+        <button
+          type="button"
+          onClick={() => onToggleSelect(session.id)}
+          aria-pressed={active}
+          aria-label={`${active ? 'Remove' : 'Add'} ${session.stacks?.join(' + ') || 'interview'} ${active ? 'from' : 'to'} comparison`}
+          className={cx(
+            'absolute right-2 top-2 flex h-7 w-7 items-center justify-center rounded-lg border transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--violet)]',
+            active
+              ? 'border-violet-400/60 bg-violet-400/25 text-violet-100'
+              : 'border-white/15 bg-[#0b1220]/80 text-ink-muted backdrop-blur hover:border-violet-400/40 hover:text-ink',
+          )}
+        >
+          {active ? <CheckCircle2 className="h-4 w-4" aria-hidden /> : <PlusCircle className="h-4 w-4" aria-hidden />}
+        </button>
+      )}
+
+      {!compareMode && session.hasReport && (
+        <span className={cx('pointer-events-none absolute inset-x-0 bottom-0 h-0.5 opacity-70', `bg-gradient-to-r`, tone === 'lime' ? 'from-lime-400/0 via-lime-400/70 to-lime-400/0' : tone === 'cyan' ? 'from-cyan-400/0 via-cyan-400/70 to-cyan-400/0' : tone === 'amber' ? 'from-amber-400/0 via-amber-400/70 to-amber-400/0' : 'from-rose-400/0 via-rose-400/70 to-rose-400/0')} aria-hidden />
+      )}
     </motion.div>
   )
 }
 
+function Pagination({ pagination, page, onPage }) {
+  if (!pagination || pagination.pages <= 1) return null
+  const pages = pagination.pages
+  const start = Math.max(1, Math.min(page - 2, pages - 4))
+  const end = Math.min(pages, start + 4)
+  const numbers = []
+  for (let index = start; index <= end; index += 1) numbers.push(index)
+
+  return (
+    <nav className="mt-6 flex flex-wrap items-center justify-center gap-1.5" aria-label="History pages">
+      <button
+        type="button"
+        onClick={() => onPage(page - 1)}
+        disabled={page <= 1}
+        className="inline-flex h-9 items-center gap-1 rounded-xl border border-white/10 bg-white/[0.03] px-3 text-xs font-semibold text-ink-muted transition hover:text-ink disabled:pointer-events-none disabled:opacity-40"
+      >
+        <ChevronLeft className="h-3.5 w-3.5" aria-hidden /> Prev
+      </button>
+      {start > 1 && (
+        <>
+          <button type="button" onClick={() => onPage(1)} className="h-9 w-9 rounded-xl border border-white/10 bg-white/[0.03] text-xs font-semibold text-ink-muted transition hover:text-ink">1</button>
+          {start > 2 && <span className="px-1 text-xs text-ink-muted" aria-hidden>…</span>}
+        </>
+      )}
+      {numbers.map(number => (
+        <button
+          key={number}
+          type="button"
+          onClick={() => onPage(number)}
+          aria-current={number === page ? 'page' : undefined}
+          className={cx(
+            'h-9 w-9 rounded-xl border text-xs font-semibold transition',
+            number === page
+              ? 'border-violet-400/50 bg-violet-400/15 text-ink'
+              : 'border-white/10 bg-white/[0.03] text-ink-muted hover:text-ink',
+          )}
+        >
+          {number}
+        </button>
+      ))}
+      {end < pages && (
+        <>
+          {end < pages - 1 && <span className="px-1 text-xs text-ink-muted" aria-hidden>…</span>}
+          <button type="button" onClick={() => onPage(pages)} className="h-9 w-9 rounded-xl border border-white/10 bg-white/[0.03] text-xs font-semibold text-ink-muted transition hover:text-ink">{pages}</button>
+        </>
+      )}
+      <button
+        type="button"
+        onClick={() => onPage(page + 1)}
+        disabled={page >= pages}
+        className="inline-flex h-9 items-center gap-1 rounded-xl border border-white/10 bg-white/[0.03] px-3 text-xs font-semibold text-ink-muted transition hover:text-ink disabled:pointer-events-none disabled:opacity-40"
+      >
+        Next <ChevronRight className="h-3.5 w-3.5" aria-hidden />
+      </button>
+    </nav>
+  )
+}
+
+function CompareCard({ session, best }) {
+  const tone = scoreTone(session.score)
+  const isBest = best != null && session.score === best && session.hasReport
+
+  return (
+    <div className={cx('relative overflow-hidden rounded-2xl border p-4', isBest ? 'border-amber-400/35 bg-amber-400/[0.05]' : 'border-white/[0.07] bg-white/[0.02]')}>
+      {isBest && (
+        <span className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-full border border-amber-400/30 bg-amber-400/10 px-2 py-0.5 text-[9px] font-bold uppercase tracking-[0.1em] text-amber-300">
+          <Trophy className="h-2.5 w-2.5" aria-hidden /> Best
+        </span>
+      )}
+      <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-ink-muted">{formatDate(session.date)}</p>
+      <p className="mt-1 truncate font-display text-sm font-semibold text-ink">{session.stacks?.join(' + ') || 'Interview'}</p>
+
+      <p className={cx('mt-3 font-display text-4xl font-semibold leading-none', TONE_TEXT[tone])}>{session.score}%</p>
+      <p className="mt-1 font-mono text-[11px] text-ink-muted">{session.totalScore}/{session.maxScore} correct</p>
+      <ProgressBar value={Number(session.score) || 0} tone={tone} size="sm" className="mt-3" label={`${session.stacks?.join(' + ') || 'Interview'} score`} />
+
+      <dl className="mt-4 space-y-2 text-xs">
+        {[
+          ['Level', <span key="level" className="capitalize text-ink">{session.level}</span>],
+          ['Questions', <span key="q" className="font-mono text-ink">{session.questionCount}</span>],
+          ['Badges', <span key="b" className="font-mono text-ink">{session.badges?.length || 0}</span>],
+          ['Status', <StatusBadge key="s" status={session.status} />],
+        ].map(([label, value]) => (
+          <div key={label} className="flex items-center justify-between gap-2 border-t border-white/[0.06] pt-2 first:border-0 first:pt-0">
+            <dt className="text-ink-muted">{label}</dt>
+            <dd className="font-semibold text-ink">{value}</dd>
+          </div>
+        ))}
+      </dl>
+
+      <Link
+        to={`/results/${session.id}`}
+        className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-violet-300 transition hover:text-violet-200"
+      >
+        Open report <ChevronRight className="h-3 w-3" aria-hidden />
+      </Link>
+    </div>
+  )
+}
+
 export default function History() {
+  const reduce = useReducedMotion()
+  const toast = useToast()
+  const navigate = useNavigate()
+
   const [filter, setFilter] = useState('')
   const [page, setPage] = useState(1)
+  const [view, setView] = useState('cards')
   const [sessions, setSessions] = useState([])
   const [pagination, setPagination] = useState(null)
   const [loading, setLoading] = useState(true)
-  const [loadingMore, setLoadingMore] = useState(false)
   const [error, setError] = useState('')
+  const [compareMode, setCompareMode] = useState(false)
+  const [selected, setSelected] = useState([])
+  const [compareOpen, setCompareOpen] = useState(false)
 
-  const load = useCallback(async (targetPage = 1) => {
+  const fetchPage = useCallback(async (targetPage) => {
+    setLoading(true)
     setError('')
-    if (targetPage === 1) setLoading(true)
-    else setLoadingMore(true)
-
     try {
-      const response = await historyAPI.list({ page: targetPage, limit: 10, status: filter || undefined })
-      const incoming = response.data?.sessions || []
-      setSessions(previous => (targetPage === 1 ? incoming : [...previous, ...incoming]))
+      const response = await historyAPI.list({
+        page: targetPage,
+        limit: PAGE_SIZE,
+        status: filter || undefined,
+      })
+      setSessions(response.data?.sessions || [])
       setPagination(response.data?.pagination || null)
     } catch (loadError) {
       setError(messageFrom(loadError, 'Could not load your interview history. Please try again.'))
     } finally {
       setLoading(false)
-      setLoadingMore(false)
     }
   }, [filter])
 
   useEffect(() => {
     setPage(1)
-    load(1)
-  }, [filter, load])
+    setSelected([])
+    fetchPage(1)
+  }, [fetchPage])
 
-  const loadMore = () => {
-    const next = page + 1
-    setPage(next)
-    load(next)
-  }
+  const selectedSessions = useMemo(
+    () => sessions.filter(session => selected.includes(session.id)),
+    [sessions, selected],
+  )
+
+  const bestSelected = useMemo(
+    () => (selectedSessions.length ? Math.max(...selectedSessions.map(session => Number(session.score) || 0)) : null),
+    [selectedSessions],
+  )
 
   const total = pagination?.total ?? sessions.length
+  const filterLabel = FILTERS.find(item => item.id === filter)?.label || 'All'
+
+  const goToPage = (target) => {
+    const pages = pagination?.pages || 1
+    const next = Math.min(Math.max(1, target), pages)
+    if (next === page) return
+    setPage(next)
+    setSelected([])
+    fetchPage(next)
+    if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' })
+  }
+
+  const changeFilter = (next) => {
+    if (next === filter) return
+    setFilter(next)
+    setSelected([])
+  }
+
+  const toggleSelect = (id) => {
+    if (selected.includes(id)) {
+      setSelected(selected.filter(item => item !== id))
+      return
+    }
+    if (selected.length >= MAX_COMPARE) {
+      toast.warning(`You can compare up to ${MAX_COMPARE} interviews at once.`)
+      return
+    }
+    setSelected([...selected, id])
+  }
+
+  const openCompare = () => {
+    if (selectedSessions.length < 2) {
+      toast.info('Select at least two completed interviews to compare.')
+      return
+    }
+    setCompareOpen(true)
+  }
+
+  const exitCompare = () => {
+    setCompareMode(false)
+    setSelected([])
+  }
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 transition-colors">
-      <AppHeader title="History" />
+    <div className="min-h-screen">
+      <AppHeader />
 
-      <div className="max-w-4xl mx-auto px-4 py-8">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+      <main className="mx-auto max-w-6xl px-4 pb-20 pt-8 sm:pt-10">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <h1 className="text-3xl font-black text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
-              <HistoryIcon className="w-7 h-7 text-primary-500" /> Interview history
-            </h1>
-            <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
-              {total ? `${total} interview${total === 1 ? '' : 's'} saved to your account.` : 'Every interview you finish is saved here.'}
+            <p className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-violet-300">
+              <HistoryIcon className="h-3.5 w-3.5" aria-hidden /> Your archive
+            </p>
+            <h1 className="mt-1 font-display text-2xl font-semibold tracking-tight text-ink sm:text-3xl">Interview history</h1>
+            <p className="mt-1.5 text-sm text-ink-muted">
+              {total
+                ? `${total} ${filter === '' ? '' : filterLabel.toLowerCase()} interview${total === 1 ? '' : 's'} saved to your account.`
+                : 'Every interview you finish is saved here.'}
             </p>
           </div>
-          <Link to="/upload" className="btn-primary text-sm py-2.5 px-4 inline-flex items-center gap-2 self-start sm:self-auto">
-            <PlusCircle className="w-4 h-4" /> New interview
-          </Link>
+          <Button onClick={() => navigate('/upload')} className="self-start sm:self-auto">
+            <PlusCircle className="h-4 w-4" /> New interview
+          </Button>
         </div>
 
-        <div className="flex gap-1.5 p-1.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 mb-5 w-fit max-w-full overflow-x-auto">
-          {FILTERS.map(item => (
+        {/* Toolbar */}
+        <div className="mt-6 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+          <div className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1" role="group" aria-label="Filter by status">
+            {FILTERS.map(item => (
+              <Chip
+                key={item.id || 'all'}
+                selected={filter === item.id}
+                onClick={() => changeFilter(item.id)}
+                className="shrink-0"
+              >
+                {item.label}
+              </Chip>
+            ))}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
             <button
-              key={item.id || 'all'}
-              onClick={() => setFilter(item.id)}
-              className={`px-4 py-2 rounded-xl text-xs font-black whitespace-nowrap transition-all ${
-                filter === item.id
-                  ? 'bg-primary-600 text-white shadow-lg shadow-primary-500/20'
-                  : 'text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
-              }`}
+              type="button"
+              onClick={() => {
+                if (compareMode) exitCompare()
+                else setCompareMode(true)
+              }}
+              aria-pressed={compareMode}
+              className={cx(
+                'inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--violet)]',
+                compareMode
+                  ? 'border-violet-400/50 bg-violet-400/15 text-ink'
+                  : 'border-white/10 bg-white/[0.03] text-ink-muted hover:text-ink',
+              )}
             >
-              {item.label}
+              <ArrowLeftRight className="h-3.5 w-3.5" aria-hidden /> Compare
             </button>
-          ))}
+
+            <div className="min-w-[15rem]">
+              <SegmentedControl
+                options={[
+                  { id: 'cards', label: 'Cards', icon: LayoutGrid },
+                  { id: 'table', label: 'Table', icon: List },
+                ]}
+                value={view}
+                onChange={setView}
+                label="History view"
+                size="sm"
+              />
+            </div>
+          </div>
         </div>
 
-        {loading ? (
-          <div className="space-y-3">
-            {[0, 1, 2, 3].map(item => <div key={item} className="skeleton h-24 rounded-2xl" />)}
-          </div>
-        ) : error ? (
-          <div className="card p-10 text-center">
-            <AlertCircle className="w-10 h-10 text-red-500 mx-auto mb-4" />
-            <h2 className="font-black text-slate-900 dark:text-white mb-1">Could not load history</h2>
-            <p className="text-sm text-slate-500 dark:text-slate-400 mb-5">{error}</p>
-            <button onClick={() => load(1)} className="btn-primary inline-flex items-center gap-2"><RefreshCw className="w-4 h-4" /> Try again</button>
-          </div>
-        ) : sessions.length ? (
-          <>
-            <div className="space-y-3">
-              {sessions.map(session => <SessionLink key={session.id} session={session} />)}
-            </div>
-
-            {pagination?.hasMore && (
-              <div className="mt-6 text-center">
-                <button onClick={loadMore} disabled={loadingMore} className="btn-secondary inline-flex items-center gap-2">
-                  {loadingMore ? <><Loader2 className="w-4 h-4 animate-spin" /> Loading…</> : <>Load more <ChevronRight className="w-4 h-4" /></>}
-                </button>
-              </div>
-            )}
-          </>
-        ) : (
-          <div className="card p-12 text-center relative overflow-hidden">
-            <div className="absolute inset-0 opacity-40 bg-gradient-to-br from-primary-50 to-violet-50 dark:from-primary-900/10 dark:to-violet-900/10" />
-            <div className="relative">
-              {filter ? <Inbox className="w-12 h-12 text-slate-300 dark:text-slate-700 mx-auto mb-4" /> : <span className="text-6xl">🗂️</span>}
-              <h2 className="font-black text-slate-900 dark:text-white text-xl mt-3">
-                {filter ? 'Nothing in this filter' : 'No interviews yet'}
-              </h2>
-              <p className="text-sm text-slate-500 dark:text-slate-400 mt-1.5 mb-6 max-w-sm mx-auto">
-                {filter
-                  ? 'Try another filter, or start a new interview to fill this view.'
-                  : 'Take your first mock interview and your scores, badges and reports will show up here automatically.'}
-              </p>
-              <Link to="/upload" className="btn-primary inline-flex items-center gap-2"><Trophy className="w-4 h-4" /> Take your first interview</Link>
-            </div>
+        {compareMode && (
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-violet-400/20 bg-violet-400/[0.05] px-3 py-2 text-[11px]">
+            <p className="flex items-center gap-1.5 font-medium text-ink-muted">
+              <Sparkles className="h-3.5 w-3.5 text-violet-300" aria-hidden />
+              Select up to {MAX_COMPARE} completed interviews to compare side by side.
+            </p>
+            <span className="font-mono font-bold text-violet-200">{selected.length}/{MAX_COMPARE}</span>
           </div>
         )}
-      </div>
+
+        {/* Content */}
+        <div className="mt-4">
+          {loading ? (
+            <div className="grid gap-3 lg:grid-cols-2" aria-busy="true" aria-label="Loading history">
+              {Array.from({ length: 6 }, (_, index) => <Skeleton key={index} className="h-24 rounded-2xl" />)}
+            </div>
+          ) : error ? (
+            <div className="card p-10 text-center">
+              <AlertCircle className="mx-auto mb-4 h-10 w-10 text-rose-300" aria-hidden />
+              <h2 className="font-display text-lg font-semibold text-ink">Could not load history</h2>
+              <p className="mt-1 text-sm text-ink-muted">{error}</p>
+              <Button className="mt-5" onClick={() => fetchPage(page)}>
+                <RefreshCw className="h-4 w-4" /> Try again
+              </Button>
+            </div>
+          ) : sessions.length ? (
+            <>
+              {view === 'cards' ? (
+                <div className="grid gap-3 lg:grid-cols-2">
+                  {sessions.map((session, index) => (
+                    <RecentCard
+                      key={session.id}
+                      session={session}
+                      index={index}
+                      compareMode={compareMode}
+                      selected={selected}
+                      onToggleSelect={toggleSelect}
+                    />
+                  ))}
+                </div>
+              ) : (
+                <Table
+                  caption="Interview history"
+                  columns={[
+                    ...(compareMode ? [{
+                      key: 'select',
+                      header: '',
+                      render: session => (session.status === 'evaluated' && session.hasReport ? (
+                        <button
+                          type="button"
+                          onClick={(event) => { event.stopPropagation(); toggleSelect(session.id) }}
+                          aria-pressed={selected.includes(session.id)}
+                          aria-label={`${selected.includes(session.id) ? 'Remove' : 'Add'} interview ${selected.includes(session.id) ? 'from' : 'to'} comparison`}
+                          className={cx(
+                            'flex h-6 w-6 items-center justify-center rounded-md border transition',
+                            selected.includes(session.id) ? 'border-violet-400/60 bg-violet-400/25 text-violet-100' : 'border-white/20 text-transparent hover:border-violet-400/40',
+                          )}
+                        >
+                          <CheckCircle2 className="h-3.5 w-3.5" aria-hidden />
+                        </button>
+                      ) : null),
+                    }] : []),
+                    {
+                      key: 'interview',
+                      header: 'Interview',
+                      render: session => (
+                        <div className="min-w-0">
+                          <p className="truncate font-medium text-ink">{session.stacks?.length ? session.stacks.join(' + ') : 'General interview'}</p>
+                          <p className="mt-0.5 text-[11px] capitalize text-ink-muted">{session.level} level · {session.questionCount} questions</p>
+                        </div>
+                      ),
+                    },
+                    {
+                      key: 'date',
+                      header: 'Date',
+                      render: session => <span className="whitespace-nowrap text-ink-muted">{formatDate(session.date)}</span>,
+                    },
+                    {
+                      key: 'status',
+                      header: 'Status',
+                      render: session => <StatusBadge status={session.status} />,
+                    },
+                    {
+                      key: 'score',
+                      header: 'Score',
+                      align: 'right',
+                      render: session => (
+                        session.hasReport && session.score != null
+                          ? <span className={cx('font-mono font-bold', TONE_TEXT[scoreTone(session.score)])}>{session.score}%</span>
+                          : <span className="text-ink-muted">—</span>
+                      ),
+                    },
+                    {
+                      key: 'open',
+                      header: '',
+                      align: 'right',
+                      render: session => (
+                        <Link
+                          to={destinationFor(session)}
+                          onClick={event => event.stopPropagation()}
+                          className="inline-flex items-center gap-1 text-xs font-semibold text-violet-300 transition hover:text-violet-200"
+                        >
+                          Open <ChevronRight className="h-3 w-3" aria-hidden />
+                        </Link>
+                      ),
+                    },
+                  ]}
+                  rows={sessions}
+                  getRowKey={session => session.id}
+                  onRowClick={session => navigate(destinationFor(session))}
+                />
+              )}
+
+              <Pagination pagination={pagination} page={page} onPage={goToPage} />
+            </>
+          ) : (
+            <div className="card relative overflow-hidden p-4">
+              <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_0%,rgba(124,92,255,.12),transparent_70%)]" />
+              <EmptyState
+                icon={filter ? Inbox : HistoryIcon}
+                title={filter ? 'Nothing in this filter' : 'No interviews yet'}
+                description={filter
+                  ? 'Try another filter, or start a new interview to fill this view.'
+                  : 'Take your first mock interview and your scores, badges and reports will appear here automatically.'}
+                action={<Button onClick={() => navigate('/upload')}><Zap className="h-4 w-4" /> Take your first interview</Button>}
+                className="border-0 py-12"
+              />
+            </div>
+          )}
+        </div>
+      </main>
+
+      <Footer />
+
+      {/* Compare tray */}
+      {compareMode && (
+        <div className="fixed inset-x-0 bottom-0 z-40 px-3 pb-3 sm:pb-5">
+          <div className="glass-strong mx-auto flex max-w-xl items-center gap-3 rounded-2xl border border-[var(--violet)]/25 px-3 py-2.5 shadow-[0_20px_60px_-20px_rgba(124,92,255,.6)] sm:px-4">
+            <div className="flex min-w-0 flex-1 items-center gap-2">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-violet-400/30 bg-violet-400/15 font-mono text-xs font-bold text-violet-200">
+                {selected.length}
+              </span>
+              <p className="truncate text-[11px] font-medium text-ink-muted">
+                {selected.length < 2 ? 'Pick at least 2 to compare' : `${selected.length} interviews selected`}
+              </p>
+            </div>
+            <Button size="sm" variant="ghost" onClick={exitCompare}>
+              <X className="h-3.5 w-3.5" /> Cancel
+            </Button>
+            <Button size="sm" onClick={openCompare} disabled={selected.length < 2}>
+              <ArrowLeftRight className="h-3.5 w-3.5" /> Compare
+            </Button>
+          </div>
+        </div>
+      )}
+
+      <Modal
+        open={compareOpen}
+        onClose={() => setCompareOpen(false)}
+        title="Compare interviews"
+        description="Stack your completed rounds side by side to spot the trend."
+        size="xl"
+        footer={<Button onClick={() => setCompareOpen(false)}>Close</Button>}
+      >
+        {selectedSessions.length >= 2 ? (
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {selectedSessions.map(session => (
+              <CompareCard key={session.id} session={session} best={bestSelected} />
+            ))}
+          </div>
+        ) : (
+          <p className="rounded-2xl border border-dashed border-white/10 px-4 py-10 text-center text-sm text-ink-muted">
+            Select at least two completed interviews to compare.
+          </p>
+        )}
+      </Modal>
     </div>
   )
 }

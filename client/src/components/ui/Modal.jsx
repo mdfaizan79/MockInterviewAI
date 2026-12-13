@@ -4,16 +4,29 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { X } from 'lucide-react'
 import { cx } from './cx'
 
+const sizes = {
+  sm: 'max-w-sm',
+  md: 'max-w-lg',
+  lg: 'max-w-2xl',
+  xl: 'max-w-4xl',
+}
+
 export default function Modal({
   open,
   onClose,
   title,
+  description,
   children,
+  footer,
   className = '',
   labelledBy,
+  size = 'md',
+  closeOnBackdrop = true,
+  hideClose = false,
 }) {
   const reduce = useReducedMotion()
   const titleId = useId()
+  const descId = useId()
   const dialogRef = useRef(null)
   const onCloseRef = useRef(onClose)
   onCloseRef.current = onClose
@@ -24,10 +37,10 @@ export default function Modal({
     const previouslyFocused = document.activeElement
     const node = dialogRef.current
     const focusable = () => node?.querySelectorAll(
-      'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])',
+      'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
     )
     const first = focusable()?.[0]
-    ;(first || node)?.focus()
+    window.setTimeout(() => (first || node)?.focus(), 20)
 
     const onKey = (event) => {
       if (event.key === 'Escape') {
@@ -37,18 +50,13 @@ export default function Modal({
       }
       if (event.key !== 'Tab' || !node) return
       const items = [...(focusable() || [])]
-      if (!items.length) {
-        event.preventDefault()
-        return
-      }
+      if (!items.length) { event.preventDefault(); return }
       const firstItem = items[0]
       const lastItem = items[items.length - 1]
       if (event.shiftKey && document.activeElement === firstItem) {
-        event.preventDefault()
-        lastItem.focus()
+        event.preventDefault(); lastItem.focus()
       } else if (!event.shiftKey && document.activeElement === lastItem) {
-        event.preventDefault()
-        firstItem.focus()
+        event.preventDefault(); firstItem.focus()
       }
     }
 
@@ -68,7 +76,7 @@ export default function Modal({
     <AnimatePresence>
       {open && (
         <motion.div
-          className="fixed inset-0 z-50 flex items-end justify-center p-4 sm:items-center"
+          className="fixed inset-0 z-[70] flex items-end justify-center p-3 sm:items-center sm:p-6"
           initial={reduce ? false : { opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={reduce ? undefined : { opacity: 0 }}
@@ -76,35 +84,47 @@ export default function Modal({
           <button
             type="button"
             aria-label="Close dialog"
-            className="absolute inset-0 bg-ink/50 backdrop-blur-sm dark:bg-black/60"
-            onClick={onClose}
+            tabIndex={-1}
+            className="absolute inset-0 cursor-default bg-[rgba(2,4,10,.72)] backdrop-blur-md"
+            onClick={closeOnBackdrop ? onClose : undefined}
           />
           <motion.div
             ref={dialogRef}
             role="dialog"
             aria-modal="true"
             aria-labelledby={title ? label : undefined}
+            aria-describedby={description ? descId : undefined}
             tabIndex={-1}
-            initial={reduce ? false : { opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={reduce ? undefined : { opacity: 0, y: 12 }}
+            initial={reduce ? false : { opacity: 0, y: 26, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={reduce ? undefined : { opacity: 0, y: 18, scale: 0.985 }}
+            transition={{ type: 'spring', stiffness: 320, damping: 30 }}
             className={cx(
-              'relative z-10 w-full max-w-lg rounded-3xl border border-ink/10 bg-panel p-5 text-ink shadow-2xl outline-none dark:border-white/10 dark:bg-panel-dark dark:text-ink-dark sm:p-6',
+              'glass-strong relative z-10 max-h-[min(92vh,900px)] w-full overflow-y-auto rounded-3xl p-5 outline-none sm:p-6',
+              sizes[size] || sizes.md,
               className,
             )}
           >
-            <div className="mb-4 flex items-start justify-between gap-4">
-              {title ? <h2 id={label} className="font-display text-lg font-semibold">{title}</h2> : <span />}
-              <button
-                type="button"
-                onClick={onClose}
-                className="rounded-xl p-2 text-ink-muted hover:bg-ink/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-violet dark:text-ink-muted-dark dark:hover:bg-white/5"
-                aria-label="Close"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
+            {(title || !hideClose) && (
+              <div className="mb-4 flex items-start justify-between gap-4">
+                <div className="min-w-0">
+                  {title && <h2 id={label} className="font-display text-xl font-semibold tracking-tight text-ink">{title}</h2>}
+                  {description && <p id={descId} className="mt-1 text-sm text-ink-muted">{description}</p>}
+                </div>
+                {!hideClose && (
+                  <button
+                    type="button"
+                    onClick={onClose}
+                    className="btn-icon h-9 w-9 shrink-0 rounded-xl"
+                    aria-label="Close"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                )}
+              </div>
+            )}
             {children}
+            {footer && <div className="mt-6 flex flex-wrap justify-end gap-3 border-t border-[var(--glass-border)] pt-5">{footer}</div>}
           </motion.div>
         </motion.div>
       )}

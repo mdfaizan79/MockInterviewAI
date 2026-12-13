@@ -1,9 +1,15 @@
 import { useId, useState } from 'react'
 import { cx } from './cx'
 
-export default function Tooltip({ content, children, className = '' }) {
+export default function Tooltip({ content, children, className = '', side = 'top' }) {
   const id = useId()
   const [open, setOpen] = useState(false)
+  const positions = {
+    top: 'bottom-full left-1/2 -translate-x-1/2 mb-2',
+    bottom: 'top-full left-1/2 -translate-x-1/2 mt-2',
+    left: 'right-full top-1/2 -translate-y-1/2 mr-2',
+    right: 'left-full top-1/2 -translate-y-1/2 ml-2',
+  }
   return (
     <span
       className={cx('relative inline-flex', className)}
@@ -19,7 +25,10 @@ export default function Tooltip({ content, children, className = '' }) {
         <span
           id={id}
           role="tooltip"
-          className="pointer-events-none absolute bottom-full left-1/2 z-40 mb-2 w-max max-w-[16rem] -translate-x-1/2 rounded-xl border border-ink/10 bg-ink px-2.5 py-1.5 text-xs font-medium text-ink-dark shadow-lg dark:border-white/10 dark:bg-panel-dark dark:text-ink-dark"
+          className={cx(
+            'glass-strong pointer-events-none absolute z-[80] w-max max-w-[16rem] rounded-xl px-2.5 py-1.5 text-xs font-medium text-ink shadow-xl',
+            positions[side] || positions.top,
+          )}
         >
           {content}
         </span>

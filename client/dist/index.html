@@ -1,27 +1,28 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="dark">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>MockAI — AI-Powered Mock Interview</title>
-    <meta name="description" content="Upload your resume, AI reads your skills, get a personalized interview test in 30 seconds." />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>MockAI — AI Interview Studio</title>
+    <meta name="description" content="Turn your resume into a personalized AI mock interview. Practice real questions, prove your skills, and get a clear improvement plan." />
+    <meta name="theme-color" content="#070A12" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
     <script>
-      // Apply the saved theme before first paint to avoid a flash.
+      // Apply the saved theme before first paint to avoid a flash. Dark is the default.
       try {
-        var saved = localStorage.getItem('theme')
-        document.documentElement.classList.add(saved === 'dark' ? 'dark' : 'light')
+        var saved = localStorage.getItem('theme');
+        document.documentElement.classList.add(saved === 'light' ? 'light' : 'dark');
       } catch (e) {
-        document.documentElement.classList.add('light')
+        document.documentElement.classList.add('dark');
       }
     </script>
-    <script type="module" crossorigin src="/assets/index-DvxPHj8t.js"></script>
-    <link rel="modulepreload" crossorigin href="/assets/motion-D4qjkCTs.js">
-    <link rel="modulepreload" crossorigin href="/assets/charts-BBj1vDgh.js">
-    <link rel="modulepreload" crossorigin href="/assets/three-vendor-D5d2gTKE.js">
-    <link rel="stylesheet" crossorigin href="/assets/index-DldUEZXV.css">
+    <script type="module" crossorigin src="/assets/index-DLaKHZPT.js"></script>
+    <link rel="modulepreload" crossorigin href="/assets/motion-B9EW1Q0x.js">
+    <link rel="modulepreload" crossorigin href="/assets/charts-DyLTjgAh.js">
+    <link rel="modulepreload" crossorigin href="/assets/three-vendor-BT2Nooja.js">
+    <link rel="stylesheet" crossorigin href="/assets/index-C-7AO9Zk.css">
   </head>
   <body>
     <div id="root"></div>

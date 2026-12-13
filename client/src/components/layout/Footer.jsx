@@ -1,0 +1,98 @@
+import { Link } from 'react-router-dom'
+import { Github, Linkedin, Twitter, Sparkles, ArrowUpRight } from 'lucide-react'
+import Logo from './Logo'
+
+const COLUMNS = [
+  {
+    title: 'Product',
+    links: [
+      { label: 'Start an interview', to: '/upload' },
+      { label: 'Interview history', to: '/history' },
+      { label: 'Profile', to: '/profile' },
+      { label: 'Design system', to: '/design' },
+    ],
+  },
+  {
+    title: 'Tools',
+    links: [
+      { label: 'ATS resume check', to: '/ats' },
+      { label: 'Practice mistakes', to: '/practice' },
+      { label: 'Job description interview', to: '/jd' },
+      { label: 'Project deep dive', to: '/project-deepdive' },
+    ],
+  },
+  {
+    title: 'Learn',
+    links: [
+      { label: 'Resume proof score', to: '/#proof' },
+      { label: 'How it works', to: '/#how' },
+      { label: 'Sample report', to: '/#report' },
+      { label: 'FAQ', to: '/#faq' },
+    ],
+  },
+]
+
+export default function Footer() {
+  return (
+    <footer className="relative mt-24 overflow-hidden border-t border-[var(--glass-border)]">
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-[linear-gradient(90deg,transparent,rgba(124,92,255,.7),rgba(34,211,238,.5),transparent)]" />
+      <div className="pointer-events-none absolute -top-32 left-1/2 h-64 w-[min(90vw,640px)] -translate-x-1/2 rounded-full bg-violet-500/10 blur-3xl" />
+      <div className="page-shell relative py-14">
+        <div className="grid gap-10 lg:grid-cols-[1.4fr_2fr]">
+          <div>
+            <Logo />
+            <p className="mt-4 max-w-sm text-sm leading-relaxed text-ink-muted">
+              Turn your real resume into a focused AI mock interview. Prove your skills, see exactly what to fix, and walk in ready.
+            </p>
+            <div className="mt-5 flex items-center gap-2">
+              {[Github, Twitter, Linkedin].map((Icon, index) => (
+                <a
+                  key={index}
+                  href="#"
+                  onClick={event => event.preventDefault()}
+                  className="btn-icon h-9 w-9"
+                  aria-label={['GitHub', 'Twitter', 'LinkedIn'][index]}
+                >
+                  <Icon className="h-4 w-4" aria-hidden />
+                </a>
+              ))}
+            </div>
+            <div className="mt-6 inline-flex items-center gap-2 rounded-full border border-lime-400/20 bg-lime-400/[0.07] px-3 py-1.5 text-[11px] font-semibold text-lime-300">
+              <span className="relative flex h-1.5 w-1.5">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-lime-400 opacity-70" />
+                <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-lime-400" />
+              </span>
+              All systems operational
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-8 sm:grid-cols-3">
+            {COLUMNS.map(column => (
+              <div key={column.title}>
+                <h3 className="text-[11px] font-bold uppercase tracking-[0.18em] text-ink-muted">{column.title}</h3>
+                <ul className="mt-3.5 space-y-2.5">
+                  {column.links.map(link => (
+                    <li key={link.label}>
+                      <Link to={link.to} className="group inline-flex items-center gap-1 text-sm text-ink-muted transition hover:text-ink">
+                        {link.label}
+                        <ArrowUpRight className="h-3 w-3 opacity-0 transition group-hover:opacity-100" aria-hidden />
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="mt-12 flex flex-col items-start justify-between gap-4 border-t border-[var(--glass-border)] pt-6 sm:flex-row sm:items-center">
+          <p className="text-xs text-ink-muted">© {new Date().getFullYear()} MockAI. Built for candidates who want signal, not noise.</p>
+          <p className="inline-flex items-center gap-1.5 text-xs text-ink-muted">
+            <Sparkles className="h-3.5 w-3.5 text-violet-300" aria-hidden />
+            AI interview studio · v2.0
+          </p>
+        </div>
+      </div>
+    </footer>
+  )
+}

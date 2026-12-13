@@ -1,0 +1,184 @@
+import { motion, useReducedMotion } from 'framer-motion'
+import { ShieldAlert, ShieldCheck, ShieldX, Sparkles, Target } from 'lucide-react'
+import { ProofShield3D } from '../three'
+import { PROOF_TONES } from '../../lib/constants'
+import { cx } from '../ui/cx'
+
+const ICONS = {
+  Proven: ShieldCheck,
+  Shaky: ShieldAlert,
+  'Not Shown': ShieldX,
+}
+
+const normalizeLabel = (label) => (label === 'Proven' || label === 'Shaky' ? label : 'Not Shown')
+
+const depthTone = (item) => {
+  if (!item?.answered) return 'border-white/10 bg-white/[0.03] text-ink-muted/50'
+  if (item.correct) return 'border-lime-400/40 bg-lime-400/15 text-lime-300'
+  if ((Number(item.partialScore) || 0) >= 0.4) return 'border-amber-400/40 bg-amber-400/15 text-amber-300'
+  return 'border-rose-400/40 bg-rose-400/15 text-rose-300'
+}
+
+function ProofCard({ proof, index = 0 }) {
+  const reduce = useReducedMotion()
+  const label = normalizeLabel(proof.label)
+  const tone = PROOF_TONES[label] || PROOF_TONES['Not Shown']
+  const Icon = ICONS[label]
+  const pct = Math.max(0, Math.min(100, Number(proof.percentage) || 0))
+
+  return (
+    <motion.article
+      initial={reduce ? false : { opacity: 0, y: 16 }}
+      whileInView={reduce ? undefined : { opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: '-60px' }}
+      transition={{ duration: 0.35, delay: reduce ? 0 : Math.min(index * 0.06, 0.3) }}
+      className="relative overflow-hidden rounded-3xl border p-4 sm:p-5"
+      style={{ borderColor: tone.border, background: `linear-gradient(150deg, ${tone.surface}, rgba(255,255,255,.015))` }}
+    >
+      <div aria-hidden className="absolute inset-x-0 top-0 h-px" style={{ background: tone.color, opacity: 0.6 }} />
+      <div aria-hidden className="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full blur-2xl" style={{ background: tone.surface }} />
+
+      <div className="relative">
+        <div className="flex items-start justify-between gap-3">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border" style={{ borderColor: tone.border, background: tone.surface }}>
+              <Icon className="h-4 w-4" style={{ color: tone.color }} aria-hidden />
+            </span>
+            <div className="min-w-0">
+              <p className="truncate font-display text-sm font-semibold text-ink">{proof.skill || 'Skill'}</p>
+              <p className="text-[10px] font-medium text-ink-muted">
+                {proof.correct || 0}/{proof.total || 0} correct · {proof.answered || 0} answered
+              </p>
+            </div>
+          </div>
+          <span
+            className="shrink-0 rounded-full border px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.1em]"
+            style={{ borderColor: tone.border, background: tone.surface, color: tone.color }}
+          >
+            {label}
+          </span>
+        </div>
+
+        <div className="mt-4 flex items-end justify-between gap-3">
+          <span className="text-[10px] font-bold uppercase tracking-[0.16em] text-ink-muted">Proof strength</span>
+          <span className="font-display text-xl font-semibold leading-none" style={{ color: tone.color }}>{pct}%</span>
+        </div>
+        <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-white/[0.07]">
+          <motion.span
+            className="block h-full rounded-full"
+            style={{ background: tone.color }}
+            initial={reduce ? false : { width: 0 }}
+            whileInView={{ width: `${pct}%` }}
+            viewport={{ once: true }}
+            transition={{ duration: reduce ? 0 : 0.8, ease: 'easeOut' }}
+          />
+        </div>
+
+        <div className="mt-3 flex flex-wrap items-center gap-1.5">
+          {(proof.depthBreakdown || []).map((item, depthIndex) => (
+            <span
+              key={`${item.depth ?? depthIndex}-${depthIndex}`}
+              title={`Depth ${item.depth || depthIndex + 1}: ${item.answered ? (item.correct ? 'correct' : `${Math.round((Number(item.partialScore) || 0) * 100)}% partial`) : 'not answered'}`}
+              className={cx(
+                'inline-flex items-center gap-1 rounded-lg border px-1.5 py-0.5 text-[9px] font-bold',
+                depthTone(item),
+              )}
+            >
+              D{item.depth || depthIndex + 1}
+            </span>
+          ))}
+          {!(proof.depthBreakdown || []).length && (
+            <span className="text-[10px] font-medium text-ink-muted">No depth breakdown recorded</span>
+          )}
+        </div>
+
+        {proof.reason && (
+          <p className="mt-3 text-xs leading-relaxed text-ink-muted">{proof.reason}</p>
+        )}
+
+        {proof.tip && (
+          <p className="mt-3 flex items-start gap-1.5 rounded-xl border border-white/[0.06] bg-black/20 px-2.5 py-2 text-[11px] leading-relaxed text-ink-muted">
+            <Sparkles className="mt-0.5 h-3 w-3 shrink-0 text-violet-300" aria-hidden /> {proof.tip}
+          </p>
+        )}
+      </div>
+    </motion.article>
+  )
+}
+
+export default function ProofSection({ skillProofs = [], onPractice, className = '' }) {
+  const reduce = useReducedMotion()
+  if (!skillProofs.length) return null
+
+  const counts = skillProofs.reduce((acc, proof) => {
+    acc[normalizeLabel(proof.label)] += 1
+    return acc
+  }, { Proven: 0, Shaky: 0, 'Not Shown': 0 })
+
+  const featured = [...skillProofs].sort((a, b) => (Number(b.percentage) || 0) - (Number(a.percentage) || 0))[0]
+  const featuredLabel = normalizeLabel(featured?.label)
+
+  return (
+    <section className={cx('space-y-4', className)} aria-labelledby="proof-title">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <p className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-violet-300">
+            <ShieldCheck className="h-3.5 w-3.5" aria-hidden /> Verified against your resume
+          </p>
+          <h2 id="proof-title" className="mt-1 font-display text-xl font-semibold tracking-tight text-ink">Resume Proof Score</h2>
+          <p className="mt-1 max-w-xl text-xs leading-relaxed text-ink-muted">
+            Each claimed skill was tested with increasingly deep questions, then labelled honestly.
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-1.5">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-lime-400/25 bg-lime-400/10 px-2.5 py-1 text-[10px] font-bold text-lime-300">
+            <ShieldCheck className="h-3 w-3" aria-hidden /> {counts.Proven} Proven
+          </span>
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/25 bg-amber-400/10 px-2.5 py-1 text-[10px] font-bold text-amber-300">
+            <ShieldAlert className="h-3 w-3" aria-hidden /> {counts.Shaky} Shaky
+          </span>
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-1 text-[10px] font-bold text-ink-muted">
+            <ShieldX className="h-3 w-3" aria-hidden /> {counts['Not Shown']} Not Shown
+          </span>
+        </div>
+      </div>
+
+      <div className="grid gap-4 lg:grid-cols-[15rem_minmax(0,1fr)] lg:items-start">
+        <div className="card relative overflow-hidden p-4 text-center">
+          <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_30%,rgba(124,92,255,.16),transparent_70%)]" />
+          <div className="relative mx-auto h-36 w-36">
+            {featured && (
+              <ProofShield3D
+                tone={featuredLabel}
+                cracked={featuredLabel === 'Shaky'}
+                className="h-full w-full"
+              />
+            )}
+          </div>
+          <p className="relative mt-1 text-[10px] font-bold uppercase tracking-[0.16em] text-ink-muted">Strongest signal</p>
+          <p className="relative font-display text-sm font-semibold text-ink">{featured?.skill || '—'}</p>
+          <p className="relative mt-0.5 text-[11px] font-medium" style={{ color: PROOF_TONES[featuredLabel]?.color }}>
+            {featuredLabel} · {Math.round(Number(featured?.percentage) || 0)}%
+          </p>
+          {onPractice && counts['Not Shown'] > 0 && (
+            <button
+              type="button"
+              onClick={onPractice}
+              className="relative mt-3 inline-flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.03] px-2.5 py-1.5 text-[11px] font-semibold text-ink-muted transition hover:border-violet-400/40 hover:text-ink"
+            >
+              <Target className="h-3 w-3" aria-hidden /> Rehearse weak skills
+            </button>
+          )}
+        </div>
+
+        <div className="grid gap-3 sm:grid-cols-2">
+          {skillProofs.map((proof, index) => (
+            <ProofCard key={`${proof.skill}-${index}`} proof={proof} index={index} />
+          ))}
+        </div>
+      </div>
+
+      {!reduce && <span className="sr-only">Proof labels are computed after evaluation and never shown before submission.</span>}
+    </section>
+  )
+}

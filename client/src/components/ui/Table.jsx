@@ -6,33 +6,43 @@ export default function Table({
   caption,
   empty = 'Nothing to show yet.',
   getRowKey,
+  onRowClick,
   className = '',
 }) {
   return (
-    <div className={cx('overflow-x-auto rounded-2xl border border-ink/10 dark:border-white/10', className)}>
+    <div className={cx('overflow-x-auto rounded-2xl border border-[var(--glass-border)]', className)}>
       <table className="min-w-full border-collapse text-left text-sm">
         {caption && <caption className="sr-only">{caption}</caption>}
-        <thead className="bg-ink/[0.03] text-xs font-semibold uppercase tracking-wide text-ink-muted dark:bg-white/[0.03] dark:text-ink-muted-dark">
+        <thead className="bg-white/[0.035] text-[10px] font-bold uppercase tracking-[0.14em] text-ink-muted">
           <tr>
-            {columns.map((column) => (
-              <th key={column.key} scope="col" className="px-4 py-3 font-semibold">
+            {columns.map(column => (
+              <th key={column.key} scope="col" className={cx('px-4 py-3 font-semibold', column.align === 'right' && 'text-right')}>
                 {column.header}
               </th>
             ))}
           </tr>
         </thead>
-        <tbody className="bg-panel text-ink dark:bg-panel-dark dark:text-ink-dark">
+        <tbody>
           {rows.length === 0 && (
             <tr>
-              <td colSpan={columns.length} className="px-4 py-8 text-center text-ink-muted dark:text-ink-muted-dark">
+              <td colSpan={columns.length} className="px-4 py-12 text-center text-ink-muted">
                 {empty}
               </td>
             </tr>
           )}
           {rows.map((row, index) => (
-            <tr key={getRowKey ? getRowKey(row, index) : index} className="border-t border-ink/10 dark:border-white/10">
-              {columns.map((column) => (
-                <td key={column.key} className="px-4 py-3 align-middle">
+            <tr
+              key={getRowKey ? getRowKey(row, index) : index}
+              onClick={onRowClick ? () => onRowClick(row) : undefined}
+              tabIndex={onRowClick ? 0 : undefined}
+              onKeyDown={onRowClick ? (event) => { if (event.key === 'Enter') onRowClick(row) } : undefined}
+              className={cx(
+                'border-t border-[var(--glass-border)] transition-colors',
+                onRowClick && 'cursor-pointer hover:bg-white/[0.04] focus-visible:bg-white/[0.04] focus-visible:outline-none',
+              )}
+            >
+              {columns.map(column => (
+                <td key={column.key} className={cx('px-4 py-3 align-middle', column.align === 'right' && 'text-right')}>
                   {column.render ? column.render(row) : row[column.key]}
                 </td>
               ))}

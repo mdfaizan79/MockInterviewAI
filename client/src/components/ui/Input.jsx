@@ -1,7 +1,25 @@
 import { forwardRef, useId } from 'react'
+import { AlertCircle } from 'lucide-react'
 import { cx } from './cx'
 
-const fieldClass = 'w-full rounded-xl border border-ink/10 bg-panel px-4 py-3 text-ink placeholder:text-ink-muted/70 shadow-[inset_0_1px_0_rgba(255,255,255,.6)] transition focus:border-transparent focus:outline-none focus:ring-2 focus:ring-accent-violet disabled:cursor-not-allowed disabled:opacity-60 dark:border-white/10 dark:bg-canvas-dark dark:text-ink-dark dark:placeholder:text-ink-muted-dark/70 dark:shadow-none'
+const Field = ({ label, hint, error, fieldId, children, required }) => (
+  <>
+    {label && (
+      <label htmlFor={fieldId} className="mb-1.5 flex items-center gap-1 text-sm font-semibold text-ink">
+        {label}
+        {required && <span className="text-rose-400" aria-hidden>*</span>}
+      </label>
+    )}
+    {children}
+    {error ? (
+      <span id={`${fieldId}-error`} role="alert" className="mt-1.5 flex items-center gap-1.5 text-xs font-medium text-rose-300">
+        <AlertCircle className="h-3.5 w-3.5" aria-hidden /> {error}
+      </span>
+    ) : hint ? (
+      <span id={`${fieldId}-hint`} className="mt-1.5 block text-xs text-ink-muted">{hint}</span>
+    ) : null}
+  </>
+)
 
 export const Input = forwardRef(function Input({
   label,
@@ -9,26 +27,33 @@ export const Input = forwardRef(function Input({
   error,
   id,
   className = '',
+  leftIcon: LeftIcon,
+  rightSlot,
+  required,
   ...props
 }, ref) {
   const autoId = useId()
   const fieldId = id || autoId
-  const hintId = hint ? `${fieldId}-hint` : undefined
-  const errorId = error ? `${fieldId}-error` : undefined
   return (
-    <label className="block" htmlFor={fieldId}>
-      {label && <span className="mb-1.5 block text-sm font-semibold text-ink dark:text-ink-dark">{label}</span>}
-      <input
-        ref={ref}
-        id={fieldId}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={cx(hintId, errorId) || undefined}
-        className={cx(fieldClass, error && 'ring-2 ring-rose-500', className)}
-        {...props}
-      />
-      {hint && !error && <span id={hintId} className="mt-1.5 block text-xs text-ink-muted dark:text-ink-muted-dark">{hint}</span>}
-      {error && <span id={errorId} className="mt-1.5 block text-xs font-medium text-rose-600 dark:text-rose-300">{error}</span>}
-    </label>
+    <div className="w-full">
+      <Field label={label} hint={hint} error={error} fieldId={fieldId} required={required}>
+        <div className="relative">
+          {LeftIcon && (
+            <LeftIcon className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted" aria-hidden />
+          )}
+          <input
+            ref={ref}
+            id={fieldId}
+            required={required}
+            aria-invalid={error ? true : undefined}
+            aria-describedby={error ? `${fieldId}-error` : hint ? `${fieldId}-hint` : undefined}
+            className={cx('input', LeftIcon && 'pl-10', rightSlot && 'pr-24', error && 'ring-2 ring-rose-500/70', className)}
+            {...props}
+          />
+          {rightSlot && <div className="absolute right-2 top-1/2 -translate-y-1/2">{rightSlot}</div>}
+        </div>
+      </Field>
+    </div>
   )
 })
 
@@ -38,25 +63,36 @@ export const Textarea = forwardRef(function Textarea({
   error,
   id,
   className = '',
+  required,
   ...props
 }, ref) {
   const autoId = useId()
   const fieldId = id || autoId
-  const hintId = hint ? `${fieldId}-hint` : undefined
-  const errorId = error ? `${fieldId}-error` : undefined
   return (
-    <label className="block" htmlFor={fieldId}>
-      {label && <span className="mb-1.5 block text-sm font-semibold text-ink dark:text-ink-dark">{label}</span>}
-      <textarea
-        ref={ref}
-        id={fieldId}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={cx(hintId, errorId) || undefined}
-        className={cx(fieldClass, 'min-h-[7rem] resize-y', error && 'ring-2 ring-rose-500', className)}
-        {...props}
-      />
-      {hint && !error && <span id={hintId} className="mt-1.5 block text-xs text-ink-muted dark:text-ink-muted-dark">{hint}</span>}
-      {error && <span id={errorId} className="mt-1.5 block text-xs font-medium text-rose-600 dark:text-rose-300">{error}</span>}
-    </label>
+    <div className="w-full">
+      <Field label={label} hint={hint} error={error} fieldId={fieldId} required={required}>
+        <textarea
+          ref={ref}
+          id={fieldId}
+          required={required}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error ? `${fieldId}-error` : hint ? `${fieldId}-hint` : undefined}
+          className={cx('input min-h-[7rem] resize-y leading-relaxed', error && 'ring-2 ring-rose-500/70', className)}
+          {...props}
+        />
+      </Field>
+    </div>
   )
 })
+
+export function Fieldset({ legend, hint, children, className = '' }) {
+  return (
+    <fieldset className={cx('min-w-0', className)}>
+      {legend && <legend className="mb-3 text-sm font-semibold text-ink">{legend}</legend>}
+      {hint && <p className="-mt-2 mb-3 text-xs text-ink-muted">{hint}</p>}
+      {children}
+    </fieldset>
+  )
+}
+
+export default Input

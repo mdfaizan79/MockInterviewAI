@@ -1,664 +1,639 @@
-import { useState, useEffect, useRef, useCallback } from 'react'
-import { useParams, useNavigate } from 'react-router-dom'
-import { motion, AnimatePresence } from 'framer-motion'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useNavigate, useParams } from 'react-router-dom'
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import {
-  Clock, Flag, ChevronLeft, ChevronRight, CheckCircle, AlertTriangle,
-  Send, Loader2, Eye, EyeOff, AlertCircle, Brain, X, ShieldCheck
+  AlertCircle, ArrowLeft, Check, ChevronLeft, ChevronRight, Clock, Flag, LogOut,
+  Send, ShieldCheck, Sparkles, Timer, WifiOff, Zap,
 } from 'lucide-react'
-import { testAPI, messageFrom } from '../services/api'
+import Logo from '../components/layout/Logo'
 import ThemeToggle from '../components/ThemeToggle'
+import Button from '../components/ui/Button'
+import IconButton from '../components/ui/IconButton'
+import Badge from '../components/ui/Badge'
+import { ProgressBar } from '../components/ui/Progress'
+import { useToast } from '../components/ui/Toast'
+import { TestAmbientScene } from '../components/three'
+import { EvaluatingScreen, Navigator, QuestionView, SubmitDialog } from '../components/test'
+import { testAPI, messageFrom } from '../services/api'
+import { clearAutoSave, readAutoSave, useAutoSave } from '../hooks/useAutoSave'
+import { useHotkeys } from '../hooks/useHotkeys'
+import { formatClock } from '../lib/formatters'
+import { STORAGE_KEYS } from '../lib/constants'
+import { cx } from '../components/ui/cx'
 
-const DIFF_STYLE = {
-  easy:   { label: 'Easy',   cls: 'badge-easy' },
-  medium: { label: 'Medium', cls: 'badge-medium' },
-  hard:   { label: 'Hard',   cls: 'badge-hard' },
-}
+const optionKey = (option, index) =>
+  option?.match?.(/^([A-D])\)/)?.[1] || String.fromCharCode(65 + index)
 
-const TYPE_LABEL = {
-  mcq:          'MCQ',
-  true_false:   'True/False',
-  fill_blank:   'Fill Blank',
-  short_answer: 'Short Answer',
-  code_output:  'Code Output',
-}
-
-// ── Question Card ────────────
-
-const QuestionCard = ({ q, userAnswer, onAnswer }) => {
-  const [textVal, setTextVal] = useState(userAnswer || '')
-
-  useEffect(() => { setTextVal(userAnswer || '') }, [q.id])
-
-  const handleText = (val) => {
-    setTextVal(val)
-    onAnswer(val)
-  }
-
-  const diff = DIFF_STYLE[q.difficulty] || DIFF_STYLE.medium
-
-  const rawQuestion = typeof q.question === 'string' ? q.question : ''
-  const codeMatch = rawQuestion.match(/```[\s\S]*?```/)
-  const questionText = rawQuestion.replace(/```[\s\S]*?```/, '').trim()
-  const codeContent  = codeMatch ? codeMatch[0].replace(/```\w*\n?/, '').replace(/```/, '') : null
-
+function FocusLoading() {
   return (
-    <div className="card p-5 sm:p-6 lg:p-10 border-transparent shadow-sm transition-all">
-      <div className="flex items-center gap-2 mb-6 flex-wrap">
-        <span className="badge bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 font-bold uppercase tracking-wider">{TYPE_LABEL[q.type] || q.type}</span>
-        <span className={`badge ${diff.cls} font-bold uppercase tracking-wider`}>{diff.label}</span>
-        {q.tech && <span className="badge badge-tech font-bold uppercase tracking-wider">{q.tech}</span>}
-        {q.proofSkill && (
-          <span className="badge bg-indigo-50 dark:bg-indigo-900/20 text-indigo-600 dark:text-indigo-300 font-bold uppercase tracking-wider inline-flex items-center gap-1.5 border border-indigo-100 dark:border-indigo-900/50">
-            <ShieldCheck className="w-3.5 h-3.5" /> Proof · {q.proofSkill} · D{q.proofDepth}
-          </span>
-        )}
+    <div className="flex min-h-screen flex-col items-center justify-center gap-5 px-6 text-center">
+      <div className="relative flex h-16 w-16 items-center justify-center rounded-2xl border border-violet-400/30 bg-violet-400/10">
+        <span className="absolute inset-0 animate-ping rounded-2xl border border-violet-400/20" />
+        <Zap className="h-7 w-7 text-violet-200" aria-hidden />
       </div>
-
-      <h2 className="text-xl lg:text-2xl font-bold text-slate-900 dark:text-white leading-relaxed mb-8">
-        {questionText}
-      </h2>
-
-      {codeContent && (
-        <div className="mb-8 rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800">
-           <div className="bg-slate-100 dark:bg-slate-800 px-4 py-2 text-[10px] font-black text-slate-500 uppercase tracking-[0.2em] border-b border-slate-200 dark:border-slate-800">Code Snippet</div>
-           <div className="code-block !rounded-none">{codeContent}</div>
-        </div>
-      )}
-
-      {/* MCQ / True-False / Code Output */}
-      {(q.type === 'mcq' || q.type === 'true_false' || q.type === 'code_output') && q.options?.length > 0 && (
-        <div className="grid grid-cols-1 gap-3">
-          {q.options.map((opt, i) => {
-            const optKey = opt.match(/^([A-D])\)/)?.[1] || String.fromCharCode(65 + i)
-            const isSelected = userAnswer === optKey || userAnswer === opt
-            return (
-              <button
-                key={i}
-                onClick={() => onAnswer(q.type === 'true_false' ? opt : optKey)}
-                className={`w-full text-left px-5 py-4 rounded-2xl border-2 transition-all flex items-center gap-4 ${
-                  isSelected
-                    ? 'border-primary-500 bg-primary-50 dark:bg-primary-900/20 text-primary-800 dark:text-primary-300 shadow-lg shadow-primary-500/5'
-                    : 'border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-primary-200 dark:hover:border-primary-800 text-slate-700 dark:text-slate-300'
-                }`}
-              >
-                <div className={`flex-shrink-0 w-8 h-8 rounded-xl flex items-center justify-center font-black text-sm transition-colors shadow-sm ${
-                  isSelected ? 'bg-primary-500 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-500'
-                }`}>
-                  {q.type === 'true_false' ? (i === 0 ? 'T' : 'F') : optKey}
-                </div>
-                <span className="font-semibold">{opt.replace(/^[A-D]\)\s*/, '')}</span>
-              </button>
-            )
-          })}
-        </div>
-      )}
-
-      {/* Fill in the Blank */}
-      {q.type === 'fill_blank' && (
-        <div>
-          <input
-            value={textVal}
-            onChange={e => handleText(e.target.value)}
-            placeholder="Type your answer here…"
-            className="input text-lg font-semibold"
-          />
-        </div>
-      )}
-
-      {/* Short Answer */}
-      {q.type === 'short_answer' && (
-        <div>
-          <textarea
-            value={textVal}
-            onChange={e => handleText(e.target.value)}
-            placeholder="Explain in 2-3 sentences…"
-            rows={5}
-            maxLength={500}
-            className="input resize-none text-base leading-relaxed font-medium"
-          />
-          <div className="flex justify-between items-center mt-3">
-             <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest">AI will evaluate based on accuracy and clarity</p>
-             <p className="text-xs text-slate-400 font-bold">{textVal.length}/500</p>
-          </div>
-        </div>
-      )}
+      <div>
+        <p className="font-display text-lg font-semibold text-ink">Preparing your focus room</p>
+        <p className="mt-1 text-xs text-ink-muted">Loading questions and restoring your progress…</p>
+      </div>
+      <div className="w-48 space-y-2">
+        <div className="skeleton h-2.5 w-full" />
+        <div className="skeleton h-2.5 w-2/3" />
+      </div>
     </div>
   )
 }
-
-// ── Submit Confirm Modal ─────────────────
-
-const SubmitModal = ({ answered, flagged, total, onCancel, onConfirm, submitting, error }) => (
-  <div className="fixed inset-0 bg-slate-950/40 backdrop-blur-md z-50 flex items-center justify-center p-4">
-    <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}
-      className="bg-white dark:bg-slate-900 rounded-3xl p-8 max-w-sm w-full shadow-[0_32px_80px_-20px_rgba(0,0,0,0.5)] border border-white dark:border-slate-800 relative overflow-hidden">
-      
-      <div className="absolute top-0 left-0 w-full h-1.5 bg-primary-600" />
-      
-      <div className="flex justify-between items-center mb-6">
-         <h3 className="text-xl font-black text-slate-900 dark:text-white tracking-tight">Ready to Submit?</h3>
-         <button onClick={onCancel} className="p-2 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-full transition-colors">
-            <X className="w-5 h-5 text-slate-400" />
-         </button>
-      </div>
-
-      <div className="space-y-4 mb-8">
-        <div className="flex justify-between items-center p-4 bg-green-50 dark:bg-green-900/20 rounded-2xl border border-green-100 dark:border-green-900/50">
-          <span className="flex items-center gap-3 text-green-700 dark:text-green-400 font-bold text-sm">
-             <CheckCircle className="w-5 h-5" /> Answered
-          </span>
-          <span className="font-black text-green-800 dark:text-green-300">{answered}/{total}</span>
-        </div>
-        
-        <div className="flex justify-between items-center p-4 bg-yellow-50 dark:bg-yellow-900/20 rounded-2xl border border-yellow-100 dark:border-yellow-900/50">
-          <span className="flex items-center gap-3 text-yellow-700 dark:text-yellow-400 font-bold text-sm">
-             <Flag className="w-5 h-5" /> Flagged
-          </span>
-          <span className="font-black text-yellow-800 dark:text-yellow-300">{flagged}</span>
-        </div>
-
-        {total - answered > 0 && (
-          <div className="flex justify-between items-center p-4 bg-red-50 dark:bg-red-900/20 rounded-2xl border border-red-100 dark:border-red-900/50">
-            <span className="flex items-center gap-3 text-red-600 dark:text-red-400 font-bold text-sm">
-               <AlertTriangle className="w-5 h-5" /> Unanswered
-            </span>
-            <span className="font-black text-red-700 dark:text-red-300">{total - answered}</span>
-          </div>
-        )}
-      </div>
-
-      {error && (
-        <div className="mb-5 p-3 rounded-2xl bg-red-50 dark:bg-red-900/20 border border-red-100 dark:border-red-900/50 flex items-start gap-2">
-          <AlertCircle className="w-4 h-4 text-red-500 flex-shrink-0 mt-0.5" />
-          <p className="text-xs font-semibold text-red-600 dark:text-red-400 leading-relaxed">{error}</p>
-        </div>
-      )}
-
-      <div className="flex flex-col gap-3">
-        <button onClick={onConfirm} disabled={submitting}
-          className="w-full btn-primary py-4 flex items-center justify-center gap-3 text-base shadow-xl shadow-primary-500/20">
-          {submitting ? <><Loader2 className="w-5 h-5 animate-spin" /> Submitting…</> : <><Send className="w-5 h-5" /> Finish Test</>}
-        </button>
-        <button onClick={onCancel} disabled={submitting} className="w-full text-slate-400 dark:text-slate-500 font-bold text-sm hover:text-slate-600 dark:hover:text-slate-300 transition-colors py-2">
-          Keep Working
-        </button>
-      </div>
-    </motion.div>
-  </div>
-)
-
-const EvaluatingScreen = () => {
-  const [step, setStep] = useState(0)
-  const steps = [
-    '🤖 AI is evaluating your answers…',
-    '📊 Calculating your score…',
-    '📝 Generating detailed explanations…',
-    '💡 Preparing your improvement plan…',
-    '🎯 Almost done — getting your results…',
-  ]
-  useEffect(() => {
-    const t = setInterval(() => setStep(s => (s + 1) % steps.length), 3000)
-    return () => clearInterval(t)
-  }, [])
-
-  return (
-    <div className="min-h-screen bg-[#fcfcff] dark:bg-slate-950 flex flex-col items-center justify-center p-8 text-center transition-colors duration-300">
-      <div className="relative">
-        <div className="w-24 h-24 rounded-3xl bg-primary-600/10 dark:bg-primary-500/10 flex items-center justify-center mb-8 relative z-10 animate-pulse-ring">
-          <Brain className="w-12 h-12 text-primary-600 dark:text-primary-400" />
-        </div>
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-48 h-48 bg-primary-500/20 blur-[60px] animate-pulse pointer-events-none" />
-      </div>
-      
-      <h2 className="text-3xl font-black text-slate-900 dark:text-white mb-6 tracking-tight">Evaluating Performance</h2>
-      
-      <div className="h-12 flex items-center justify-center">
-        <AnimatePresence mode="wait">
-          <motion.p
-            key={step}
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -10 }}
-            className="text-primary-600 dark:text-primary-400 text-lg font-bold"
-          >
-            {steps[step]}
-          </motion.p>
-        </AnimatePresence>
-      </div>
-      
-      <p className="text-slate-400 dark:text-slate-600 text-sm mt-8 font-medium">This takes about 15–20 seconds…</p>
-    </div>
-  )
-}
-
-// ── Main Test Page ──────────────
 
 export default function Test() {
   const { sessionId } = useParams()
-  const navigate      = useNavigate()
+  const navigate = useNavigate()
+  const reduce = useReducedMotion()
+  const toast = useToast()
 
+  const storageKey = useMemo(() => STORAGE_KEYS.test(sessionId), [sessionId])
+
+  const [loading, setLoading] = useState(true)
+  const [session, setSession] = useState(null)
   const [questions, setQuestions] = useState([])
-  const [loading, setLoading]     = useState(true)
   const [currentIdx, setCurrentIdx] = useState(0)
-  const [answers, setAnswers]     = useState({})   // { questionId: answer }
-  const [flagged, setFlagged]     = useState(new Set())
-  const [timeLeft, setTimeLeft]   = useState(0)
-  const [timed, setTimed]         = useState(false)
-  const [questionTimes, setQuestionTimes] = useState({}) // time spent per question
-  const [qStartTime, setQStartTime] = useState(Date.now())
+  const [answers, setAnswers] = useState({})
+  const [flagged, setFlagged] = useState(() => new Set())
+  const [questionTimes, setQuestionTimes] = useState({})
+  const [timed, setTimed] = useState(false)
+  const [deadline, setDeadline] = useState(0)
+  const [timeLeft, setTimeLeft] = useState(0)
+  const [startedAt, setStartedAt] = useState(() => Date.now())
   const [showSubmit, setShowSubmit] = useState(false)
-  const [submitting, setSubmitting] = useState(false)
-  const [evaluating, setEvaluating] = useState(false)
+  const [phase, setPhase] = useState('active')
   const [submitError, setSubmitError] = useState('')
-  const [timerWarning, setTimerWarning] = useState(null)
-  const [meta, setMeta]           = useState(null)
-  const timerRef = useRef()
-  const pollRef = useRef()
-  const startTimeRef = useRef(Date.now())
+  const [evalError, setEvalError] = useState('')
+  const [expired, setExpired] = useState(false)
+  const [pendingBody, setPendingBody] = useState(null)
+  const [online, setOnline] = useState(() => (typeof navigator === 'undefined' ? true : navigator.onLine))
+
+  const qStartRef = useRef(Date.now())
   const submittedRef = useRef(false)
+  const autoSubmittedRef = useRef(false)
+  const mountedRef = useRef(true)
+  const pollTimerRef = useRef(null)
+  const pollStatusRef = useRef(null)
+  const pollStartRef = useRef(0)
+  const pollAttemptRef = useRef(0)
   const submitRef = useRef(null)
+
+  const timeLimit = Number(session?.timeLimit) || 0
+
+  const mounted = useCallback(() => mountedRef.current, [])
+
+  useEffect(() => {
+    mountedRef.current = true
+    const onOnline = () => setOnline(true)
+    const onOffline = () => setOnline(false)
+    window.addEventListener('online', onOnline)
+    window.addEventListener('offline', onOffline)
+    return () => {
+      mountedRef.current = false
+      window.clearTimeout(pollTimerRef.current)
+      window.removeEventListener('online', onOnline)
+      window.removeEventListener('offline', onOffline)
+    }
+  }, [])
 
   useEffect(() => {
     let active = true
     setLoading(true)
     testAPI.getSession(sessionId)
-      .then(r => {
+      .then((response) => {
         if (!active) return
-        const sess = r.data.session
-        if (sess.status === 'evaluated' || sess.status === 'failed') {
+        const loaded = response.data?.session
+        if (!loaded) throw new Error('This interview could not be loaded.')
+        const list = Array.isArray(loaded.questions) ? loaded.questions : []
+        setSession(loaded)
+        setQuestions(list)
+
+        if (loaded.status === 'evaluated' || loaded.status === 'failed') {
           navigate(`/results/${sessionId}`, { replace: true })
           return
         }
-        setQuestions(Array.isArray(sess.questions) ? sess.questions : [])
-        setMeta({ stacks: sess.selectedStacks, level: sess.level })
-        if (sess.timeLimit > 0) {
-          setTimeLeft(sess.timeLimit)
-          setTimed(true)
-        }
-      })
-      .catch((err) => {
-        if (!active) return
-        const status = err?.response?.status
-        if (status === 401) return // interceptor handles redirect
-        if (status === 403) {
-          navigate('/history', { replace: true })
+        if (loaded.status === 'submitted') {
+          setTimed(Number(loaded.timeLimit) > 0)
+          setPhase('evaluating')
           return
         }
-        navigate('/upload', { replace: true })
+
+        const saved = readAutoSave(storageKey)
+        const isTimed = Number(loaded.timeLimit) > 0
+        const serverDeadline = isTimed && loaded.createdAt
+          ? new Date(loaded.createdAt).getTime() + Number(loaded.timeLimit) * 1000
+          : 0
+        setTimed(isTimed)
+
+        if (saved && typeof saved === 'object') {
+          const validIds = new Set(list.map(question => Number(question.id)))
+          const restoredAnswers = {}
+          Object.entries(saved.answers || {}).forEach(([id, value]) => {
+            const numeric = Number(id)
+            if (validIds.has(numeric)) restoredAnswers[numeric] = value
+          })
+          setAnswers(restoredAnswers)
+          setFlagged(new Set((saved.flagged || [])
+            .map(Number)
+            .filter(id => validIds.has(id))))
+          setQuestionTimes(saved.questionTimes && typeof saved.questionTimes === 'object' ? saved.questionTimes : {})
+          setCurrentIdx(Math.min(Math.max(0, Number(saved.currentIdx) || 0), Math.max(0, list.length - 1)))
+          setStartedAt(Number(saved.startedAt) || Date.now())
+
+          if (isTimed) {
+            const target = Number(saved.deadline) || serverDeadline || Date.now() + Number(loaded.timeLimit) * 1000
+            setDeadline(target)
+            setTimeLeft(Math.max(0, Math.ceil((target - Date.now()) / 1000)))
+          }
+
+          if (saved.pendingSubmit) {
+            setPendingBody(saved.pendingSubmit)
+            setPhase('submitting')
+            window.setTimeout(() => submitRef.current?.(saved.pendingSubmit, { restoring: true }), 0)
+          } else {
+            toast.info('Progress restored from this device.', { title: 'Welcome back' })
+          }
+        } else {
+          setStartedAt(Date.now())
+          if (isTimed) {
+            const target = serverDeadline || Date.now() + Number(loaded.timeLimit) * 1000
+            setDeadline(target)
+            setTimeLeft(Math.max(0, Math.ceil((target - Date.now()) / 1000)))
+          }
+        }
+      })
+      .catch((error) => {
+        if (!active) return
+        const status = error?.response?.status
+        if (status === 401) return
+        if (status === 403) { navigate('/history', { replace: true }); return }
+        if (status === 404) { setQuestions([]); return }
+        setQuestions([])
       })
       .finally(() => { if (active) setLoading(false) })
     return () => { active = false }
-  }, [sessionId, navigate])
+  }, [sessionId, navigate, storageKey, toast])
 
-  // Warn on refresh/close while the test is in progress.
+  // Persist the answer sheet continuously. It is keyed by session so multiple
+  // interviews never share state on the same device.
+  const snapshot = useMemo(() => ({
+    answers,
+    flagged: [...flagged],
+    questionTimes,
+    currentIdx,
+    deadline,
+    startedAt,
+    pendingSubmit: pendingBody || undefined,
+    savedAt: Date.now(),
+  }), [answers, flagged, questionTimes, currentIdx, deadline, startedAt, pendingBody])
+
+  useAutoSave(storageKey, snapshot, {
+    delay: 500,
+    enabled: !loading && questions.length > 0 && phase === 'active',
+  })
+
   useEffect(() => {
-    if (loading || submitting || evaluating || questions.length === 0) return
-    const handler = (e) => { e.preventDefault(); e.returnValue = '' }
-    window.addEventListener('beforeunload', handler)
-    return () => window.removeEventListener('beforeunload', handler)
-  }, [loading, submitting, evaluating, questions.length])
+    if (!timed || !deadline || phase !== 'active' || !questions.length) return undefined
+    const tick = () => setTimeLeft(Math.max(0, Math.ceil((deadline - Date.now()) / 1000)))
+    tick()
+    const id = window.setInterval(tick, 500)
+    return () => window.clearInterval(id)
+  }, [timed, deadline, phase, questions.length])
 
-  // Count down once the timer is running. Stop the interval at zero; a
-  // separate effect below submits with the *current* answers.
-  useEffect(() => {
-    if (!timed || timeLeft <= 0) return
-    timerRef.current = setInterval(() => {
-      setTimeLeft(t => (t > 1 ? t - 1 : 0))
-    }, 1000)
-    return () => clearInterval(timerRef.current)
-  }, [timed, timeLeft > 0]) // eslint-disable-line react-hooks/exhaustive-deps
+  const goTo = useCallback((index) => {
+    if (index < 0 || index >= questions.length) return
+    const current = questions[currentIdx]
+    if (current) {
+      const elapsed = Math.max(0, Math.round((Date.now() - qStartRef.current) / 1000))
+      if (elapsed > 0) {
+        setQuestionTimes(previous => ({
+          ...previous,
+          [current.id]: Math.min(3600, (previous[current.id] || 0) + elapsed),
+        }))
+      }
+    }
+    qStartRef.current = Date.now()
+    setCurrentIdx(index)
+  }, [questions, currentIdx])
 
-  useEffect(() => {
-    if (!timed) { setTimerWarning(null); return }
-    setTimerWarning(timeLeft <= 60 ? 'red' : timeLeft <= 120 ? 'yellow' : null)
-  }, [timed, timeLeft])
-
-  // Clear any running status poll when the page unmounts.
-  useEffect(() => () => clearInterval(pollRef.current), [])
-
-  const formatTime = (s) => `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`
-
-  const navigateTo = (idx) => {
-    // Save time on current question
-    const elapsed = Math.round((Date.now() - qStartTime) / 1000)
-    setQuestionTimes(prev => ({ ...prev, [questions[currentIdx]?.id]: (prev[questions[currentIdx]?.id] || 0) + elapsed }))
-    setQStartTime(Date.now())
-    setCurrentIdx(idx)
-  }
-
-  const handleAnswer = (answer) => {
-    setAnswers(prev => ({ ...prev, [questions[currentIdx].id]: answer }))
+  const handleAnswer = (value) => {
+    const question = questions[currentIdx]
+    if (!question) return
+    setAnswers(previous => ({ ...previous, [question.id]: value }))
   }
 
   const toggleFlag = () => {
-    setFlagged(prev => {
-      const next = new Set(prev)
-      const id = questions[currentIdx].id
-      next.has(id) ? next.delete(id) : next.add(id)
+    const question = questions[currentIdx]
+    if (!question) return
+    setFlagged(previous => {
+      const next = new Set(previous)
+      if (next.has(question.id)) next.delete(question.id)
+      else next.add(question.id)
       return next
     })
   }
 
-  const handleSubmit = async () => {
-    if (submittedRef.current) return
-    submittedRef.current = true
-    setSubmitting(true)
-    setSubmitError('')
-    setShowSubmit(false)
-    clearInterval(timerRef.current)
-    try {
-      const elapsed = Math.round((Date.now() - qStartTime) / 1000)
-      const activeId = questions[currentIdx]?.id
-      const finalQuestionTimes = activeId
-        ? { ...questionTimes, [activeId]: (questionTimes[activeId] || 0) + elapsed }
-        : questionTimes
-      const totalTime = Math.round((Date.now() - startTimeRef.current) / 1000)
-      await testAPI.submit(sessionId, {
-        answers: questions.map(q => ({
-          questionId: q.id,
-          answer: answers[q.id] || '',
-          timeTaken: finalQuestionTimes[q.id] || 0,
-          flagged: flagged.has(q.id),
-        })),
-        totalTimeTaken: totalTime,
-      })
-      setEvaluating(true)
-
-      const startedAt = Date.now()
-      const maxWaitMs = 5 * 60 * 1000
-      const poll = setInterval(async () => {
-        if (Date.now() - startedAt > maxWaitMs) {
-          clearInterval(poll)
-          pollRef.current = null
-          submittedRef.current = false
-          setEvaluating(false)
-          setSubmitting(false)
-          setSubmitError('Evaluation is taking too long. Please try again or check the server logs.')
-          setShowSubmit(true)
-          return
-        }
-        try {
-          const s = await testAPI.getStatus(sessionId)
-          const status = s.data?.status
-          if (status === 'evaluated' || status === 'failed') {
-            clearInterval(poll)
-            pollRef.current = null
-            navigate(`/results/${sessionId}`, { replace: true })
-          }
-        } catch {
-          clearInterval(poll)
-          pollRef.current = null
-          navigate(`/results/${sessionId}`, { replace: true })
-        }
-      }, 2000)
-      pollRef.current = poll
-    } catch (e) {
-      submittedRef.current = false
-      setSubmitting(false)
-      setEvaluating(false)
-      setSubmitError(messageFrom(e, 'Could not submit your test. Please try again.'))
-      setShowSubmit(true)
+  const buildPayload = () => {
+    const current = questions[currentIdx]
+    const times = { ...questionTimes }
+    if (current) {
+      const elapsed = Math.min(3600, Math.round((Date.now() - qStartRef.current) / 1000))
+      times[current.id] = (times[current.id] || 0) + Math.max(0, elapsed)
+    }
+    return {
+      answers: questions.map(question => ({
+        questionId: question.id,
+        answer: answers[question.id] || '',
+        timeTaken: times[question.id] || 0,
+        flagged: flagged.has(question.id),
+      })),
+      totalTimeTaken: Math.max(0, Math.round((Date.now() - startedAt) / 1000)),
     }
   }
 
-  // Keep a stable reference for the time-up effect so it always submits the
-  // latest answers instead of the state captured when the timer started.
-  submitRef.current = handleSubmit
+  const attemptSubmit = async (payloadOverride, { restoring = false } = {}) => {
+    if (submittedRef.current && !restoring) return
+    if (!restoring) {
+      if (!questions.length) return
+      setShowSubmit(false)
+    }
+    submittedRef.current = true
+    setSubmitError('')
+    setEvalError('')
+    setPhase('submitting')
+    const payload = payloadOverride || buildPayload()
+    setPendingBody(payload)
+
+    try {
+      await testAPI.submit(sessionId, payload)
+      if (!mounted()) return
+      setPendingBody(null)
+      clearAutoSave(storageKey)
+      pollStartRef.current = Date.now()
+      pollAttemptRef.current = 0
+      setPhase('evaluating')
+      setShowSubmit(false)
+    } catch (error) {
+      submittedRef.current = false
+      if (!mounted()) return
+      setPhase('active')
+      const status = error?.response?.status
+      const message = String(error?.response?.data?.message || '')
+      if (status === 400 && /time is up/i.test(message)) {
+        setExpired(true)
+        setSubmitError('The server clock passed this session’s deadline. Start a fresh interview to continue practising.')
+        setShowSubmit(true)
+      } else if (!error?.response || !online) {
+        setSubmitError('You appear to be offline. Your answers are saved on this device and will retry as soon as you reconnect.')
+        setShowSubmit(true)
+      } else {
+        setSubmitError(messageFrom(error, 'Could not submit your interview. Please try again.'))
+        setShowSubmit(true)
+      }
+    }
+  }
+  submitRef.current = attemptSubmit
+
+  const schedulePoll = useCallback((delay) => {
+    window.clearTimeout(pollTimerRef.current)
+    pollTimerRef.current = window.setTimeout(() => pollStatusRef.current?.(), delay)
+  }, [])
+
+  const pollStatus = async () => {
+    if (!mounted()) return
+    try {
+      const response = await testAPI.getStatus(sessionId)
+      if (!mounted()) return
+      const status = response.data?.status
+      pollAttemptRef.current = 0
+      if (status === 'evaluated' || status === 'failed') {
+        clearAutoSave(storageKey)
+        navigate(`/results/${sessionId}`, { replace: true })
+        return
+      }
+      schedulePoll(1800)
+    } catch (error) {
+      if (!mounted()) return
+      const status = error?.response?.status
+      if (status === 401 || status === 403 || status === 404) {
+        navigate(`/results/${sessionId}`, { replace: true })
+        return
+      }
+      pollAttemptRef.current += 1
+      const waited = Date.now() - pollStartRef.current
+      if (waited > 6 * 60 * 1000) {
+        setEvalError('Evaluation is taking longer than expected. Your answers are safe — refresh this page to check again.')
+        return
+      }
+      const delay = Math.min(15000, 1800 * 2 ** Math.min(4, pollAttemptRef.current - 1))
+      schedulePoll(delay)
+    }
+  }
+  pollStatusRef.current = pollStatus
 
   useEffect(() => {
-    if (timed && timeLeft === 0 && questions.length > 0 && !loading) {
-      submitRef.current?.()
+    if (phase !== 'evaluating' || evalError) return undefined
+    pollStartRef.current = pollStartRef.current || Date.now()
+    schedulePoll(1200)
+    return () => window.clearTimeout(pollTimerRef.current)
+  }, [phase, evalError, schedulePoll])
+
+  useEffect(() => {
+    const retry = () => {
+      if (pendingBody && !submittedRef.current) {
+        attemptSubmit(pendingBody, { restoring: true })
+      } else if (phase === 'evaluating') {
+        setEvalError('')
+        pollAttemptRef.current = 0
+        schedulePoll(400)
+      }
     }
-  }, [timed, timeLeft, questions.length, loading])
+    window.addEventListener('online', retry)
+    return () => window.removeEventListener('online', retry)
+  }, [pendingBody, phase, schedulePoll]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  if (loading) return (
-    <div className="min-h-screen bg-[#fcfcff] dark:bg-slate-950 flex items-center justify-center transition-colors duration-300">
-       <div className="flex flex-col items-center gap-6">
-          <div className="w-16 h-16 rounded-2xl bg-primary-600/10 flex items-center justify-center animate-pulse">
-             <Brain className="w-8 h-8 text-primary-600 animate-bounce" />
-          </div>
-          <p className="text-slate-400 font-bold uppercase tracking-[0.2em] text-xs">Initializing Environment</p>
-       </div>
-    </div>
-  )
+  // Auto-submit exactly once when the clock reaches zero.
+  useEffect(() => {
+    if (!timed || !deadline || !questions.length || loading || phase !== 'active') return
+    if (timeLeft > 0 || autoSubmittedRef.current) return
+    autoSubmittedRef.current = true
+    setExpired(true)
+    submitRef.current?.()
+  }, [timed, deadline, questions.length, loading, phase, timeLeft])
 
-  if (!questions.length) return (
-    <div className="min-h-screen bg-[#fcfcff] dark:bg-slate-950 flex flex-col items-center justify-center gap-6 p-6 text-center">
-      <div className="w-16 h-16 rounded-full bg-red-50 dark:bg-red-900/20 flex items-center justify-center mb-2">
-         <AlertCircle className="w-8 h-8 text-red-500" />
+  useEffect(() => {
+    if (loading || phase !== 'active' || !questions.length) return undefined
+    const handler = (event) => { event.preventDefault(); event.returnValue = '' }
+    window.addEventListener('beforeunload', handler)
+    return () => window.removeEventListener('beforeunload', handler)
+  }, [loading, phase, questions.length])
+
+  const shortcutsEnabled = phase === 'active' && !showSubmit && questions.length > 0
+
+  useHotkeys(['j', 'arrowright'], () => { goTo(currentIdx + 1); return true }, { enabled: shortcutsEnabled })
+  useHotkeys(['k', 'arrowleft'], () => { goTo(currentIdx - 1); return true }, { enabled: shortcutsEnabled })
+  useHotkeys('f', () => { toggleFlag(); return true }, { enabled: shortcutsEnabled })
+  useHotkeys(['mod+enter'], () => {
+    setSubmitError('')
+    setShowSubmit(true)
+    return true
+  }, { enabled: shortcutsEnabled })
+  useHotkeys(['1', '2', '3', '4'], (event) => {
+    const question = questions[currentIdx]
+    if (!question?.options?.length) return false
+    const index = Number(event.key) - 1
+    const option = question.options[index]
+    if (!option) return false
+    handleAnswer(question.type === 'true_false' ? option : optionKey(option, index))
+    return true
+  }, { enabled: shortcutsEnabled })
+
+  if (loading) return <FocusLoading />
+
+  if (!questions.length) {
+    return (
+      <div className="flex min-h-screen flex-col items-center justify-center gap-5 px-6 text-center">
+        <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-rose-400/25 bg-rose-400/10 text-rose-300">
+          <AlertCircle className="h-7 w-7" aria-hidden />
+        </div>
+        <div>
+          <h1 className="font-display text-2xl font-semibold text-ink">This session is unavailable</h1>
+          <p className="mx-auto mt-1 max-w-sm text-sm text-ink-muted">
+            It may have expired, already been submitted, or belong to another account. Start a fresh round to keep practising.
+          </p>
+        </div>
+        <div className="flex flex-wrap justify-center gap-2">
+          <Button onClick={() => navigate('/upload')}>Create new interview</Button>
+          <Button variant="ghost" onClick={() => navigate('/history')}>Back to history</Button>
+        </div>
       </div>
-      <div>
-        <h1 className="text-2xl font-black text-slate-900 dark:text-white mb-2">Session Expired</h1>
-        <p className="text-slate-500 dark:text-slate-400 max-w-sm">This interview session could not be retrieved. Please start a new one.</p>
-      </div>
-      <button onClick={() => navigate('/upload')} className="btn-primary px-8">Create New Interview</button>
-    </div>
-  )
+    )
+  }
 
-  if (evaluating) return <EvaluatingScreen />
+  if (phase !== 'active') {
+    return (
+      <EvaluatingScreen
+        phase={phase}
+        error={evalError || (!online && phase === 'submitting' ? 'You are offline. Your answers are saved and will be sent when the connection returns.' : '')}
+        offline={!online}
+        onRetry={() => {
+          if (evalError) {
+            setEvalError('')
+            pollAttemptRef.current = 0
+            schedulePoll(400)
+          } else if (pendingBody) {
+            attemptSubmit(pendingBody, { restoring: true })
+          }
+        }}
+        onExit={() => navigate('/history')}
+      />
+    )
+  }
 
-  const q          = questions[currentIdx]
-  const answered   = Object.keys(answers).filter(k => answers[k]).length
-  const progress   = questions.length ? (currentIdx + 1) / questions.length : 0
+  const question = questions[currentIdx]
+  const answeredCount = questions.filter(item => Boolean(answers[item.id])).length
+  const positionPercent = ((currentIdx + 1) / questions.length) * 100
+  const urgency = timed && timeLimit > 0 ? Math.max(0, Math.min(1, 1 - timeLeft / timeLimit)) : 0.15
+  const timerTone = !timed
+    ? 'text-ink-muted'
+    : timeLeft <= 30
+      ? 'border-rose-400/40 bg-rose-400/12 text-rose-200'
+      : timeLeft <= 120
+        ? 'border-amber-400/35 bg-amber-400/10 text-amber-200'
+        : 'border-cyan-400/25 bg-cyan-400/[0.07] text-cyan-200'
 
   return (
-    <div className="min-h-screen bg-[#fcfcff] dark:bg-slate-950 flex flex-col transition-colors duration-300">
-      {/* Fixed Top Bar */}
-      <div className="fixed top-0 inset-x-0 z-30 bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl border-b border-slate-100 dark:border-slate-800 transition-all">
-        <div className="max-w-7xl mx-auto px-4">
-          <div className="h-16 flex items-center justify-between gap-4">
-            <div className="flex items-center gap-6 min-w-0">
-               <div className="flex items-center gap-2">
-                  <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-primary-600 to-indigo-500 flex items-center justify-center shadow-lg shadow-primary-500/20">
-                    <Brain className="w-4 h-4 text-white" />
-                  </div>
-                  <span className="font-bold text-slate-900 dark:text-white text-base hidden sm:block">Mock Interview</span>
-               </div>
-               
-               <div className="h-4 w-px bg-slate-200 dark:bg-slate-800 hidden sm:block" />
-               
-               <div className="hidden md:flex items-center gap-2">
-                  {meta?.stacks?.slice(0, 2).map(s => (
-                    <span key={s} className="px-2.5 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-[10px] font-black text-slate-500 uppercase tracking-widest">{s}</span>
-                  ))}
-               </div>
-            </div>
-
-            <div className="flex items-center gap-4">
-              {/* Timer */}
-              {timed && (
-                <div className={`flex items-center gap-2 font-black text-xs px-4 py-2 rounded-xl transition-colors ${
-                  timerWarning === 'red'    ? 'bg-red-600 text-white animate-pulse' :
-                  timerWarning === 'yellow' ? 'bg-yellow-500 text-yellow-900 shadow-lg shadow-yellow-500/10' :
-                  'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
-                }`}>
-                  <Clock className="w-4 h-4" /> {formatTime(timeLeft)}
-                </div>
-              )}
-
-              {/* Progress Count */}
-              <div className="text-xs font-bold text-slate-400 uppercase tracking-widest">
-                 <span className="hidden lg:inline">Question </span><span className="text-slate-900 dark:text-white">{currentIdx + 1}</span><span className="text-slate-400">/{questions.length}</span>
-              </div>
-
-              <div className="flex items-center gap-3">
-                 <ThemeToggle />
-                 <button
-                  onClick={() => setShowSubmit(true)}
-                  className="btn-primary text-xs py-2 px-5 flex items-center gap-2 shadow-lg shadow-primary-500/10"
-                >
-                  <Send className="w-4 h-4" /> Finish
-                </button>
-              </div>
-            </div>
-          </div>
-
-          {/* Smooth Progress bar */}
-          <div className="h-1 w-full bg-slate-100 dark:bg-slate-800 absolute bottom-0 left-0">
-            <motion.div 
-              initial={false}
-              animate={{ width: `${progress * 100}%` }}
-              className="h-full bg-gradient-to-r from-primary-600 to-indigo-500 shadow-[0_0_8px_rgba(79,70,229,0.5)]" 
-            />
-          </div>
-        </div>
+    <div className="relative min-h-screen">
+      <div aria-hidden className="pointer-events-none fixed inset-0">
+        <TestAmbientScene urgency={urgency} className="absolute inset-0 h-full w-full opacity-[0.22]" />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_70%_50%_at_50%_-10%,rgba(124,92,255,.12),transparent_60%)]" />
       </div>
 
-      <div className="flex flex-1 pt-24 pb-32 max-w-7xl mx-auto w-full px-4 lg:px-8">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 w-full">
-          {/* Mobile question navigator */}
-          <div className="lg:hidden card p-4 border-transparent">
-            <div className="flex items-center justify-between mb-3">
-              <p className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Questions</p>
-              <p className="text-xs font-bold text-slate-500">{answered}/{questions.length} answered</p>
-            </div>
-            <div className="flex gap-2 overflow-x-auto pb-1 -mx-1 px-1">
-              {questions.map((question, i) => {
-                const isCurrent  = i === currentIdx
-                const isAnswered = !!answers[question.id]
-                const isFlaggedQ = flagged.has(question.id)
-                return (
-                  <button
-                    key={i}
-                    onClick={() => navigateTo(i)}
-                    className={`min-w-[2.25rem] h-9 rounded-xl text-xs font-black transition-all border ${
-                      isCurrent  ? 'bg-primary-600 border-primary-600 text-white' :
-                      isAnswered ? 'bg-emerald-50 dark:bg-emerald-900/20 border-emerald-200 dark:border-emerald-900/50 text-emerald-700 dark:text-emerald-400' :
-                      isFlaggedQ ? 'bg-yellow-50 dark:bg-yellow-900/20 border-yellow-200 dark:border-yellow-900/50 text-yellow-700 dark:text-yellow-400' :
-                      'bg-slate-50 dark:bg-slate-900/50 border-slate-200 dark:border-slate-800 text-slate-400'
-                    }`}
-                  >
-                    {i + 1}
-                  </button>
-                )
-              })}
-            </div>
-          </div>
-          
-          {/* Navigator (Sidebar) */}
-          <div className="hidden lg:block lg:col-span-3 sticky top-28 h-fit">
-            <div className="card p-6 border-transparent bg-white/50 dark:bg-slate-900/50 backdrop-blur-sm">
-              <p className="text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-[0.2em] mb-4">Question Map</p>
-              <div className="grid grid-cols-5 gap-2">
-                {questions.map((question, i) => {
-                  const isCurrent  = i === currentIdx
-                  const isAnswered = !!answers[question.id]
-                  const isFlagged  = flagged.has(question.id)
-                  return (
-                    <button
-                      key={i}
-                      onClick={() => navigateTo(i)}
-                      className={`aspect-square rounded-xl text-xs font-black transition-all border-2 ${
-                        isCurrent  ? 'bg-primary-600 border-primary-600 text-white shadow-lg shadow-primary-500/20 scale-110' :
-                        isAnswered ? 'bg-emerald-50 dark:bg-emerald-900/20 border-emerald-100 dark:border-emerald-900/50 text-emerald-700 dark:text-emerald-400' :
-                        isFlagged  ? 'bg-yellow-50 dark:bg-yellow-900/20 border-yellow-100 dark:border-yellow-900/50 text-yellow-700 dark:text-yellow-400' :
-                        'bg-slate-50 dark:bg-slate-900/50 border-slate-100 dark:border-slate-800 text-slate-400'
-                      }`}
-                    >
-                      {i + 1}
-                    </button>
-                  )
-                })}
-              </div>
-
-              <div className="mt-8 space-y-3">
-                 <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Completed</span>
-                    <span className="text-xs font-black text-emerald-600">{Math.round((answered / questions.length) * 100)}%</span>
-                 </div>
-                 <div className="h-1.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
-                    <motion.div animate={{ width: `${(answered / questions.length) * 100}%` }} className="h-full bg-emerald-500" />
-                 </div>
-              </div>
+      <header className="fixed inset-x-0 top-0 z-40 border-b border-white/[0.06] bg-canvas/75 backdrop-blur-xl">
+        <div className="mx-auto flex h-16 max-w-[1400px] items-center justify-between gap-2 px-3 sm:px-4">
+          <div className="flex min-w-0 items-center gap-2 sm:gap-3">
+            <IconButton label="Exit focus mode" tone="ghost" size="sm" onClick={() => navigate('/history')}>
+              <ArrowLeft className="h-4 w-4" />
+            </IconButton>
+            <div className="hidden sm:block"><Logo size="sm" /></div>
+            <div className="flex min-w-0 items-center gap-1.5">
+              {session?.selectedStacks?.slice(0, 2).map(stack => (
+                <Badge key={stack} tone="neutral">{stack}</Badge>
+              ))}
+              {session?.selectedStacks?.length > 2 && <Badge tone="neutral">+{session.selectedStacks.length - 2}</Badge>}
             </div>
           </div>
 
-          {/* Main Question Area */}
-          <div className="lg:col-span-9 flex flex-col min-w-0">
-            <AnimatePresence mode="wait">
-              {q && (
-                <motion.div
-                  key={q.id}
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -10 }}
-                  transition={{ duration: 0.2 }}
-                >
-                  <QuestionCard
-                    q={q}
-                    userAnswer={answers[q.id] || ''}
-                    onAnswer={handleAnswer}
-                  />
-                </motion.div>
+          <div className="flex items-center gap-1.5 sm:gap-2">
+            <span className="hidden items-center gap-1 text-[10px] font-medium text-ink-muted md:inline-flex">
+              <Check className="h-3 w-3 text-lime-300" aria-hidden /> autosaved
+            </span>
+            <span
+              role="timer"
+              className={cx(
+                'inline-flex items-center gap-1.5 rounded-xl border px-2.5 py-1.5 font-mono text-xs font-bold transition-colors sm:px-3',
+                timerTone,
               )}
+              title={timed ? 'Time remaining' : 'Untimed practice'}
+            >
+              {timed ? <Timer className="h-3.5 w-3.5" aria-hidden /> : <Clock className="h-3.5 w-3.5" aria-hidden />}
+              {timed ? formatClock(timeLeft) : 'Untimed'}
+            </span>
+            <span className="hidden text-[11px] font-medium text-ink-muted sm:inline">
+              <span className="font-mono font-bold text-ink">{currentIdx + 1}</span>/{questions.length}
+            </span>
+            <div className="hidden sm:block"><ThemeToggle /></div>
+            <Button size="sm" onClick={() => { setSubmitError(''); setShowSubmit(true) }}>
+              <Send className="h-3.5 w-3.5" /> Finish
+            </Button>
+          </div>
+        </div>
+        <div className="absolute inset-x-0 bottom-0 h-px bg-white/[0.06]">
+          <motion.div
+            className="h-full bg-[linear-gradient(90deg,#7c5cff,#22d3ee)]"
+            initial={false}
+            animate={{ width: `${positionPercent}%` }}
+            transition={{ duration: reduce ? 0 : 0.4, ease: 'easeOut' }}
+          />
+        </div>
+      </header>
+
+      <main className="relative mx-auto max-w-[1400px] px-4 pb-36 pt-24 lg:pb-12">
+        <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_17rem]">
+          <div className="min-w-0">
+            <div className="mb-4 lg:hidden">
+              <Navigator
+                variant="bar"
+                questions={questions}
+                currentIdx={currentIdx}
+                answers={answers}
+                flagged={flagged}
+                onSelect={goTo}
+              />
+            </div>
+
+            <AnimatePresence mode="wait" initial={false}>
+              <QuestionView
+                key={question?.id}
+                question={question}
+                answer={answers[question?.id] || ''}
+                onAnswer={handleAnswer}
+                flagged={flagged.has(question?.id)}
+                onToggleFlag={toggleFlag}
+                index={currentIdx}
+                total={questions.length}
+              />
             </AnimatePresence>
 
-            {/* Sticky Mobile Nav / Footer Desktop Nav */}
-            <div className="fixed bottom-0 inset-x-0 lg:static bg-white/80 dark:bg-slate-950/80 backdrop-blur-xl border-t border-slate-100 dark:border-slate-800 p-4 lg:bg-transparent lg:border-none lg:p-0 lg:mt-8 z-40">
-              <div className="max-w-7xl mx-auto flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <button
-                    onClick={toggleFlag}
-                    className={`flex items-center gap-2 px-5 py-3 rounded-2xl text-xs font-black border-2 transition-all ${
-                      flagged.has(q?.id)
-                        ? 'border-yellow-400 bg-yellow-400 text-white shadow-lg shadow-yellow-500/20'
-                        : 'border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-400 hover:border-yellow-200'
-                    }`}
-                  >
-                    <Flag className={`w-4 h-4 ${flagged.has(q?.id) ? 'fill-white' : ''}`} /> 
-                    {flagged.has(q?.id) ? 'FLAGGED' : 'FLAG'}
-                  </button>
-                </div>
-
-                <div className="flex gap-3">
-                  <button
-                    onClick={() => currentIdx > 0 && navigateTo(currentIdx - 1)}
-                    disabled={currentIdx === 0}
-                    className="p-3 lg:px-6 rounded-2xl bg-white dark:bg-slate-900 border-2 border-slate-100 dark:border-slate-800 text-slate-400 font-bold disabled:opacity-30 flex items-center gap-2 hover:border-primary-200 transition-colors"
-                  >
-                    <ChevronLeft className="w-5 h-5" /> <span className="hidden lg:inline">Previous</span>
-                  </button>
-                  
-                  {currentIdx < questions.length - 1 ? (
-                    <button
-                      onClick={() => navigateTo(currentIdx + 1)}
-                      className="px-8 py-3 lg:px-10 rounded-2xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-black flex items-center gap-3 hover:scale-[1.03] active:scale-[0.97] transition-all shadow-xl shadow-slate-900/10 dark:shadow-white/5"
-                    >
-                      Next <ChevronRight className="w-5 h-5" />
-                    </button>
-                  ) : (
-                    <button
-                      onClick={() => setShowSubmit(true)}
-                      className="px-8 py-3 lg:px-10 rounded-2xl bg-primary-600 text-white font-black flex items-center gap-3 hover:scale-[1.03] active:scale-[0.97] transition-all shadow-xl shadow-primary-500/20"
-                    >
-                      Review & Submit <Send className="w-5 h-5" />
-                    </button>
-                  )}
-                </div>
+            <div className="mt-4 hidden items-center justify-between gap-3 lg:flex">
+              <div className="flex items-center gap-2">
+                <Button variant="ghost" onClick={() => goTo(currentIdx - 1)} disabled={currentIdx === 0}>
+                  <ChevronLeft className="h-4 w-4" /> Previous
+                </Button>
+                <Button
+                  variant="outline"
+                  onClick={toggleFlag}
+                  className={cx(flagged.has(question?.id) && 'border-amber-400/40 bg-amber-400/10 text-amber-200')}
+                >
+                  <Flag className={cx('h-4 w-4', flagged.has(question?.id) && 'fill-current')} />
+                  {flagged.has(question?.id) ? 'Flagged' : 'Flag'}
+                </Button>
               </div>
-              
-              {/* Mobile Question Map Indicator */}
-              <div className="lg:hidden mt-4 flex gap-1 justify-center">
-                 {questions.map((_, i) => (
-                    <div key={i} className={`h-1 rounded-full transition-all ${i === currentIdx ? 'w-4 bg-primary-600' : 'w-1.5 bg-slate-200 dark:bg-slate-800'}`} />
-                 ))}
+              <div className="flex items-center gap-3">
+                <p className="text-[11px] font-medium text-ink-muted">
+                  <span className="font-mono font-bold text-ink">{answeredCount}</span>/{questions.length} answered
+                </p>
+                {currentIdx < questions.length - 1 ? (
+                  <Button onClick={() => goTo(currentIdx + 1)}>
+                    Next <ChevronRight className="h-4 w-4" />
+                  </Button>
+                ) : (
+                  <Button onClick={() => { setSubmitError(''); setShowSubmit(true) }}>
+                    Review & submit <Send className="h-4 w-4" />
+                  </Button>
+                )}
               </div>
             </div>
           </div>
+
+          <aside className="hidden space-y-4 self-start lg:sticky lg:top-24 lg:block">
+            <Navigator
+              questions={questions}
+              currentIdx={currentIdx}
+              answers={answers}
+              flagged={flagged}
+              onSelect={goTo}
+            />
+
+            <div className="card p-4">
+              <p className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-ink-muted">
+                <Sparkles className="h-3.5 w-3.5 text-violet-300" aria-hidden /> Session
+              </p>
+              <div className="mt-3 space-y-2 text-[11px]">
+                <p className="flex items-center justify-between gap-2"><span className="text-ink-muted">Level</span><span className="font-semibold capitalize text-ink">{session?.level || '—'}</span></p>
+                <p className="flex items-center justify-between gap-2"><span className="text-ink-muted">Questions</span><span className="font-mono font-semibold text-ink">{questions.length}</span></p>
+                <p className="flex items-center justify-between gap-2"><span className="text-ink-muted">Mode</span><span className="font-semibold text-ink">{timed ? 'Timed focus' : 'Untimed'}</span></p>
+              </div>
+              <div className="mt-3">
+                <ProgressBar value={(answeredCount / questions.length) * 100} size="sm" tone="lime" label="Answered" />
+              </div>
+            </div>
+
+            <p className="flex items-start gap-2 px-1 text-[10px] leading-relaxed text-ink-muted">
+              <ShieldCheck className="mt-0.5 h-3 w-3 shrink-0 text-lime-300" aria-hidden />
+              Answers autosave on this device. Correct answers never reach your browser until you submit.
+            </p>
+          </aside>
+        </div>
+      </main>
+
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-white/[0.08] bg-canvas/85 p-3 backdrop-blur-xl lg:hidden">
+        <div className="flex items-center justify-between gap-2">
+          <IconButton
+            label="Previous question"
+            onClick={() => goTo(currentIdx - 1)}
+            disabled={currentIdx === 0}
+            tone="ghost"
+          >
+            <ChevronLeft className="h-5 w-5" />
+          </IconButton>
+          <div className="flex items-center gap-2">
+            <IconButton
+              label={flagged.has(question?.id) ? 'Remove flag' : 'Flag for review'}
+              onClick={toggleFlag}
+              tone={flagged.has(question?.id) ? 'violet' : 'default'}
+            >
+              <Flag className={cx('h-4 w-4', flagged.has(question?.id) && 'fill-current')} />
+            </IconButton>
+            <span className="font-mono text-xs font-bold text-ink-muted">
+              <span className="text-ink">{currentIdx + 1}</span>/{questions.length}
+            </span>
+          </div>
+          {currentIdx < questions.length - 1 ? (
+            <Button onClick={() => goTo(currentIdx + 1)} size="sm">
+              Next <ChevronRight className="h-4 w-4" />
+            </Button>
+          ) : (
+            <Button onClick={() => { setSubmitError(''); setShowSubmit(true) }} size="sm">
+              <Send className="h-3.5 w-3.5" /> Submit
+            </Button>
+          )}
         </div>
       </div>
 
-      {showSubmit && (
-        <SubmitModal
-          answered={answered}
-          flagged={flagged.size}
-          total={questions.length}
-          onCancel={() => !submitting && setShowSubmit(false)}
-          onConfirm={handleSubmit}
-          submitting={submitting}
-          error={submitError}
-        />
-      )}
+      <SubmitDialog
+        open={showSubmit}
+        onClose={() => { if (phase === 'active') setShowSubmit(false) }}
+        onConfirm={() => attemptSubmit()}
+        answered={answeredCount}
+        flagged={flagged.size}
+        total={questions.length}
+        submitting={phase === 'submitting'}
+        error={submitError}
+        expired={expired}
+      />
     </div>
   )
 }

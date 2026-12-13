@@ -1,0 +1,44 @@
+import { useEffect, useState } from 'react'
+import { useLocation } from 'react-router-dom'
+import GridSpotlight from './GridSpotlight'
+import ScrollProgress from './ScrollProgress'
+import CursorGlow from './CursorGlow'
+import OfflineBanner from './OfflineBanner'
+import CommandPalette from '../ui/CommandPalette'
+
+/**
+ * Global, non-visual page shell. It owns the ambient layers and the single
+ * command palette instance; pages render their own AppHeader/Footer so legacy
+ * pages keep working unchanged.
+ */
+export default function AppShell({ children }) {
+  const [paletteOpen, setPaletteOpen] = useState(false)
+  const location = useLocation()
+
+  useEffect(() => {
+    const open = () => setPaletteOpen(true)
+    window.addEventListener('mockai:palette', open)
+    return () => window.removeEventListener('mockai:palette', open)
+  }, [])
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' })
+  }, [location.pathname])
+
+  return (
+    <div className="relative min-h-screen">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-xl focus:border focus:border-violet-400/40 focus:bg-[#0b1220] focus:px-4 focus:py-2.5 focus:text-sm focus:font-semibold focus:text-ink focus:shadow-xl focus:outline-none"
+      >
+        Skip to content
+      </a>
+      <GridSpotlight intensity={location.pathname.startsWith('/test/') ? 0.35 : 1} />
+      <ScrollProgress />
+      <CursorGlow />
+      <OfflineBanner />
+      <div id="main-content" tabIndex={-1} className="relative z-10 outline-none">{children}</div>
+      <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} />
+    </div>
+  )
+}

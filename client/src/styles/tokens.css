@@ -1,0 +1,142 @@
+/* ==========================================================================
+   MockAI — Neural Glass Design Tokens
+   Dark-first. Every visual primitive in the app resolves through these values.
+   ========================================================================== */
+
+:root {
+  /* Core palette — RGB channels so Tailwind opacity modifiers keep working. */
+  --canvas-rgb: 7 10 18;
+  --canvas-soft-rgb: 11 16 29;
+  --panel-rgb: 14 21 37;
+  --panel-2-rgb: 19 28 48;
+  --ink-rgb: 241 245 255;
+  --ink-muted-rgb: 148 163 184;
+  --line-rgb: 148 163 184;
+
+  --violet: #7c5cff;
+  --violet-rgb: 124 92 255;
+  --cyan: #22d3ee;
+  --cyan-rgb: 34 211 238;
+  --magenta: #f472b6;
+  --magenta-rgb: 244 114 182;
+  --lime: #a3e635;
+  --lime-rgb: 163 230 53;
+  --amber: #fbbf24;
+  --amber-rgb: 251 191 36;
+  --rose: #fb7185;
+  --rose-rgb: 251 113 133;
+
+  --glass-bg: rgba(13, 20, 36, 0.58);
+  --glass-bg-strong: rgba(11, 16, 30, 0.82);
+  --glass-border: rgba(255, 255, 255, 0.09);
+  --glass-border-strong: rgba(255, 255, 255, 0.16);
+  --glass-highlight: rgba(255, 255, 255, 0.09);
+  --glass-inner: inset 0 1px 0 rgba(255, 255, 255, 0.08), inset 0 0 48px rgba(124, 92, 255, 0.04);
+  --grid-line: rgba(148, 163, 184, 0.055);
+  --dot-color: rgba(148, 163, 184, 0.11);
+  --noise-opacity: 0.035;
+  --spotlight: rgba(124, 92, 255, 0.14);
+
+  /* Typography */
+  --font-display: "Sora", "Space Grotesk", Inter, system-ui, sans-serif;
+  --font-body: Inter, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "JetBrains Mono", "SFMono-Regular", Consolas, monospace;
+  --text-xs: clamp(0.7rem, 0.67rem + 0.1vw, 0.76rem);
+  --text-sm: clamp(0.8rem, 0.76rem + 0.15vw, 0.9rem);
+  --text-base: clamp(0.94rem, 0.89rem + 0.2vw, 1.05rem);
+  --text-lg: clamp(1.02rem, 0.95rem + 0.35vw, 1.22rem);
+  --text-xl: clamp(1.15rem, 1.03rem + 0.55vw, 1.5rem);
+  --text-2xl: clamp(1.35rem, 1.16rem + 0.85vw, 1.9rem);
+  --text-3xl: clamp(1.62rem, 1.3rem + 1.4vw, 2.5rem);
+  --text-4xl: clamp(2rem, 1.45rem + 2.35vw, 3.35rem);
+  --text-5xl: clamp(2.45rem, 1.55rem + 3.6vw, 4.6rem);
+  --text-6xl: clamp(2.9rem, 1.5rem + 5vw, 6rem);
+
+  /* Radii */
+  --radius-sm: 12px;
+  --radius-md: 20px;
+  --radius-lg: 28px;
+  --radius-xl: 36px;
+  --radius-full: 999px;
+
+  /* Spacing */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-20: 80px;
+  --space-24: 96px;
+
+  /* Elevation / glow */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+  --shadow-md: 0 14px 36px -18px rgba(0, 0, 0, 0.7);
+  --shadow-lg: 0 30px 80px -38px rgba(0, 0, 0, 0.9);
+  --glow-violet: 0 0 0 1px rgba(124, 92, 255, 0.24), 0 12px 48px -16px rgba(124, 92, 255, 0.55);
+  --glow-cyan: 0 0 0 1px rgba(34, 211, 238, 0.2), 0 12px 40px -16px rgba(34, 211, 238, 0.4);
+  --glow-lime: 0 0 0 1px rgba(163, 230, 53, 0.2), 0 12px 40px -18px rgba(163, 230, 53, 0.4);
+  --focus-ring: 0 0 0 2px var(--canvas-rgb), 0 0 0 4px rgba(124, 92, 255, 0.85);
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --duration-fast: 150ms;
+  --duration-base: 240ms;
+  --duration-slow: 420ms;
+  --duration-ambient: 1200ms;
+
+  /* Layering */
+  --z-base: 0;
+  --z-raised: 10;
+  --z-sticky: 30;
+  --z-nav: 40;
+  --z-overlay: 60;
+  --z-modal: 70;
+  --z-toast: 90;
+  --z-cursor: 100;
+
+  --page-max: 1280px;
+  --nav-height: 68px;
+}
+
+html.light {
+  --canvas-rgb: 247 248 252;
+  --canvas-soft-rgb: 241 243 249;
+  --panel-rgb: 255 255 255;
+  --panel-2-rgb: 248 250 253;
+  --ink-rgb: 15 23 42;
+  --ink-muted-rgb: 71 85 105;
+  --line-rgb: 15 23 42;
+
+  --glass-bg: rgba(255, 255, 255, 0.66);
+  --glass-bg-strong: rgba(255, 255, 255, 0.88);
+  --glass-border: rgba(15, 23, 42, 0.09);
+  --glass-border-strong: rgba(15, 23, 42, 0.16);
+  --glass-highlight: rgba(255, 255, 255, 0.85);
+  --glass-inner: inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 0 48px rgba(124, 92, 255, 0.035);
+  --grid-line: rgba(15, 23, 42, 0.055);
+  --dot-color: rgba(15, 23, 42, 0.1);
+  --noise-opacity: 0.025;
+  --spotlight: rgba(124, 92, 255, 0.1);
+  --shadow-md: 0 14px 36px -18px rgba(15, 23, 42, 0.2);
+  --shadow-lg: 0 30px 80px -38px rgba(15, 23, 42, 0.3);
+  --focus-ring: 0 0 0 2px var(--canvas-rgb), 0 0 0 4px rgba(124, 92, 255, 0.9);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 1ms;
+    --duration-base: 1ms;
+    --duration-slow: 1ms;
+    --duration-ambient: 1ms;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}

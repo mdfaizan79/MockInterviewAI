@@ -1,57 +1,90 @@
+import { lazy, Suspense, useEffect } from 'react'
 import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import { motion, useReducedMotion } from 'framer-motion'
-import Landing    from './pages/Landing'
-import Upload     from './pages/Upload'
-import Test       from './pages/Test'
-import Results    from './pages/Results'
-import Login      from './pages/Login'
-import Profile    from './pages/Profile'
-import History    from './pages/History'
-import ATSChecker from './pages/ATSChecker'
-import Practice from './pages/Practice'
-import JobInterview from './pages/JobInterview'
-import ProjectDeepDive from './pages/ProjectDeepDive'
-import HRRound from './pages/HRRound'
 import ErrorBoundary from './components/ErrorBoundary'
 import ProtectedRoute from './components/ProtectedRoute'
 import { AuthProvider } from './context/AuthContext'
-import BackgroundOrbs from './components/visuals/BackgroundOrbs'
 import { ToastProvider } from './components/ui/Toast'
+import { RouteSkeleton } from './components/ui/Skeleton'
+import AppShell from './components/layout/AppShell'
+
+const Landing = lazy(() => import('./pages/Landing'))
+const Upload = lazy(() => import('./pages/Upload'))
+const Test = lazy(() => import('./pages/Test'))
+const Results = lazy(() => import('./pages/Results'))
+const Login = lazy(() => import('./pages/Login'))
+const Profile = lazy(() => import('./pages/Profile'))
+const History = lazy(() => import('./pages/History'))
+const ATSChecker = lazy(() => import('./pages/ATSChecker'))
+const Practice = lazy(() => import('./pages/Practice'))
+const JobInterview = lazy(() => import('./pages/JobInterview'))
+const ProjectDeepDive = lazy(() => import('./pages/ProjectDeepDive'))
+const HRRound = lazy(() => import('./pages/HRRound'))
+const NotFound = lazy(() => import('./pages/NotFound'))
+const DesignSystem = lazy(() => import('./pages/DesignSystem'))
+const Maintenance = lazy(() => import('./pages/Maintenance'))
+
+/** Warm the most common authenticated routes once the browser is idle. */
+const prefetchRoutes = {
+  upload: () => import('./pages/Upload'),
+  history: () => import('./pages/History'),
+}
+
+function useRoutePrefetch() {
+  useEffect(() => {
+    let cancelled = false
+    const run = () => {
+      if (cancelled) return
+      prefetchRoutes.upload().catch(() => {})
+      prefetchRoutes.history().catch(() => {})
+    }
+    if (typeof window !== 'undefined' && typeof window.requestIdleCallback === 'function') {
+      const id = window.requestIdleCallback(run, { timeout: 3000 })
+      return () => {
+        cancelled = true
+        if (typeof window.cancelIdleCallback === 'function') window.cancelIdleCallback(id)
+      }
+    }
+    if (typeof window === 'undefined') return undefined
+    const id = window.setTimeout(run, 1800)
+    return () => {
+      cancelled = true
+      window.clearTimeout(id)
+    }
+  }, [])
+}
 
 function AnimatedRoutes() {
   const location = useLocation()
   const reduceMotion = useReducedMotion()
-  const showBackground = !location.pathname.startsWith('/test/')
+  const isTest = location.pathname.startsWith('/test/')
+  useRoutePrefetch()
 
-  // Fade the new page in. We deliberately avoid exit animations because they
-  // keep the previous route mounted, which makes redirecting routes (like
-  // ProtectedRoute) fire their navigation repeatedly.
   return (
-    <>
-      {showBackground && <BackgroundOrbs />}
-      <motion.div
-        key={location.pathname}
-        initial={reduceMotion ? false : { opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 0.2 }}
-      >
-        <Routes location={location}>
-        <Route path="/"                    element={<Landing />} />
-        <Route path="/login"               element={<Login />} />
-        <Route path="/upload"              element={<ProtectedRoute><Upload /></ProtectedRoute>} />
-        <Route path="/ats"                 element={<ProtectedRoute><ATSChecker /></ProtectedRoute>} />
-        <Route path="/test/:sessionId"     element={<ProtectedRoute><Test /></ProtectedRoute>} />
-        <Route path="/results/:sessionId"  element={<ProtectedRoute><Results /></ProtectedRoute>} />
-        <Route path="/profile"             element={<ProtectedRoute><Profile /></ProtectedRoute>} />
-        <Route path="/history"             element={<ProtectedRoute><History /></ProtectedRoute>} />
-        <Route path="/practice"            element={<ProtectedRoute><Practice /></ProtectedRoute>} />
-        <Route path="/jd-interview"        element={<ProtectedRoute><JobInterview /></ProtectedRoute>} />
-        <Route path="/project-deepdive"    element={<ProtectedRoute><ProjectDeepDive /></ProtectedRoute>} />
-        <Route path="/hr-round"            element={<ProtectedRoute><HRRound /></ProtectedRoute>} />
-        <Route path="*"                    element={<Navigate to="/" replace />} />
+    <motion.div
+      key={location.pathname}
+      initial={reduceMotion || isTest ? false : { opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: reduceMotion ? 0 : 0.38, ease: [0.16, 1, 0.3, 1] }}
+    >
+      <Routes location={location}>
+        <Route path="/" element={<Landing />} />
+        <Route path="/login" element={<Login />} />
+        <Route path="/upload" element={<ProtectedRoute><Upload /></ProtectedRoute>} />
+        <Route path="/ats" element={<ProtectedRoute><ATSChecker /></ProtectedRoute>} />
+        <Route path="/test/:sessionId" element={<ProtectedRoute><Test /></ProtectedRoute>} />
+        <Route path="/results/:sessionId" element={<ProtectedRoute><Results /></ProtectedRoute>} />
+        <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
+        <Route path="/history" element={<ProtectedRoute><History /></ProtectedRoute>} />
+        <Route path="/practice" element={<ProtectedRoute><Practice /></ProtectedRoute>} />
+        <Route path="/jd-interview" element={<ProtectedRoute><JobInterview /></ProtectedRoute>} />
+        <Route path="/project-deepdive" element={<ProtectedRoute><ProjectDeepDive /></ProtectedRoute>} />
+        <Route path="/hr-round" element={<ProtectedRoute><HRRound /></ProtectedRoute>} />
+        <Route path="/maintenance" element={<Maintenance />} />
+        {import.meta.env.DEV && <Route path="/design" element={<DesignSystem />} />}
+        <Route path="*" element={<NotFound />} />
       </Routes>
-      </motion.div>
-    </>
+    </motion.div>
   )
 }
 
@@ -61,7 +94,11 @@ export default function App() {
       <AuthProvider>
         <ToastProvider>
           <Router>
-            <AnimatedRoutes />
+            <AppShell>
+              <Suspense fallback={<RouteSkeleton />}>
+                <AnimatedRoutes />
+              </Suspense>
+            </AppShell>
           </Router>
         </ToastProvider>
       </AuthProvider>
