@@ -953,7 +953,37 @@ export default function VoiceInterview() {
                 ) : (
                   <div>
                     <p className="text-sm font-semibold text-ink">{answer.trim() ? 'Answer captured' : 'Press the mic to answer out loud'}</p>
-                    <p className="mt-0.5 text-[11px] text-ink-muted">Mic opens only while recording. Auto-stops after 4s of silence or {Math.round(MAX_RECORDING_MS / 10000)}s.</p>
+                    <p className="mt-0.5 text-[11px] text-ink-muted">Mic opens only while recording. Auto-stops after 4s of silence or {Math.round(MAX_RECORDING_MS / 1000)}s.</p>
+                  </div>
+                )}
+
+                {recorder.recording && (
+                  <div className="w-full max-w-xs">
+                    <div className="mb-1 flex items-center justify-between gap-2 text-[11px] text-ink-muted">
+                      <span className="inline-flex items-center gap-1.5">
+                        <Mic className="h-3 w-3" aria-hidden />
+                        Mic input
+                      </span>
+                      <span className={recorder.level >= 8 ? 'text-lime-300' : 'text-amber-300'}>
+                        {recorder.level >= 8 ? 'Hearing you' : 'Waiting for voice… speak now'}
+                      </span>
+                    </div>
+                    <div
+                      className="h-1.5 w-full overflow-hidden rounded-full bg-white/10"
+                      role="meter"
+                      aria-label="Microphone input level"
+                      aria-valuemin={0}
+                      aria-valuemax={100}
+                      aria-valuenow={recorder.level}
+                    >
+                      <div
+                        className={cx(
+                          'h-full rounded-full transition-[width] duration-100',
+                          recorder.level >= 8 ? 'bg-lime-400' : 'bg-amber-400/70',
+                        )}
+                        style={{ width: `${Math.max(3, recorder.level)}%` }}
+                      />
+                    </div>
                   </div>
                 )}
 

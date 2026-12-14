@@ -6,6 +6,8 @@ const VOICE_MUTED_KEY = 'mockai_voice_muted'
 
 export const MAX_RECORDING_MS = 120_000
 const SILENCE_STOP_MS = 4_000
+const NO_SPEECH_RETRIES = 2
+const NO_SPEECH_RETRY_DELAY_MS = 350
 const MIN_VOICE_RATE = 0.6
 const MAX_VOICE_RATE = 1.5
 
@@ -40,6 +42,8 @@ export function recognitionFallbackMessage(code) {
       return 'Speech recognition could not reach the browser service. Check your connection, or type your answer below.'
     case 'empty':
       return 'We did not catch any speech. Try again, or type your answer below.'
+    case 'insecure':
+      return 'Microphone access needs HTTPS or localhost. Open MockAI on localhost or HTTPS, or type your answer below.'
     case 'start':
       return 'Speech recognition could not start. Check your microphone, or type your answer below.'
     default:
@@ -168,6 +172,7 @@ export function useSpeechRecognition({ onFinish, onFallback } = {}) {
   const [elapsed, setElapsed] = useState(0)
   const [finalText, setFinalText] = useState('')
   const [interimText, setInterimText] = useState('')
+  const [level, setLevel] = useState(0)
   const [error, setError] = useState('')
 
   const callbacksRef = useRef({ onFinish, onFallback })
@@ -179,24 +184,92 @@ export function useSpeechRecognition({ onFinish, onFallback } = {}) {
   const silenceRef = useRef(null)
   const maxRef = useRef(null)
   const forceRef = useRef(null)
+  const retryRef = useRef(null)
   const startedAtRef = useRef(0)
   const finalRef = useRef('')
   const interimRef = useRef('')
   const activeRef = useRef(false)
   const startingRef = useRef(false)
   const manualRef = useRef(false)
+  const retryingRef = useRef(false)
+  const retryCountRef = useRef(0)
+  const lastErrorRef = useRef('')
   const mountedRef = useRef(true)
+  const audioContextRef = useRef(null)
+  const analyserRef = useRef(null)
+  const levelDataRef = useRef(null)
+  const levelFrameRef = useRef(null)
+  const levelTickRef = useRef(0)
 
   const clearTimers = useCallback(() => {
     window.clearInterval(timerRef.current)
     window.clearTimeout(silenceRef.current)
     window.clearTimeout(maxRef.current)
     window.clearTimeout(forceRef.current)
+    window.clearTimeout(retryRef.current)
     timerRef.current = null
     silenceRef.current = null
     maxRef.current = null
     forceRef.current = null
+    retryRef.current = null
   }, [])
+
+  const stopLevel = useCallback(() => {
+    window.cancelAnimationFrame(levelFrameRef.current)
+    levelFrameRef.current = null
+    analyserRef.current = null
+    levelDataRef.current = null
+    levelTickRef.current = 0
+    if (audioContextRef.current) {
+      try { audioContextRef.current.close?.() } catch { /* already closed */ }
+      audioContextRef.current = null
+    }
+    setLevel(0)
+  }, [])
+
+  // Keep the microphone stream alive while recognition runs so the candidate can
+  // see whether the browser is actually receiving audio. Without this meter a
+  // silent input device and a speech-service problem look identical.
+  const startLevel = useCallback((stream) => {
+    stopLevel()
+    const AudioContext = window.AudioContext || window.webkitAudioContext
+    if (!AudioContext || !stream) return
+    try {
+      const context = new AudioContext()
+      const source = context.createMediaStreamSource(stream)
+      const analyser = context.createAnalyser()
+      analyser.fftSize = 512
+      source.connect(analyser)
+      audioContextRef.current = context
+      analyserRef.current = analyser
+      levelDataRef.current = new Uint8Array(analyser.fftSize)
+      if (context.resume) context.resume().catch(() => {})
+      const tick = () => {
+        const currentAnalyser = analyserRef.current
+        const data = levelDataRef.current
+        if (!currentAnalyser || !data) return
+        currentAnalyser.getByteTimeDomainData(data)
+        let sum = 0
+        for (const sample of data) {
+          const value = (sample - 128) / 128
+          sum += value * value
+        }
+        const rms = Math.sqrt(sum / data.length)
+        const next = Math.min(100, Math.round(rms * 320))
+        // Throttle state updates to ~10fps: the meter stays responsive without
+        // re-rendering the whole interview at animation-frame speed.
+        const now = Date.now()
+        if (now - levelTickRef.current >= 100) {
+          levelTickRef.current = now
+          setLevel(next)
+        }
+        levelFrameRef.current = window.requestAnimationFrame(tick)
+      }
+      tick()
+    } catch {
+      // The level meter is optional; recognition still works without it.
+    }
+  }, [stopLevel])
 
   const stopTracks = useCallback(() => {
     if (streamRef.current) {
@@ -211,7 +284,10 @@ export function useSpeechRecognition({ onFinish, onFallback } = {}) {
     if (!activeRef.current) return
     activeRef.current = false
     startingRef.current = false
+    retryingRef.current = false
+    manualRef.current = false
     clearTimers()
+    stopLevel()
     stopTracks()
 
     const durationSec = startedAtRef.current
@@ -228,12 +304,15 @@ export function useSpeechRecognition({ onFinish, onFallback } = {}) {
     recRef.current = null
 
     if (!transcript) {
-      setError(recognitionFallbackMessage('empty'))
-      callbacksRef.current.onFallback?.('empty', { transcript, durationSec })
+      // Preserve the real reason. Previously every empty result was reported as
+      // "we did not catch any speech", which hid no-speech and device problems.
+      const code = lastErrorRef.current || (reason === 'no-speech' ? 'no-speech' : 'empty')
+      setError(recognitionFallbackMessage(code))
+      callbacksRef.current.onFallback?.(code, { transcript, durationSec })
       return
     }
     callbacksRef.current.onFinish?.({ transcript, durationSec, reason })
-  }, [clearTimers, stopTracks])
+  }, [clearTimers, stopLevel, stopTracks])
 
   const finalizeRef = useRef(finalize)
   finalizeRef.current = finalize
@@ -273,9 +352,18 @@ export function useSpeechRecognition({ onFinish, onFallback } = {}) {
 
     const Recognition = getRecognitionCtor()
     if (!Recognition) {
-      const message = recognitionFallbackMessage('unsupported')
-      setError(message)
-      callbacksRef.current.onFallback?.('unsupported', {})
+      // Chrome only exposes speech recognition on secure origins (localhost or
+      // HTTPS). Detecting this separately avoids blaming the user's microphone.
+      const insecure = typeof window !== 'undefined' && window.isSecureContext === false
+      const reason = insecure ? 'insecure' : 'unsupported'
+      setError(recognitionFallbackMessage(reason))
+      callbacksRef.current.onFallback?.(reason, {})
+      return false
+    }
+
+    if (typeof window !== 'undefined' && window.isSecureContext === false) {
+      setError(recognitionFallbackMessage('insecure'))
+      callbacksRef.current.onFallback?.('insecure', {})
       return false
     }
 
@@ -288,17 +376,20 @@ export function useSpeechRecognition({ onFinish, onFallback } = {}) {
     setInterimText('')
     setElapsed(0)
     manualRef.current = false
+    retryingRef.current = false
+    retryCountRef.current = 0
+    lastErrorRef.current = ''
 
     // Request microphone permission exactly when the user presses the button.
-    // The stream is released immediately; SpeechRecognition owns its own audio.
+    // The stream stays alive while recognition runs: it powers the live level
+    // meter and shows whether the browser is receiving any audio at all.
     try {
       if (navigator.mediaDevices?.getUserMedia) {
         const stream = await navigator.mediaDevices.getUserMedia({
           audio: { echoCancellation: true, noiseSuppression: true },
         })
         streamRef.current = stream
-        stream.getTracks?.().forEach((track) => track.stop())
-        streamRef.current = null
+        startLevel(stream)
       }
     } catch (micError) {
       startingRef.current = false
@@ -313,7 +404,11 @@ export function useSpeechRecognition({ onFinish, onFallback } = {}) {
       return false
     }
 
-    if (!mountedRef.current) return false
+    if (!mountedRef.current) {
+      stopLevel()
+      stopTracks()
+      return false
+    }
 
     let recognition
     try {
@@ -323,6 +418,8 @@ export function useSpeechRecognition({ onFinish, onFallback } = {}) {
       setStarting(false)
       setError(recognitionFallbackMessage('start'))
       callbacksRef.current.onFallback?.('start', {})
+      stopLevel()
+      stopTracks()
       return false
     }
 
@@ -338,8 +435,14 @@ export function useSpeechRecognition({ onFinish, onFallback } = {}) {
     recognition.onstart = () => {
       if (!activeRef.current) return
       startingRef.current = false
+      retryingRef.current = false
       setStarting(false)
       setRecording(true)
+      setError('')
+      // A retry restarts the same recogniser, so replace the previous timers
+      // instead of stacking duplicate intervals.
+      window.clearInterval(timerRef.current)
+      window.clearTimeout(maxRef.current)
       timerRef.current = window.setInterval(() => {
         setElapsed(Math.floor((Date.now() - startedAtRef.current) / 1000))
       }, 250)
@@ -363,6 +466,8 @@ export function useSpeechRecognition({ onFinish, onFallback } = {}) {
       setInterimText(interimRef.current)
 
       if (`${finalRef.current} ${interimRef.current}`.trim()) {
+        // Speech arrived, so the silence retry budget starts over.
+        retryCountRef.current = 0
         window.clearTimeout(silenceRef.current)
         silenceRef.current = window.setTimeout(() => stopRef.current('silence'), SILENCE_STOP_MS)
       }
@@ -377,18 +482,52 @@ export function useSpeechRecognition({ onFinish, onFallback } = {}) {
         return
       }
 
-      setError(recognitionFallbackMessage(code))
+      lastErrorRef.current = code
       if (code === 'no-speech') {
+        // Chrome ends recognition after a short silence. Retry the same
+        // recogniser so the candidate is not punished for pausing before
+        // speaking. Only surface the error once retries are exhausted.
+        const heardSomething = Boolean(`${finalRef.current} ${interimRef.current}`.trim())
+        if (!manualRef.current && !heardSomething && retryCountRef.current < NO_SPEECH_RETRIES) {
+          retryingRef.current = true
+          retryCountRef.current += 1
+          setError('')
+          // Guard against browsers that never fire onend after no-speech.
+          window.clearTimeout(retryRef.current)
+          retryRef.current = window.setTimeout(() => {
+            if (!activeRef.current || !retryingRef.current) return
+            retryingRef.current = false
+            finalizeRef.current('no-speech')
+          }, 1500)
+          return
+        }
+        setError(recognitionFallbackMessage('no-speech'))
         // onend normally follows, but guard against browsers that stay open.
         window.setTimeout(() => finalizeRef.current('no-speech'), 400)
         return
       }
+      setError(recognitionFallbackMessage(code))
       callbacksRef.current.onFallback?.(code, {})
       // Some browsers do not fire onend after a hard error.
       window.setTimeout(() => finalizeRef.current('error'), 150)
     }
 
     recognition.onend = () => {
+      if (activeRef.current && retryingRef.current && !manualRef.current) {
+        // The no-speech error ended this run; restart after a short pause and
+        // keep the microphone stream (and its level meter) open.
+        retryingRef.current = false
+        window.clearTimeout(retryRef.current)
+        retryRef.current = window.setTimeout(() => {
+          if (!activeRef.current) return
+          try {
+            recognition.start()
+          } catch {
+            finalizeRef.current('error')
+          }
+        }, NO_SPEECH_RETRY_DELAY_MS)
+        return
+      }
       finalizeRef.current(manualRef.current ? 'manual' : 'end')
     }
 
@@ -402,11 +541,13 @@ export function useSpeechRecognition({ onFinish, onFallback } = {}) {
       setError(recognitionFallbackMessage('start'))
       callbacksRef.current.onFallback?.('start', {})
       recRef.current = null
+      stopLevel()
+      stopTracks()
       return false
     }
 
     return true
-  }, [])
+  }, [startLevel, stopLevel, stopTracks])
 
   useEffect(() => {
     mountedRef.current = true
@@ -420,9 +561,10 @@ export function useSpeechRecognition({ onFinish, onFallback } = {}) {
         try { recognition.abort() } catch { /* no-op */ }
       }
       recRef.current = null
+      stopLevel()
       stopTracks()
     }
-  }, [clearTimers, stopTracks])
+  }, [clearTimers, stopLevel, stopTracks])
 
   return {
     supported,
@@ -431,6 +573,7 @@ export function useSpeechRecognition({ onFinish, onFallback } = {}) {
     elapsed,
     finalText,
     interimText,
+    level,
     error,
     start,
     stop,
