@@ -953,7 +953,7 @@ export default function VoiceInterview() {
                 ) : (
                   <div>
                     <p className="text-sm font-semibold text-ink">{answer.trim() ? 'Answer captured' : 'Press the mic to answer out loud'}</p>
-                    <p className="mt-0.5 text-[11px] text-ink-muted">Mic opens only while recording. Auto-stops after 4s of silence or {Math.round(MAX_RECORDING_MS / 1000)}s.</p>
+                    <p className="mt-0.5 text-[11px] text-ink-muted">Mic opens only while recording. Auto-stops after 4s of silence or {Math.round(MAX_RECORDING_MS / 10000)}s.</p>
                   </div>
                 )}
 

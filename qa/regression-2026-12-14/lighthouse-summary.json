@@ -1,0 +1,50 @@
+[
+  {
+    "page": "landing",
+    "url": "/",
+    "performance": 65,
+    "accessibility": 95,
+    "bestPractices": 96,
+    "seo": 91,
+    "lcp": "6.5 s",
+    "tbt": "10 ms",
+    "cls": "0",
+    "finalUrl": "http://localhost:4173/"
+  },
+  {
+    "page": "upload",
+    "url": "/upload",
+    "performance": 64,
+    "accessibility": 91,
+    "bestPractices": 96,
+    "seo": 91,
+    "lcp": "6.5 s",
+    "tbt": "0 ms",
+    "cls": "0.078",
+    "finalUrl": "http://localhost:4173/upload"
+  },
+  {
+    "page": "history",
+    "url": "/history",
+    "performance": 67,
+    "accessibility": 98,
+    "bestPractices": 96,
+    "seo": 91,
+    "lcp": "5.6 s",
+    "tbt": "0 ms",
+    "cls": "0.007",
+    "finalUrl": "http://localhost:4173/history"
+  },
+  {
+    "page": "results",
+    "url": "/results/6b20179f79e250adc9701ece",
+    "performance": 63,
+    "accessibility": 98,
+    "bestPractices": 96,
+    "seo": 91,
+    "lcp": "7.1 s",
+    "tbt": "10 ms",
+    "cls": "0",
+    "finalUrl": "http://localhost:4173/results/6b20179f79e250adc9701ece"
+  }
+]

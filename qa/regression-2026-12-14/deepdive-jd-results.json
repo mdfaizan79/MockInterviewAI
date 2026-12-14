@@ -1,0 +1,16 @@
+{
+  "dd": {
+    "bugReproduced": true,
+    "manualAddPass": true,
+    "followUps": true,
+    "report": true
+  },
+  "jd": {
+    "analyzed": true,
+    "generated": false,
+    "error": " questions\n\nTest will focus on\n\nJavaScript, React, Node.js, Express, MongoDB, REST APIs\n\nUnexpected non-whitespace character after JSON at position 1620 (line 23 column 4)\nGenerate job-targeted interview\n\nYou’ll be taken to the normal test screen. Results and Practice My Mistakes will work as usual."
+  },
+  "errs": [
+    "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+  ]
+}

@@ -1,0 +1,110 @@
+[
+  {
+    "route": "GET /profile (savedResume keys)",
+    "ownerA": 200,
+    "otherB": 200,
+    "note": "keys=fileName,uploadedAt,name,experience,education,skills,projects,companies,summary,rawText"
+  },
+  {
+    "route": "GET /profile savedResume.projectItems",
+    "ownerA": "MISSING",
+    "otherB": "-",
+    "note": "items=null"
+  },
+  {
+    "route": "GET /test/:id",
+    "ownerA": 200,
+    "otherB": 403,
+    "note": "owner should read, other should be blocked"
+  },
+  {
+    "route": "POST /test/:id/submit",
+    "ownerA": "n/a (already evaluated)",
+    "otherB": 403,
+    "note": "other user submit attempt"
+  },
+  {
+    "route": "GET /results/:id",
+    "ownerA": 200,
+    "otherB": 403,
+    "note": ""
+  },
+  {
+    "route": "GET /test/:id/status",
+    "ownerA": 200,
+    "otherB": 403,
+    "note": ""
+  },
+  {
+    "route": "GET /followup/:id",
+    "ownerA": 200,
+    "otherB": 404,
+    "note": ""
+  },
+  {
+    "route": "GET /followup (list)",
+    "ownerA": "?",
+    "otherB": "?",
+    "note": "counts per user"
+  },
+  {
+    "route": "POST /followup/:id/answer (other)",
+    "ownerA": "-",
+    "otherB": 404,
+    "note": ""
+  },
+  {
+    "route": "GET /history total",
+    "ownerA": 2,
+    "otherB": 0,
+    "note": ""
+  },
+  {
+    "route": "GET /practice items",
+    "ownerA": 8,
+    "otherB": 0,
+    "note": ""
+  },
+  {
+    "route": "GET /profile stats.totalTests",
+    "ownerA": 1,
+    "otherB": 0,
+    "note": ""
+  },
+  {
+    "route": "UNAUTH /history",
+    "ownerA": "-",
+    "otherB": 401,
+    "note": ""
+  },
+  {
+    "route": "UNAUTH /results/6b20179f79e250adc9701ece",
+    "ownerA": "-",
+    "otherB": 401,
+    "note": ""
+  },
+  {
+    "route": "UNAUTH /test/6b20179f79e250adc9701ece",
+    "ownerA": "-",
+    "otherB": 401,
+    "note": ""
+  },
+  {
+    "route": "UNAUTH /followup/6b201b3379e250adc9701fec",
+    "ownerA": "-",
+    "otherB": 401,
+    "note": ""
+  },
+  {
+    "route": "UNAUTH /profile",
+    "ownerA": "-",
+    "otherB": 401,
+    "note": ""
+  },
+  {
+    "route": "UNAUTH /practice",
+    "ownerA": "-",
+    "otherB": 401,
+    "note": ""
+  }
+]

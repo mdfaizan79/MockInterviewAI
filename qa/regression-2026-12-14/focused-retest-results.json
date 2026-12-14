@@ -1,0 +1,67 @@
+{
+  "email": "qa.j.1797265276273@mockai.test",
+  "aiHeaders": [
+    {
+      "url": "/api/followup/start",
+      "status": 200,
+      "remaining": "47"
+    },
+    {
+      "url": "/api/followup/6b201b3379e250adc9701fec/answer",
+      "status": 200,
+      "remaining": "46"
+    },
+    {
+      "url": "/api/followup/6b201b3379e250adc9701fec/end",
+      "status": 200,
+      "remaining": "45"
+    }
+  ],
+  "consoleErrors": [
+    "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+  ],
+  "results": [
+    {
+      "stage": "Login existing QA user",
+      "status": "PASS",
+      "ms": 5934,
+      "notes": "/profile"
+    },
+    {
+      "stage": "Upload resume + Save to profile",
+      "status": "PASS",
+      "ms": 3683,
+      "notes": "saved"
+    },
+    {
+      "stage": "Flag persistence across refresh (localStorage + UI)",
+      "status": "PASS",
+      "ms": 22023,
+      "notes": "flagged ids=[1] uiFlagged=true"
+    },
+    {
+      "stage": "Practice: Upcoming shows wrong/flagged questions",
+      "status": "PASS",
+      "ms": 5193,
+      "notes": "items=8 flaggedBadges=1 unansweredBadges=0 dueText=true"
+    },
+    {
+      "stage": "JD: analyze + generate targeted interview",
+      "status": "FAIL",
+      "ms": 304533,
+      "error": "page.waitForURL: Timeout 300000ms exceeded.\n=========================== logs ===========================\nwaiting for navigation until \"load\"\n============================================================"
+    },
+    {
+      "stage": "Project deep-dive: follow-ups + report",
+      "status": "FAIL",
+      "ms": 3107,
+      "error": "No saved resume projects listed"
+    },
+    {
+      "stage": "Voice interview typed fallback (robust)",
+      "status": "PASS",
+      "ms": 15374,
+      "notes": "http=200 advanced=true savedNotice=false report=true"
+    }
+  ]
+}

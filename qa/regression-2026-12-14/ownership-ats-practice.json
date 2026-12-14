@@ -1,0 +1,32 @@
+[
+  [
+    "GET /ats/reports (list) owner/other",
+    200,
+    200
+  ],
+  [
+    "GET /ats/reports/:id owner/other",
+    200,
+    404
+  ],
+  [
+    "DELETE /ats/reports/:id other",
+    "-",
+    404
+  ],
+  [
+    "PATCH /ats/reports/:id/draft other",
+    "-",
+    404
+  ],
+  [
+    "GET /practice/:id owner/other",
+    200,
+    404
+  ],
+  [
+    "POST /practice/:id/review other",
+    "-",
+    404
+  ]
+]

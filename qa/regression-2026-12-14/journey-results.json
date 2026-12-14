@@ -1,0 +1,128 @@
+{
+  "email": "qa.j.1797265276273@mockai.test",
+  "sessionId": "6b20179f79e250adc9701ece",
+  "questionTotal": 10,
+  "aiHeaders": [
+    {
+      "url": "/api/followup/start",
+      "status": 200,
+      "remaining": "49"
+    },
+    {
+      "url": "/api/followup/6b20189879e250adc9701f8e/answer",
+      "status": 200,
+      "remaining": "48"
+    }
+  ],
+  "consoleErrors": [],
+  "results": [
+    {
+      "stage": "Login (OTP)",
+      "status": "PASS",
+      "ms": 7168,
+      "notes": "landed /profile"
+    },
+    {
+      "stage": "Upload resume + AI parse",
+      "status": "PASS",
+      "ms": 5895,
+      "notes": "skills mentions seen: 12"
+    },
+    {
+      "stage": "Review skills + choose stack/level",
+      "status": "PASS",
+      "ms": 3382,
+      "notes": "stack + level + 5 questions"
+    },
+    {
+      "stage": "Generate interview",
+      "status": "PASS",
+      "ms": 19219,
+      "notes": "session=6b20179f79e250adc9701ece questions=10"
+    },
+    {
+      "stage": "Test: flag Q1, answer, refresh midway",
+      "status": "FAIL",
+      "ms": 2762,
+      "error": "Flag did not persist after refresh"
+    },
+    {
+      "stage": "Submit + evaluation + results",
+      "status": "PASS",
+      "ms": 18048,
+      "notes": "results rendered"
+    },
+    {
+      "stage": "Download PDF report",
+      "status": "PASS",
+      "ms": 1074,
+      "notes": "report.pdf 12261 bytes"
+    },
+    {
+      "stage": "Practice My Mistakes shows wrong/flagged questions",
+      "status": "PASS",
+      "ms": 3149,
+      "notes": "items=0 flagged=true unanswered=true"
+    },
+    {
+      "stage": "JD interview: analyze + start",
+      "status": "FAIL",
+      "ms": 30603,
+      "error": "locator.click: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: /analyze job match/i })\u001b[22m\n\u001b[2m    - locator resolved to <button disabled type=\"submit\" class=\"relative inline-flex items-center justify-center font-semibold border overflow-hidden select-none transition-[box-shadow,background-color,border-color,color,opacity] duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-violet focus-visible:ring-offset-2 focus-visible:ring-offset-canvas dark:focus-visible:ring-offset-canvas-dark disabled:opacity-55 disabled:cursor-not-allowed disabled:shadow-none text-white border-white/25 shadow-[…>…</button>\u001b[22m\n\u001b[2m  - attempting click action\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not enabled\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m    - waiting 20ms\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not enabled\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m      - waiting 100ms\u001b[22m\n\u001b[2m    56 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m       - element is not enabled\u001b[22m\n\u001b[2m     - retrying click action\u001b[22m\n\u001b[2m       - waiting 500ms\u001b[22m\n"
+    },
+    {
+      "stage": "Project deep-dive: follow-ups + report",
+      "status": "FAIL",
+      "ms": 183795,
+      "error": "locator.waitFor: Timeout 180000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByText(/follow-up questions/i).first() to be visible\u001b[22m\n"
+    },
+    {
+      "stage": "HR round: feedback",
+      "status": "PASS",
+      "ms": 3326,
+      "notes": "HR feedback generated"
+    },
+    {
+      "stage": "Follow-up interview route (orphan check)",
+      "status": "PASS",
+      "ms": 2988,
+      "notes": "url=/followup-interview notFound=true"
+    },
+    {
+      "stage": "Voice interview (typed fallback)",
+      "status": "FAIL",
+      "ms": 183646,
+      "error": "locator.waitFor: Timeout 180000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByText(/answer saved/i).first() to be visible\u001b[22m\n"
+    },
+    {
+      "stage": "Coding round (expected missing)",
+      "status": "PASS",
+      "ms": 2511,
+      "notes": "url=/coding notFound=true"
+    },
+    {
+      "stage": "History: all types + filters",
+      "status": "PASS",
+      "ms": 39403,
+      "notes": "standard entries=true voice entries=true"
+    },
+    {
+      "stage": "Profile stats",
+      "status": "PASS",
+      "ms": 4056,
+      "notes": "stats rendered"
+    },
+    {
+      "stage": "Mobile navigation",
+      "status": "PASS",
+      "ms": 3613,
+      "notes": "links visible: 6/6 (ATS Resume Check, Voice Interview, Practice Mistakes, Job Description Interview, Project Deep Dive, HR Round)"
+    },
+    {
+      "stage": "Logout",
+      "status": "PASS",
+      "ms": 4489,
+      "notes": "url=/ loggedOut=true"
+    }
+  ]
+}
