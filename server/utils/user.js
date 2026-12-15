@@ -1,4 +1,18 @@
 /** Only expose fields that are safe to send to the browser (for the authenticated owner). */
+const normalizeProjectItems = (items) => (
+  (Array.isArray(items) ? items : [])
+    .map(item => ({
+      name: String(item?.name || '').trim().slice(0, 120),
+      description: String(item?.description || '').trim().slice(0, 500),
+      tech: (Array.isArray(item?.tech) ? item.tech : [])
+        .map(tech => String(tech || '').trim().slice(0, 40))
+        .filter(Boolean)
+        .slice(0, 12),
+    }))
+    .filter(item => item.name || item.description)
+    .slice(0, 10)
+)
+
 export const publicUser = (user) => {
   if (!user) return null
   const links = user.links || {}
@@ -27,6 +41,7 @@ export const publicUser = (user) => {
       education: savedResume.education || '',
       skills: Array.isArray(savedResume.skills) ? savedResume.skills : [],
       projects: Number(savedResume.projects) || 0,
+      projectItems: normalizeProjectItems(savedResume.projectItems),
       companies: Array.isArray(savedResume.companies) ? savedResume.companies : [],
       summary: savedResume.summary || '',
       rawText: savedResume.rawText || '',

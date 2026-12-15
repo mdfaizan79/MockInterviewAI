@@ -1,5 +1,6 @@
 import mongoose from 'mongoose'
 import TestSession from '../models/TestSession.js'
+import ProjectDeepDiveReport from '../models/ProjectDeepDiveReport.js'
 import User from '../models/User.js'
 import { publicUser } from '../utils/user.js'
 import { httpError } from '../utils/httpError.js'
@@ -321,6 +322,34 @@ export const saveResume = async (req, res, next) => {
   }
 }
 
+// @desc  Update the project list extracted from the saved resume
+// @route PATCH /api/profile/projects
+export const updateSavedProjects = async (req, res, next) => {
+  try {
+    if (!req.user.savedResume) {
+      throw httpError('Upload and parse a resume before editing resume projects.', 400)
+    }
+    if (!Array.isArray(req.body?.projectItems)) {
+      throw httpError('Project list must be an array.')
+    }
+    const projectItems = normalizeProjectItems(req.body.projectItems)
+    const user = await User.findByIdAndUpdate(
+      req.user._id,
+      {
+        $set: {
+          'savedResume.projectItems': projectItems,
+          'savedResume.projects': projectItems.length,
+        },
+      },
+      { new: true, runValidators: true },
+    )
+    if (!user) throw httpError('User not found.', 404)
+    res.json({ success: true, user: publicUser(user), message: 'Projects updated.' })
+  } catch (error) {
+    next(error)
+  }
+}
+
 // @desc  Delete saved resume
 // @route DELETE /api/profile/resume
 export const deleteSavedResume = async (req, res, next) => {
@@ -338,7 +367,10 @@ export const deleteSavedResume = async (req, res, next) => {
 export const deleteAccount = async (req, res, next) => {
   try {
     const userId = req.user._id
-    await TestSession.deleteMany({ user: userId })
+    await Promise.all([
+      TestSession.deleteMany({ user: userId }),
+      ProjectDeepDiveReport.deleteMany({ user: userId }),
+    ])
     await User.findByIdAndDelete(userId)
     clearAuthCookie(res)
     res.json({ success: true, message: 'Your account and data were deleted.' })

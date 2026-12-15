@@ -1,12 +1,17 @@
 import { useEffect, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import {
-  AlertCircle, BookOpen, CheckCircle2, ChevronRight, Edit3, FolderKanban,
-  Lightbulb, Loader2, Plus, Sparkles, Trash2, Wand2,
+  AlertCircle, CheckCircle2, ChevronRight, Edit3, FolderKanban, Lightbulb,
+  Loader2, Pencil, Plus, Sparkles, Trash2, Wand2,
 } from 'lucide-react'
 import AppHeader from '../components/AppHeader'
-import Button from '../components/Button'
+import Button from '../components/ui/Button'
+import Badge from '../components/ui/Badge'
+import { useToast } from '../components/ui/Toast'
 import { profileAPI, projectDeepDiveAPI, messageFrom } from '../services/api'
+import { formatDate } from '../lib/formatters'
+import { cx } from '../components/ui/cx'
 
 const AREAS = [
   { id: 'purpose', label: 'Purpose', hint: 'What was the project for? What problem did it solve?' },
@@ -17,26 +22,92 @@ const AREAS = [
   { id: 'improvements', label: 'Improvements', hint: 'What would you improve next, and why?' },
 ]
 
-const emptyProject = () => ({ name: '', description: '', techText: '' })
+const MIN_ANSWER_CHARS = 10
+const manualStorageKey = (userId) => `mockai_project_deepdive_manual_${userId || 'anonymous'}`
 
-const normalizeProject = (p = {}) => ({
-  name: String(p.name || '').trim(),
-  description: String(p.description || '').trim(),
-  tech: Array.isArray(p.tech) ? p.tech : String(p.techText || '').split(',').map(s => s.trim()).filter(Boolean),
+const emptyAnswers = () => Object.fromEntries(AREAS.map(area => [area.id, '']))
+const emptyProject = () => ({ id: null, source: 'manual', name: '', description: '', tech: [], techText: '' })
+
+const normalizeProject = (project, index, source) => ({
+  id: source === 'resume' ? `resume-${index}` : (project.id || `manual-${Date.now()}-${index}`),
+  source,
+  name: String(project.name || '').trim(),
+  description: String(project.description || '').trim(),
+  tech: Array.isArray(project.tech)
+    ? project.tech.map(item => String(item || '').trim()).filter(Boolean)
+    : String(project.techText || '').split(',').map(item => item.trim()).filter(Boolean),
 })
 
+const toDraft = (project) => ({
+  ...project,
+  techText: (project.tech || []).join(', '),
+})
+
+const draftToProject = (draft, id, source) => ({
+  id,
+  source,
+  name: String(draft.name || '').trim(),
+  description: String(draft.description || '').trim(),
+  tech: String(draft.techText || '').split(',').map(item => item.trim()).filter(Boolean),
+})
+
+const sameProjectName = (project, selected) => (
+  String(project?.name || '').trim().toLowerCase() === String(selected?.name || '').trim().toLowerCase()
+)
+
+const readManualProjects = (userId) => {
+  try {
+    const raw = window.localStorage.getItem(manualStorageKey(userId))
+    const parsed = raw ? JSON.parse(raw) : []
+    return (Array.isArray(parsed) ? parsed : [])
+      .map((item, index) => normalizeProject(item, index, 'manual'))
+      .filter(item => item.name || item.description)
+  } catch {
+    return []
+  }
+}
+
+const writeManualProjects = (userId, projects) => {
+  try {
+    window.localStorage.setItem(
+      manualStorageKey(userId),
+      JSON.stringify(projects.filter(p => p.source === 'manual').map(({ id, name, description, tech }) => ({
+        id, name, description, tech,
+      }))),
+    )
+  } catch {
+    // Storage can be disabled; in-memory edits still work for this session.
+  }
+}
+
+const answersFromReport = (doc) => {
+  const next = emptyAnswers()
+  for (const area of AREAS) next[area.id] = String(doc?.answers?.[area.id] || '')
+  return next
+}
+
 function ScorePill({ score }) {
-  const tone = score >= 75 ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-900/20 dark:text-emerald-300' : score >= 55 ? 'bg-amber-50 text-amber-700 dark:bg-amber-900/20 dark:text-amber-300' : 'bg-rose-50 text-rose-700 dark:bg-rose-900/20 dark:text-rose-300'
-  return <span className={`px-2.5 py-1 rounded-full text-xs font-bold ${tone}`}>{score}/100</span>
+  const tone = score >= 75
+    ? 'bg-lime-400/15 text-lime-300 border-lime-400/30'
+    : score >= 55
+      ? 'bg-amber-400/15 text-amber-300 border-amber-400/30'
+      : 'bg-rose-400/15 text-rose-300 border-rose-400/30'
+  return <span className={cx('rounded-full border px-2.5 py-1 text-xs font-bold', tone)}>{score}/100</span>
 }
 
 export default function ProjectDeepDive() {
+  const toast = useToast()
+  const [searchParams, setSearchParams] = useSearchParams()
   const [loading, setLoading] = useState(true)
+  const [userId, setUserId] = useState('anonymous')
   const [projects, setProjects] = useState([])
-  const [selectedIndex, setSelectedIndex] = useState(-1)
+  const [reports, setReports] = useState([])
+  const [selectedId, setSelectedId] = useState(null)
   const [draft, setDraft] = useState(emptyProject())
   const [editing, setEditing] = useState(false)
-  const [answers, setAnswers] = useState(() => Object.fromEntries(AREAS.map(a => [a.id, ''])))
+  const [isNew, setIsNew] = useState(false)
+  const [savingProject, setSavingProject] = useState(false)
+  const [answers, setAnswers] = useState(emptyAnswers)
   const [followUps, setFollowUps] = useState([])
   const [followUpAnswers, setFollowUpAnswers] = useState({})
   const [followUpsLoading, setFollowUpsLoading] = useState(false)
@@ -45,223 +116,599 @@ export default function ProjectDeepDive() {
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
 
-  useEffect(() => {
-    (async () => {
-      try {
-        const { data } = await profileAPI.get()
-        const items = (data?.user?.savedResume?.projectItems || []).map(p => ({
-          name: p.name || '',
-          description: p.description || '',
-          techText: (p.tech || []).join(', '),
-        }))
-        setProjects(items)
-        if (items.length > 0) { setSelectedIndex(0); setDraft(items[0]) }
-        else { setEditing(true) }
-      } catch (e) {
-        // no saved resume is fine
-      } finally { setLoading(false) }
-    })()
-  }, [])
+  const selectedProject = projects.find(project => project.id === selectedId) || null
 
-  const selectedProject = normalizeProject(draft)
-
-  const pickProject = (idx) => {
-    setSelectedIndex(idx)
-    setDraft(projects[idx] || emptyProject())
-    setEditing(false)
-    setFollowUps([])
-    setFollowUpAnswers({})
-    setReport(null)
-    setError(''); setNotice('')
+  const applyReportDoc = (doc) => {
+    if (!doc) {
+      setReport(null)
+      setFollowUps([])
+      setFollowUpAnswers({})
+      setAnswers(emptyAnswers())
+      return
+    }
+    setReport(doc.report || null)
+    setAnswers(answersFromReport(doc))
+    const savedFollowUps = Array.isArray(doc.followUpAnswers) ? doc.followUpAnswers : []
+    const items = savedFollowUps.map((item, index) => ({
+      id: `saved-${index}`,
+      area: item.area || 'design',
+      question: item.question || '',
+    })).filter(item => item.question)
+    const answerMap = {}
+    savedFollowUps.forEach((item, index) => {
+      if (item.question) answerMap[`saved-${index}`] = item.answer || ''
+    })
+    setFollowUps(items)
+    setFollowUpAnswers(answerMap)
   }
 
-  const saveProject = () => {
-    const p = { name: draft.name.trim(), description: draft.description.trim(), techText: draft.techText }
-    if (!p.name) { setError('Project name is required.'); return }
-    setError('')
-    const next = [...projects]
-    if (selectedIndex >= 0 && selectedIndex < next.length) next[selectedIndex] = p
-    else { next.push(p); setSelectedIndex(next.length - 1) }
-    setProjects(next)
-    setDraft(p)
+  useEffect(() => {
+    let cancelled = false
+    ;(async () => {
+      try {
+        const [profileResult, reportsResult] = await Promise.allSettled([
+          profileAPI.get(),
+          projectDeepDiveAPI.list(),
+        ])
+        if (cancelled) return
+
+        const profileUser = profileResult.status === 'fulfilled' ? profileResult.value?.data?.user : null
+        const savedReports = reportsResult.status === 'fulfilled'
+          ? (reportsResult.value?.data?.data?.reports || [])
+          : []
+        const uid = profileUser?.id || 'anonymous'
+        setUserId(uid)
+
+        const resumeItems = (profileUser?.savedResume?.projectItems || [])
+          .map((item, index) => normalizeProject(item, index, 'resume'))
+          .filter(item => item.name || item.description)
+        const manualItems = readManualProjects(uid)
+        const allProjects = [...resumeItems, ...manualItems]
+
+        setProjects(allProjects)
+        setReports(savedReports)
+
+        const query = searchParams.get('project')
+        let chosen = null
+        if (query) {
+          const needle = query.toLowerCase()
+          chosen = allProjects.find(project => (
+            project.id === query || project.name.toLowerCase() === needle
+          )) || null
+        }
+        if (!chosen && allProjects.length > 0) chosen = allProjects[0]
+        if (!chosen && savedReports.length > 0) {
+          chosen = allProjects.find(project => sameProjectName(savedReports[0].project, project)) || null
+        }
+
+        if (chosen) {
+          setSelectedId(chosen.id)
+          setDraft(toDraft(chosen))
+          const saved = savedReports.find(item => sameProjectName(item.project, chosen))
+          if (saved) {
+            applyReportDoc(saved)
+            setNotice(`Saved deep-dive report for "${chosen.name}" restored.`)
+          }
+        } else {
+          setEditing(true)
+          setIsNew(true)
+          setDraft(emptyProject())
+        }
+      } catch (loadError) {
+        if (!cancelled) setError(messageFrom(loadError, 'Could not load your saved projects.'))
+      } finally {
+        if (!cancelled) setLoading(false)
+      }
+    })()
+    return () => { cancelled = true }
+    // Only run once on mount using the initial query param.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  const updateParam = (projectId) => {
+    if (projectId) setSearchParams({ project: projectId }, { replace: true })
+    else setSearchParams({}, { replace: true })
+  }
+
+  const pickProject = (project) => {
+    setSelectedId(project.id)
+    setDraft(toDraft(project))
     setEditing(false)
-    setNotice('Project saved for this deep-dive.')
+    setIsNew(false)
+    const saved = reports.find(item => sameProjectName(item.project, project))
+    applyReportDoc(saved)
+    setError('')
+    setNotice(saved ? `Saved deep-dive report for "${project.name}" restored.` : '')
+    updateParam(project.id)
+  }
+
+  const startEditSelected = () => {
+    if (!selectedProject) return
+    setDraft(toDraft(selectedProject))
+    setIsNew(false)
+    setEditing(true)
+    setError('')
+    setNotice('')
+  }
+
+  const cancelEdit = () => {
+    if (selectedProject) {
+      setDraft(toDraft(selectedProject))
+      setEditing(false)
+      setIsNew(false)
+    } else if (projects.length > 0) {
+      pickProject(projects[0])
+    }
   }
 
   const addManual = () => {
-    setSelectedIndex(-1)
+    setSelectedId(null)
     setDraft(emptyProject())
     setEditing(true)
-    setFollowUps([]); setFollowUpAnswers({}); setReport(null); setError(''); setNotice('')
+    setIsNew(true)
+    applyReportDoc(null)
+    setError('')
+    setNotice('')
+    updateParam(null)
   }
 
-  const removeProject = (idx) => {
-    const next = projects.filter((_, i) => i !== idx)
-    setProjects(next)
-    if (selectedIndex === idx) {
-      if (next.length) { setSelectedIndex(0); setDraft(next[0]); setEditing(false) }
-      else { setSelectedIndex(-1); setDraft(emptyProject()); setEditing(true) }
-    } else if (selectedIndex > idx) {
-      setSelectedIndex(selectedIndex - 1)
+  const persistResumeProjects = async (nextProjects) => {
+    const projectItems = nextProjects
+      .filter(project => project.source === 'resume')
+      .map(({ name, description, tech }) => ({ name, description, tech }))
+    await profileAPI.updateProjects(projectItems)
+  }
+
+  const saveProject = async () => {
+    setError('')
+    setNotice('')
+    const name = draft.name.trim()
+    if (!name) {
+      setError('Project name is required.')
+      return
+    }
+    const source = isNew ? 'manual' : (draft.source || 'manual')
+    const id = isNew ? `manual-${Date.now()}-${Math.random().toString(36).slice(2, 7)}` : draft.id
+    const savedProject = draftToProject({ ...draft, name }, id, source)
+    const nextProjects = isNew
+      ? [...projects, savedProject]
+      : projects.map(project => (project.id === id ? savedProject : project))
+
+    setSavingProject(true)
+    try {
+      if (source === 'resume') await persistResumeProjects(nextProjects)
+      setProjects(nextProjects)
+      writeManualProjects(userId, nextProjects)
+      setSelectedId(savedProject.id)
+      setDraft(toDraft(savedProject))
+      setEditing(false)
+      setIsNew(false)
+      updateParam(savedProject.id)
+      if (isNew) applyReportDoc(null)
+      const message = source === 'resume'
+        ? 'Project updated and saved to your resume profile.'
+        : 'Project saved for your deep-dive.'
+      setNotice(message)
+      toast.success(message)
+    } catch (saveError) {
+      setError(messageFrom(saveError, 'Could not save project changes.'))
+    } finally {
+      setSavingProject(false)
+    }
+  }
+
+  const removeProject = async (project) => {
+    setError('')
+    setNotice('')
+    const nextProjects = projects.filter(item => item.id !== project.id)
+    setSavingProject(true)
+    try {
+      if (project.source === 'resume') await persistResumeProjects(nextProjects)
+      setProjects(nextProjects)
+      writeManualProjects(userId, nextProjects)
+      if (selectedId === project.id) {
+        if (nextProjects.length > 0) {
+          const first = nextProjects[0]
+          setSelectedId(first.id)
+          setDraft(toDraft(first))
+          setEditing(false)
+          setIsNew(false)
+          const saved = reports.find(item => sameProjectName(item.project, first))
+          applyReportDoc(saved)
+          setNotice(saved ? `Saved deep-dive report for "${first.name}" restored.` : '')
+          updateParam(first.id)
+        } else {
+          setSelectedId(null)
+          setDraft(emptyProject())
+          setEditing(true)
+          setIsNew(true)
+          applyReportDoc(null)
+          updateParam(null)
+        }
+      }
+      const message = project.source === 'resume'
+        ? 'Project removed from your resume profile.'
+        : 'Project removed.'
+      setNotice(message)
+    } catch (removeError) {
+      setError(messageFrom(removeError, 'Could not remove project.'))
+    } finally {
+      setSavingProject(false)
     }
   }
 
   const updateAnswer = (id, value) => setAnswers(prev => ({ ...prev, [id]: value }))
 
+  const missingAreas = () => AREAS
+    .filter(area => String(answers[area.id] || '').trim().length < MIN_ANSWER_CHARS)
+    .map(area => area.label)
+
+  const projectPayload = () => ({
+    name: selectedProject.name,
+    description: selectedProject.description,
+    tech: selectedProject.tech,
+  })
+
   const getFollowUps = async () => {
-    setError(''); setNotice('')
-    if (!selectedProject.name) { setError('Pick or add a project first.'); return }
-    const answered = Object.values(answers).filter(v => String(v).trim().length >= 10).length
-    if (answered < 4) { setError('Answer at least 4 areas with enough detail before generating follow-ups.'); return }
+    setError('')
+    setNotice('')
+    if (!selectedProject) {
+      setError('Pick or add a project first.')
+      return
+    }
+    const missing = missingAreas()
+    if (missing.length > 0) {
+      setError(`Answer all 6 areas with a short sentence each before generating follow-ups. Missing: ${missing.join(', ')}.`)
+      return
+    }
     setFollowUpsLoading(true)
     try {
-      const { data } = await projectDeepDiveAPI.followUps({ project: selectedProject, answers })
+      const { data } = await projectDeepDiveAPI.followUps({ project: projectPayload(), answers })
       const items = data?.data?.followUps || []
       setFollowUps(items)
       const map = {}
-      items.forEach(f => { map[f.id] = '' })
+      items.forEach(item => { map[item.id] = '' })
       setFollowUpAnswers(map)
+      setReport(null)
       setNotice('Follow-up questions generated based on your answers.')
-    } catch (e) {
-      setError(messageFrom(e, 'Could not generate follow-up questions.'))
-    } finally { setFollowUpsLoading(false) }
+    } catch (followUpError) {
+      setError(messageFrom(followUpError, 'Could not generate follow-up questions.'))
+    } finally {
+      setFollowUpsLoading(false)
+    }
   }
 
   const getReport = async () => {
-    setError(''); setNotice('')
-    if (!selectedProject.name) { setError('Pick or add a project first.'); return }
-    const answered = Object.values(answers).filter(v => String(v).trim().length >= 10).length
-    if (answered < 4) { setError('Answer at least 4 areas with enough detail to get a useful report.'); return }
+    setError('')
+    setNotice('')
+    if (!selectedProject) {
+      setError('Pick or add a project first.')
+      return
+    }
+    const missing = missingAreas()
+    if (missing.length > 0) {
+      setError(`Answer all 6 areas with a short sentence each. Missing: ${missing.join(', ')}.`)
+      return
+    }
     setReportLoading(true)
     try {
-      const followUpPayload = followUps.map(f => ({ question: f.question, area: f.area, answer: followUpAnswers[f.id] || '' })).filter(f => f.answer.trim())
-      const { data } = await projectDeepDiveAPI.report({ project: selectedProject, answers, followUpAnswers: followUpPayload })
-      setReport(data?.data?.report || null)
-      setNotice('Deep-dive report ready.')
-    } catch (e) {
-      setError(messageFrom(e, 'Could not generate the report.'))
-    } finally { setReportLoading(false) }
+      const followUpPayload = followUps
+        .map(item => ({
+          question: item.question,
+          area: item.area,
+          answer: (followUpAnswers[item.id] || '').trim(),
+        }))
+        .filter(item => item.answer)
+      const { data } = await projectDeepDiveAPI.report({
+        project: projectPayload(),
+        answers,
+        followUpAnswers: followUpPayload,
+      })
+      const nextReport = data?.data?.report || null
+      setReport(nextReport)
+      setNotice(nextReport ? 'Deep-dive report ready and saved to your account.' : '')
+      if (nextReport) {
+        const savedDoc = {
+          id: data?.data?.reportId || `report-${Date.now()}`,
+          project: data?.data?.project || projectPayload(),
+          answers: { ...answers },
+          followUpAnswers: followUpPayload,
+          report: nextReport,
+          createdAt: data?.data?.savedAt || new Date().toISOString(),
+        }
+        setReports(prev => [savedDoc, ...prev.filter(item => item.id !== savedDoc.id)])
+      }
+    } catch (reportError) {
+      setError(messageFrom(reportError, 'Could not generate the report.'))
+    } finally {
+      setReportLoading(false)
+    }
   }
 
+  const answeredCount = AREAS.filter(area => String(answers[area.id] || '').trim().length >= MIN_ANSWER_CHARS).length
+
   return (
-    <div className="min-h-screen bg-[#f7f7fb] dark:bg-[#0a0d1a] text-slate-900 dark:text-slate-100">
+    <div className="min-h-screen">
       <AppHeader title="Project Deep-dive" />
-      <main className="max-w-6xl mx-auto px-4 py-8 sm:py-10">
+      <main className="mx-auto max-w-6xl px-4 pb-16 pt-8 sm:pt-10">
         <div className="mb-8">
-          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-indigo-50 dark:bg-indigo-500/10 border border-indigo-200/60 dark:border-indigo-400/20 text-indigo-700 dark:text-indigo-300 text-xs font-semibold mb-3">
-            <FolderKanban className="w-3.5 h-3.5" /> Extends Resume Proof
+          <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-violet-400/25 bg-violet-400/10 px-3 py-1.5 text-xs font-semibold text-violet-300">
+            <FolderKanban className="h-3.5 w-3.5" aria-hidden /> Extends Resume Proof Score
           </div>
-          <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-tight">Project Deep-dive</h1>
-          <p className="text-slate-600 dark:text-slate-400 mt-2 max-w-2xl">
-            Pick a resume project and explain it like a real interviewer would ask. You’ll get follow-ups based on your answers and a report on how well you explained it.
+          <h1 className="font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">Project Deep-dive</h1>
+          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-ink-muted sm:text-base">
+            Pick a resume project and explain it the way a real interviewer would probe it. You’ll get
+            follow-ups based only on what you wrote, plus a report on how well you explained each area.
           </p>
         </div>
 
-        <div className="grid lg:grid-cols-[0.95fr_1.05fr] gap-6">
+        <div className="grid gap-6 lg:grid-cols-[0.95fr_1.05fr]">
           <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="card p-5 sm:p-6">
-            <div className="flex items-center justify-between gap-3 mb-4">
-              <h2 className="font-display text-xl font-bold">Projects from your resume</h2>
-              <button type="button" onClick={addManual} className="btn-secondary px-3 py-2 text-sm inline-flex items-center gap-1.5"><Plus className="w-4 h-4" /> Add</button>
+            <div className="mb-4 flex items-center justify-between gap-3">
+              <h2 className="font-display text-xl font-bold text-ink">Projects from your resume</h2>
+              <Button size="sm" variant="secondary" onClick={addManual} leftIcon={<Plus className="h-4 w-4" />}>
+                Add manually
+              </Button>
             </div>
 
             {loading ? (
-              <div className="text-sm text-slate-500 flex items-center gap-2"><Loader2 className="w-4 h-4 animate-spin" /> Loading saved resume projects...</div>
+              <div className="flex items-center gap-2 text-sm text-ink-muted">
+                <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> Loading saved resume projects...
+              </div>
             ) : projects.length === 0 ? (
-              <div className="rounded-2xl border border-dashed border-slate-300 dark:border-white/10 p-5 text-sm text-slate-600 dark:text-slate-400">
-                <p className="font-semibold text-slate-800 dark:text-slate-100 mb-1">No project found on your saved resume.</p>
+              <div className="rounded-2xl border border-dashed border-[var(--glass-border-strong)] p-5 text-sm text-ink-muted">
+                <p className="mb-1 font-semibold text-ink">No project found on your saved resume.</p>
                 <p>Add one manually below. You can also re-upload your resume on the Upload page to extract projects automatically.</p>
               </div>
             ) : (
-              <div className="space-y-2 mb-4">
-                {projects.map((p, idx) => (
-                  <div key={idx} className={`rounded-2xl border p-3 flex items-start gap-3 ${selectedIndex === idx ? 'border-indigo-300 bg-indigo-50/60 dark:bg-indigo-500/10 dark:border-indigo-500/30' : 'border-slate-200 dark:border-white/10 bg-slate-50/60 dark:bg-white/[0.02]'}`}>
-                    <button type="button" onClick={() => pickProject(idx)} className="text-left flex-1 min-w-0">
-                      <p className="font-semibold text-slate-900 dark:text-white truncate">{p.name || 'Untitled project'}</p>
-                      <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-2">{p.description || p.techText || 'No description'}</p>
-                    </button>
-                    <button type="button" onClick={() => removeProject(idx)} className="p-2 text-slate-400 hover:text-red-500" aria-label="Remove project"><Trash2 className="w-4 h-4" /></button>
-                  </div>
-                ))}
+              <div className="mb-4 space-y-2">
+                {projects.map(project => {
+                  const active = selectedId === project.id
+                  return (
+                    <div
+                      key={project.id}
+                      className={cx(
+                        'flex items-start gap-3 rounded-2xl border p-3 transition',
+                        active
+                          ? 'border-violet-400/50 bg-violet-400/10'
+                          : 'border-[var(--glass-border)] bg-white/[0.02] hover:border-violet-400/30',
+                      )}
+                    >
+                      <button type="button" onClick={() => pickProject(project)} className="min-w-0 flex-1 text-left">
+                        <div className="flex items-center gap-2">
+                          <p className="truncate font-semibold text-ink">{project.name || 'Untitled project'}</p>
+                          <span className={cx(
+                            'shrink-0 rounded-full border px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide',
+                            project.source === 'resume'
+                              ? 'border-cyan-400/30 bg-cyan-400/10 text-cyan-300'
+                              : 'border-violet-400/30 bg-violet-400/10 text-violet-300',
+                          )}>
+                            {project.source === 'resume' ? 'Resume' : 'Manual'}
+                          </span>
+                        </div>
+                        <p className="mt-0.5 line-clamp-2 text-xs text-ink-muted">
+                          {project.description || project.tech.join(', ') || 'No description'}
+                        </p>
+                      </button>
+                      <div className="flex shrink-0 items-center gap-1">
+                        <button
+                          type="button"
+                          onClick={() => { pickProject(project); setDraft(toDraft(project)); setIsNew(false); setEditing(true); setError(''); setNotice('') }}
+                          className="rounded-lg p-2 text-ink-muted transition hover:bg-white/[0.06] hover:text-ink"
+                          aria-label={`Edit ${project.name || 'project'}`}
+                        >
+                          <Pencil className="h-4 w-4" aria-hidden />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => removeProject(project)}
+                          disabled={savingProject}
+                          className="rounded-lg p-2 text-ink-muted transition hover:bg-rose-400/10 hover:text-rose-300 disabled:opacity-50"
+                          aria-label={`Remove ${project.name || 'project'}`}
+                        >
+                          <Trash2 className="h-4 w-4" aria-hidden />
+                        </button>
+                      </div>
+                    </div>
+                  )
+                })}
               </div>
             )}
 
-            <div className="mt-5 border-t border-slate-200 dark:border-white/10 pt-5">
-              <div className="flex items-center justify-between gap-3 mb-3">
-                <h3 className="font-semibold">{selectedIndex >= 0 && !editing ? 'Selected project' : 'Project details'}</h3>
-                {selectedIndex >= 0 && !editing && (
-                  <button type="button" onClick={() => setEditing(true)} className="text-sm font-semibold text-indigo-600 dark:text-indigo-400 inline-flex items-center gap-1"><Edit3 className="w-4 h-4" /> Edit</button>
+            <div className="mt-5 border-t border-[var(--glass-border)] pt-5">
+              <div className="mb-3 flex items-center justify-between gap-3">
+                <h3 className="font-semibold text-ink">
+                  {editing ? (isNew ? 'Add a project' : 'Edit project') : 'Selected project'}
+                </h3>
+                {selectedProject && !editing && (
+                  <button
+                    type="button"
+                    onClick={startEditSelected}
+                    className="inline-flex items-center gap-1 text-sm font-semibold text-violet-300 transition hover:text-violet-200"
+                  >
+                    <Edit3 className="h-4 w-4" aria-hidden /> Edit
+                  </button>
                 )}
               </div>
 
               {editing ? (
                 <div className="space-y-3">
-                  <input className="input-field" placeholder="Project name *" value={draft.name} onChange={e => setDraft(d => ({ ...d, name: e.target.value }))} />
-                  <textarea className="input-field min-h-[110px] resize-y" placeholder="Short description (what it does). Use only real details." value={draft.description} onChange={e => setDraft(d => ({ ...d, description: e.target.value }))} />
-                  <input className="input-field" placeholder="Tech stack (comma separated)" value={draft.techText} onChange={e => setDraft(d => ({ ...d, techText: e.target.value }))} />
-                  <div className="flex gap-2">
-                    <Button type="button" onClick={saveProject}><CheckCircle2 className="w-4 h-4" /> Save project</Button>
-                    {projects.length > 0 && <Button type="button" variant="secondary" onClick={() => { if (selectedIndex >= 0) { setDraft(projects[selectedIndex]); setEditing(false) } else { setDraft(projects[0]); setSelectedIndex(0); setEditing(false) } }}>Cancel</Button>}
+                  <input
+                    className="input-field"
+                    placeholder="Project name *"
+                    value={draft.name}
+                    onChange={event => setDraft(prev => ({ ...prev, name: event.target.value }))}
+                  />
+                  <textarea
+                    className="input-field min-h-[110px] resize-y"
+                    placeholder="Short description (what it does). Use only real details."
+                    value={draft.description}
+                    onChange={event => setDraft(prev => ({ ...prev, description: event.target.value }))}
+                  />
+                  <input
+                    className="input-field"
+                    placeholder="Tech stack (comma separated)"
+                    value={draft.techText}
+                    onChange={event => setDraft(prev => ({ ...prev, techText: event.target.value }))}
+                  />
+                  <p className="text-[11px] text-ink-muted">
+                    {!isNew && draft.source === 'resume'
+                      ? 'Saving updates this project in your saved resume profile.'
+                      : 'Manually added projects are stored on this device.'}
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    <Button type="button" onClick={saveProject} loading={savingProject} disabled={savingProject}>
+                      {!savingProject && <CheckCircle2 className="h-4 w-4" aria-hidden />}
+                      {isNew ? 'Add project' : 'Save project'}
+                    </Button>
+                    {(selectedProject || projects.length > 0) && (
+                      <Button type="button" variant="secondary" onClick={cancelEdit} disabled={savingProject}>
+                        Cancel
+                      </Button>
+                    )}
                   </div>
                 </div>
-              ) : (
-                <div className="rounded-2xl bg-slate-50 dark:bg-white/[0.03] border border-slate-200 dark:border-white/10 p-4">
-                  <p className="font-semibold text-slate-900 dark:text-white">{selectedProject.name || 'No project selected'}</p>
-                  <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">{selectedProject.description || 'Add a short description so follow-ups stay grounded in your real project.'}</p>
-                  {selectedProject.tech.length > 0 && <p className="text-xs text-slate-500 mt-2">Tech: {selectedProject.tech.join(', ')}</p>}
+              ) : selectedProject ? (
+                <div className="rounded-2xl border border-[var(--glass-border)] bg-white/[0.03] p-4">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <p className="font-semibold text-ink">{selectedProject.name}</p>
+                    {reports.some(item => sameProjectName(item.project, selectedProject)) && (
+                      <Badge tone="lime">Saved report</Badge>
+                    )}
+                  </div>
+                  <p className="mt-1 text-sm text-ink-muted">
+                    {selectedProject.description || 'Add a short description so follow-ups stay grounded in your real project.'}
+                  </p>
+                  {selectedProject.tech.length > 0 && (
+                    <p className="mt-2 text-xs text-ink-muted">Tech: {selectedProject.tech.join(', ')}</p>
+                  )}
                 </div>
+              ) : (
+                <p className="text-sm text-ink-muted">Select a project above or add one manually to start.</p>
               )}
             </div>
           </motion.div>
 
           <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="card p-5 sm:p-6">
-            <h2 className="font-display text-xl font-bold mb-2">How this is scored</h2>
-            <p className="text-sm text-slate-600 dark:text-slate-400 mb-4">The report checks clarity, your personal ownership, technical reasoning, evidence, and realism. It won’t invent project facts.</p>
+            <h2 className="mb-2 font-display text-xl font-bold text-ink">What the deep-dive checks</h2>
+            <p className="mb-4 text-sm leading-relaxed text-ink-muted">
+              All 6 areas are evaluated for clarity, your personal ownership, technical reasoning,
+              evidence, and realism. Follow-ups and feedback stay grounded in what you wrote — no invented project facts.
+            </p>
             <div className="space-y-3">
-              {AREAS.map((a, i) => (
-                <div key={a.id} className="flex gap-3 text-sm">
-                  <div className="w-7 h-7 rounded-lg bg-indigo-50 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-300 flex items-center justify-center font-bold text-xs flex-shrink-0">{i+1}</div>
-                  <div><p className="font-semibold text-slate-800 dark:text-slate-100">{a.label}</p><p className="text-slate-500 dark:text-slate-400">{a.hint}</p></div>
-                </div>
-              ))}
+              {AREAS.map((area, index) => {
+                const ready = String(answers[area.id] || '').trim().length >= MIN_ANSWER_CHARS
+                return (
+                  <div key={area.id} className="flex gap-3 text-sm">
+                    <div className={cx(
+                      'flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-xs font-bold',
+                      ready ? 'bg-lime-400/15 text-lime-300' : 'bg-violet-400/10 text-violet-300',
+                    )}>
+                      {ready ? <CheckCircle2 className="h-3.5 w-3.5" aria-hidden /> : index + 1}
+                    </div>
+                    <div>
+                      <p className="font-semibold text-ink">{area.label}</p>
+                      <p className="text-ink-muted">{area.hint}</p>
+                    </div>
+                  </div>
+                )
+              })}
             </div>
           </motion.div>
         </div>
 
-        <div className="mt-8 card p-5 sm:p-6">
-          <h2 className="font-display text-xl font-bold mb-1">Deep-dive questions</h2>
-          <p className="text-sm text-slate-500 dark:text-slate-400 mb-6">Answer in your own words. Specifics beat buzzwords.</p>
-          <div className="grid md:grid-cols-2 gap-5">
-            {AREAS.map((area) => (
-              <div key={area.id}>
-                <label className="block text-sm font-semibold text-slate-800 dark:text-slate-100 mb-1.5">{area.label}</label>
-                <p className="text-xs text-slate-400 mb-2">{area.hint}</p>
-                <textarea className="input-field min-h-[120px] resize-y" value={answers[area.id]} onChange={e => updateAnswer(area.id, e.target.value)} placeholder="Your answer..." />
-              </div>
-            ))}
+        <div className="card mt-8 p-5 sm:p-6">
+          <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <h2 className="font-display text-xl font-bold text-ink">Deep-dive questions</h2>
+              <p className="mt-1 text-sm text-ink-muted">
+                Answer all 6 areas in your own words. Specifics beat buzzwords.
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              {selectedProject && <Badge tone="violet">{selectedProject.name}</Badge>}
+              <Badge tone={answeredCount === AREAS.length ? 'lime' : 'neutral'}>{answeredCount}/6 ready</Badge>
+            </div>
           </div>
 
-          {error && <div className="mt-5 rounded-xl border border-red-200 dark:border-red-900/40 bg-red-50 dark:bg-red-900/20 px-4 py-3 text-sm text-red-700 dark:text-red-300 flex gap-2"><AlertCircle className="w-4 h-4 mt-0.5 flex-shrink-0" /><span>{error}</span></div>}
-          {notice && <div className="mt-5 rounded-xl border border-emerald-200 dark:border-emerald-900/40 bg-emerald-50 dark:bg-emerald-900/20 px-4 py-3 text-sm text-emerald-700 dark:text-emerald-300 flex gap-2"><CheckCircle2 className="w-4 h-4 mt-0.5 flex-shrink-0" /><span>{notice}</span></div>}
+          <div className="grid gap-5 md:grid-cols-2">
+            {AREAS.map(area => {
+              const value = answers[area.id] || ''
+              const ready = value.trim().length >= MIN_ANSWER_CHARS
+              return (
+                <div key={area.id}>
+                  <div className="mb-1.5 flex items-center justify-between gap-2">
+                    <label htmlFor={`deepdive-${area.id}`} className="text-sm font-semibold text-ink">{area.label}</label>
+                    <span className={cx('text-[10px] font-semibold', ready ? 'text-lime-300' : 'text-ink-muted')}>
+                      {ready ? 'Ready' : `Min ${MIN_ANSWER_CHARS} chars`}
+                    </span>
+                  </div>
+                  <p className="mb-2 text-xs text-ink-muted">{area.hint}</p>
+                  <textarea
+                    id={`deepdive-${area.id}`}
+                    className="input-field min-h-[120px] resize-y"
+                    value={value}
+                    onChange={event => updateAnswer(area.id, event.target.value)}
+                    placeholder="Your answer..."
+                  />
+                </div>
+              )
+            })}
+          </div>
 
-          <div className="mt-6 flex flex-col sm:flex-row gap-3">
-            <Button type="button" variant="secondary" onClick={getFollowUps} loading={followUpsLoading} disabled={followUpsLoading}>
-              {followUpsLoading ? 'Generating follow-ups…' : <><Wand2 className="w-4 h-4" /> Generate follow-ups</>}
+          {error && (
+            <div className="mt-5 flex gap-2 rounded-xl border border-rose-400/30 bg-rose-400/10 px-4 py-3 text-sm text-rose-300">
+              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden /><span>{error}</span>
+            </div>
+          )}
+          {notice && (
+            <div className="mt-5 flex gap-2 rounded-xl border border-lime-400/30 bg-lime-400/10 px-4 py-3 text-sm text-lime-300">
+              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden /><span>{notice}</span>
+            </div>
+          )}
+
+          <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={getFollowUps}
+              loading={followUpsLoading}
+              disabled={followUpsLoading || reportLoading}
+              leftIcon={!followUpsLoading ? <Wand2 className="h-4 w-4" aria-hidden /> : null}
+            >
+              {followUpsLoading ? 'Generating follow-ups…' : 'Generate follow-ups'}
             </Button>
-            <Button type="button" onClick={getReport} loading={reportLoading} disabled={reportLoading}>
-              {reportLoading ? 'Building report…' : <><Sparkles className="w-4 h-4" /> Get deep-dive report</>}
+            <Button
+              type="button"
+              onClick={getReport}
+              loading={reportLoading}
+              disabled={reportLoading || followUpsLoading}
+              leftIcon={!reportLoading ? <Sparkles className="h-4 w-4" aria-hidden /> : null}
+            >
+              {reportLoading ? 'Building report…' : 'Get deep-dive report'}
             </Button>
           </div>
         </div>
 
         {followUps.length > 0 && (
-          <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="mt-6 card p-5 sm:p-6">
-            <h2 className="font-display text-xl font-bold mb-1">Follow-up questions</h2>
-            <p className="text-sm text-slate-500 dark:text-slate-400 mb-5">Based on your answers (no invented project details). Answer them, then generate the report again for a fuller evaluation.</p>
+          <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="card mt-6 p-5 sm:p-6">
+            <h2 className="mb-1 font-display text-xl font-bold text-ink">Follow-up questions</h2>
+            <p className="mb-5 text-sm text-ink-muted">
+              Based on your answers (no invented project details). Answer them, then generate the report again for a fuller evaluation.
+            </p>
             <div className="space-y-4">
-              {followUps.map((f, i) => (
-                <div key={f.id || i} className="rounded-2xl border border-slate-200 dark:border-white/10 p-4 bg-slate-50/60 dark:bg-white/[0.02]">
-                  <p className="text-sm font-semibold text-slate-900 dark:text-white mb-2"><span className="text-indigo-600 dark:text-indigo-400 mr-2">Follow-up {i + 1}</span>{f.question}</p>
-                  <textarea className="input-field min-h-[90px] resize-y" value={followUpAnswers[f.id] || ''} onChange={e => setFollowUpAnswers(prev => ({ ...prev, [f.id]: e.target.value }))} placeholder="Your answer..." />
+              {followUps.map((followUp, index) => (
+                <div key={followUp.id || index} className="rounded-2xl border border-[var(--glass-border)] bg-white/[0.02] p-4">
+                  <p className="mb-2 text-sm font-semibold text-ink">
+                    <span className="mr-2 text-violet-300">Follow-up {index + 1}</span>
+                    {followUp.question}
+                  </p>
+                  <textarea
+                    className="input-field min-h-[90px] resize-y"
+                    value={followUpAnswers[followUp.id] || ''}
+                    onChange={event => setFollowUpAnswers(prev => ({ ...prev, [followUp.id]: event.target.value }))}
+                    placeholder="Your answer..."
+                  />
                 </div>
               ))}
             </div>
@@ -271,49 +718,99 @@ export default function ProjectDeepDive() {
         {report && (
           <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="mt-6 space-y-6">
             <div className="card p-5 sm:p-6">
-              <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 mb-4">
+              <div className="mb-4 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                 <div>
-                  <h2 className="font-display text-2xl font-bold">Deep-dive report</h2>
-                  <p className="text-slate-600 dark:text-slate-400 mt-2 max-w-3xl">{report.summary}</p>
+                  <p className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-violet-300">
+                    <Sparkles className="h-3.5 w-3.5" aria-hidden /> Project deep-dive report
+                  </p>
+                  <h2 className="mt-1 font-display text-2xl font-bold text-ink">
+                    {selectedProject?.name || 'Project report'}
+                  </h2>
+                  <p className="mt-2 max-w-3xl text-sm leading-relaxed text-ink-muted">{report.summary}</p>
                 </div>
-                <div className="rounded-2xl bg-indigo-50 dark:bg-indigo-500/10 border border-indigo-200 dark:border-indigo-500/20 px-5 py-4 text-center">
-                  <p className="text-3xl font-bold text-indigo-700 dark:text-indigo-300">{report.overallScore}</p>
-                  <p className="text-xs text-slate-500 mt-1">Overall / 100</p>
+                <div className="shrink-0 rounded-2xl border border-violet-400/25 bg-violet-400/10 px-5 py-4 text-center">
+                  <p className="text-3xl font-bold text-violet-300">{report.overallScore}</p>
+                  <p className="mt-1 text-xs text-ink-muted">Overall / 100</p>
                 </div>
               </div>
             </div>
 
-            <div className="grid md:grid-cols-2 gap-4">
-              {(report.areaReports || []).map((area) => (
+            <div className="grid gap-4 md:grid-cols-2">
+              {(report.areaReports || []).map(area => (
                 <div key={area.area} className="card p-5">
-                  <div className="flex items-center justify-between gap-3 mb-2">
-                    <h3 className="font-semibold text-slate-900 dark:text-white">{area.label}</h3>
-                    <ScorePill score={area.score} />
+                  <div className="mb-2 flex items-center justify-between gap-3">
+                    <h3 className="font-semibold text-ink">{area.label}</h3>
+                    <ScorePill score={Number(area.score) || 0} />
                   </div>
-                  <p className="text-xs font-semibold uppercase tracking-wide text-slate-400 mb-2">{area.verdict}</p>
-                  <p className="text-sm text-slate-700 dark:text-slate-300">{area.feedback}</p>
-                  {area.missing?.length > 0 && <p className="text-sm text-amber-700 dark:text-amber-300 mt-3"><span className="font-semibold">Missing:</span> {area.missing.join(' ')}</p>}
-                  {area.improve && <p className="text-sm text-emerald-700 dark:text-emerald-300 mt-2"><span className="font-semibold">Improve:</span> {area.improve}</p>}
+                  <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-ink-muted">{area.verdict}</p>
+                  <p className="text-sm text-ink-muted">{area.feedback}</p>
+                  {area.missing?.length > 0 && (
+                    <p className="mt-3 text-sm text-amber-300">
+                      <span className="font-semibold">Missing:</span> {area.missing.join(' ')}
+                    </p>
+                  )}
+                  {area.improve && (
+                    <p className="mt-2 text-sm text-lime-300">
+                      <span className="font-semibold">Improve:</span> {area.improve}
+                    </p>
+                  )}
                 </div>
               ))}
             </div>
 
-            <div className="grid md:grid-cols-2 gap-6">
+            <div className="grid gap-6 md:grid-cols-2">
               <div className="card p-5 sm:p-6">
-                <h3 className="font-display text-lg font-bold mb-3 flex items-center gap-2"><AlertCircle className="w-5 h-5 text-amber-500" /> Weak points</h3>
-                <ul className="space-y-2 text-sm text-slate-700 dark:text-slate-300">
-                  {(report.weakPoints || []).map((w, i) => <li key={i} className="flex gap-2"><span className="text-amber-500 mt-0.5">•</span><span>{w}</span></li>)}
-                  {(!report.weakPoints || report.weakPoints.length === 0) && <li className="text-slate-500">No major weak points detected.</li>}
+                <h3 className="mb-3 flex items-center gap-2 font-display text-lg font-bold text-ink">
+                  <AlertCircle className="h-5 w-5 text-amber-300" aria-hidden /> Weak points
+                </h3>
+                <ul className="space-y-2 text-sm text-ink-muted">
+                  {(report.weakPoints || []).map((weakPoint, index) => (
+                    <li key={index} className="flex gap-2">
+                      <span className="mt-0.5 text-amber-300">•</span><span>{weakPoint}</span>
+                    </li>
+                  ))}
+                  {(!report.weakPoints || report.weakPoints.length === 0) && (
+                    <li>No major weak points detected.</li>
+                  )}
                 </ul>
               </div>
               <div className="card p-5 sm:p-6">
-                <h3 className="font-display text-lg font-bold mb-3 flex items-center gap-2"><Lightbulb className="w-5 h-5 text-indigo-500" /> How to improve</h3>
-                <ul className="space-y-2 text-sm text-slate-700 dark:text-slate-300">
-                  {(report.improvements || []).map((w, i) => <li key={i} className="flex gap-2"><span className="text-indigo-500 mt-0.5">•</span><span>{w}</span></li>)}
+                <h3 className="mb-3 flex items-center gap-2 font-display text-lg font-bold text-ink">
+                  <Lightbulb className="h-5 w-5 text-violet-300" aria-hidden /> How to improve
+                </h3>
+                <ul className="space-y-2 text-sm text-ink-muted">
+                  {(report.improvements || []).map((improvement, index) => (
+                    <li key={index} className="flex gap-2">
+                      <span className="mt-0.5 text-violet-300">•</span><span>{improvement}</span>
+                    </li>
+                  ))}
                 </ul>
               </div>
             </div>
           </motion.div>
+        )}
+
+        {reports.length > 0 && !report && (
+          <div className="card mt-6 p-5">
+            <h3 className="mb-3 flex items-center gap-2 font-display text-base font-semibold text-ink">
+              <ChevronRight className="h-4 w-4 text-violet-300" aria-hidden /> Saved deep-dive reports
+            </h3>
+            <div className="grid gap-2 sm:grid-cols-2">
+              {reports.slice(0, 6).map((item) => (
+                <div key={item.id} className="flex items-center justify-between gap-3 rounded-xl border border-[var(--glass-border)] bg-white/[0.02] px-3 py-2.5 text-sm">
+                  <div className="min-w-0">
+                    <p className="truncate font-medium text-ink">{item.project?.name || 'Project'}</p>
+                    <p className="text-[11px] text-ink-muted">
+                      {item.createdAt ? formatDate(item.createdAt) : 'Saved report'}
+                    </p>
+                  </div>
+                  <span className="shrink-0 font-mono text-sm font-bold text-violet-300">
+                    {item.report?.overallScore ?? 0}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
         )}
       </main>
     </div>

@@ -35,6 +35,7 @@ export const profileAPI = {
   get: () => api.get('/profile'),
   update: (data) => api.patch('/profile', data),
   saveResume: (data) => api.put('/profile/resume', data),
+  updateProjects: (projectItems) => api.patch('/profile/projects', { projectItems }),
   deleteResume: () => api.delete('/profile/resume'),
   deleteAccount: () => api.delete('/profile'),
 }
@@ -82,6 +83,7 @@ export const jdAPI = {
 }
 
 export const projectDeepDiveAPI = {
+  list: () => api.get('/project-deepdive/reports'),
   followUps: (data) => api.post('/project-deepdive/followups', data, { timeout: 90000 }),
   report: (data) => api.post('/project-deepdive/report', data, { timeout: 120000 }),
 }

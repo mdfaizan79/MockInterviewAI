@@ -20,6 +20,7 @@ import {
 import { DifficultyChart, RadarScoreChart, TypeDonut } from '../components/charts'
 import { useAuth } from '../context/AuthContext'
 import { useResultsPolling } from '../hooks/useResultsPolling'
+import { projectDeepDiveAPI } from '../services/api'
 import { downloadReport } from '../utils/downloadReport'
 import { celebrateScore } from '../utils/confetti'
 import {
@@ -127,6 +128,7 @@ export default function Results() {
   const [filter, setFilter] = useState('all')
   const [downloading, setDownloading] = useState(false)
   const [weakOpen, setWeakOpen] = useState(false)
+  const [deepDiveReports, setDeepDiveReports] = useState([])
   const celebratedRef = useRef(false)
 
   const results = data?.results
@@ -139,6 +141,18 @@ export default function Results() {
     () => xpForTest({ total: Number(results?.maxScore) || questions.length, score: percentage }),
     [results?.maxScore, percentage, questions.length],
   )
+
+  useEffect(() => {
+    let cancelled = false
+    projectDeepDiveAPI.list()
+      .then(({ data }) => {
+        if (!cancelled) setDeepDiveReports(data?.data?.reports || [])
+      })
+      .catch(() => {
+        // Deep-dive history is supplementary; never block the results page.
+      })
+    return () => { cancelled = true }
+  }, [user?.id])
 
   useEffect(() => {
     if (!results || celebratedRef.current) return
@@ -328,7 +342,11 @@ export default function Results() {
                   />
                 </div>
 
-                <ProofSection skillProofs={skillProofs} onPractice={() => navigate('/practice')} />
+                <ProofSection
+                  skillProofs={skillProofs}
+                  deepDiveReports={deepDiveReports}
+                  onPractice={() => navigate('/practice')}
+                />
 
                 {data.improvementPlan && (
                   <ImprovementPlan plan={data.improvementPlan} sessionId={sessionId} />
@@ -346,7 +364,11 @@ export default function Results() {
                   <DifficultyChart data={difficulty} title="Score by difficulty" subtitle="Easy vs medium vs hard" />
                   <TypeDonut data={questionTypes} title="Question formats" subtitle="How this round was built" />
                 </div>
-                <ProofSection skillProofs={skillProofs} onPractice={() => navigate('/practice')} />
+                <ProofSection
+                  skillProofs={skillProofs}
+                  deepDiveReports={deepDiveReports}
+                  onPractice={() => navigate('/practice')}
+                />
               </div>
             )}
 
