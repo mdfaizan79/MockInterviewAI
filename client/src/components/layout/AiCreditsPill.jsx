@@ -56,7 +56,7 @@ export default function AiCreditsPill({ className = '', compact = false }) {
       >
         <span className={cx('h-1.5 w-1.5 shrink-0 rounded-full', dot)} aria-hidden />
         <Sparkles className="h-3.5 w-3.5 shrink-0" aria-hidden />
-        <span className={cx(compact ? 'sr-only' : 'hidden xl:inline')}>{text}</span>
+        <span className={cx(compact ? 'sr-only' : 'hidden whitespace-nowrap xl:inline')}>{text}</span>
         <span className={cx(compact ? 'inline' : 'inline xl:hidden')} aria-hidden>{remaining}/{limit}</span>
       </span>
     </Tooltip>

@@ -16,7 +16,7 @@ import { useToast } from '../components/ui/Toast'
 import { cx } from '../components/ui/cx'
 import {
   ActivityTimeline, AiUsageCard, BadgeShelf, ContinueStrip, DashboardSkeleton,
-  FeatureDrawer, FeatureHub, GoalCard, ProofSummary, QuickStats, RecommendedCards,
+  FeatureDrawer, FeatureHub, GoalModal, ProofSummary, QuickStats, RecommendedCards,
   ResumeCard, SectionShell, TipCard, WelcomeHero,
 } from '../components/dashboard'
 import { useDashboardData } from '../context/DashboardContext'
@@ -50,6 +50,7 @@ export default function Dashboard() {
   const searchRef = useRef(null)
   const [detailFeature, setDetailFeature] = useState(null)
   const [savingGoal, setSavingGoal] = useState(false)
+  const [goalOpen, setGoalOpen] = useState(false)
   const [discardingId, setDiscardingId] = useState(null)
   const [hiddenIds, setHiddenIds] = useState([])
   const [shortcutsOpen, setShortcutsOpen] = useState(false)
@@ -235,7 +236,7 @@ export default function Dashboard() {
         )}
 
         <div className="space-y-6 sm:space-y-7">
-          <WelcomeHero data={data} />
+          <WelcomeHero data={data} onEditGoal={() => setGoalOpen(true)} />
 
           <SectionShell
             id="continue"
@@ -276,12 +277,7 @@ export default function Dashboard() {
             errors={errors}
             onRetry={refresh}
           >
-            <div className="grid grid-cols-1 gap-3 lg:grid-cols-3">
-              <div className="min-w-0 lg:col-span-2">
-                <RecommendedCards recommendations={data.recommendations || []} />
-              </div>
-              <GoalCard week={data.user?.weeklyGoal} onSave={saveGoal} saving={savingGoal} />
-            </div>
+            <RecommendedCards recommendations={data.recommendations || []} />
           </SectionShell>
 
           <SectionShell
@@ -359,6 +355,14 @@ export default function Dashboard() {
         dueCount={due}
         open={Boolean(detailFeature)}
         onClose={() => setDetailFeature(null)}
+      />
+
+      <GoalModal
+        open={goalOpen}
+        week={data.user?.weeklyGoal}
+        onClose={() => setGoalOpen(false)}
+        onSave={saveGoal}
+        saving={savingGoal}
       />
 
       <Modal open={shortcutsOpen} onClose={() => setShortcutsOpen(false)} title="Keyboard shortcuts" description="Work the dashboard without reaching for the mouse." size="sm">

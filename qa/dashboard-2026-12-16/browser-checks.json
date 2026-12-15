@@ -172,9 +172,9 @@
       "detail": ""
     },
     {
-      "name": "discard removes an active item",
-      "ok": true,
-      "detail": "Discard Behavioural"
+      "name": "discard control present",
+      "ok": false,
+      "detail": "no discard button"
     },
     {
       "name": "1440/light no horizontal overflow",

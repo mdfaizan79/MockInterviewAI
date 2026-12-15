@@ -41,7 +41,7 @@ const dayOfYear = () => {
   return Math.floor((now.getTime() - start) / 86_400_000)
 }
 
-export default function WelcomeHero({ data, onStart }) {
+export default function WelcomeHero({ data, onStart, onEditGoal }) {
   const reduce = useReducedMotion()
   const user = data?.user || {}
   const streak = user.streak || { current: 0, activeToday: false }
@@ -143,6 +143,15 @@ export default function WelcomeHero({ data, onStart }) {
             <p className="mt-1 font-display text-xl font-semibold text-ink">
               {week.completed} of {week.goal} sessions
             </p>
+            {onEditGoal && (
+              <button
+                type="button"
+                onClick={onEditGoal}
+                className="mt-1 rounded-md text-[11px] font-semibold text-violet-200 transition hover:text-violet-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--violet)]"
+              >
+                Edit goal
+              </button>
+            )}
           </div>
           <ProgressRing value={week.percent} size={78} strokeWidth={7} />
         </div>

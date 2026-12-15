@@ -1,0 +1,6 @@
+import{j as t}from"./motion-B9EW1Q0x.js";import{C as a}from"./ChartCard-oNG3GvNj.js";import{R as r}from"./RadarScoreChart-BOB59vOQ.js";import{E as o}from"./EmptyState-Cthyj0UI.js";import{c as s}from"./index-UmXjdchd.js";import"./charts-DJZNAC1c.js";import"./three-vendor-D7RojXmP.js";/**
+ * @license lucide-react v0.400.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */const l=s("Radar",[["path",{d:"M19.07 4.93A10 10 0 0 0 6.99 3.34",key:"z3du51"}],["path",{d:"M4 6h.01",key:"oypzma"}],["path",{d:"M2.29 9.62A10 10 0 1 0 21.31 8.35",key:"qzzz0"}],["path",{d:"M16.24 7.76A6 6 0 1 0 8.23 16.67",key:"1yjesh"}],["path",{d:"M12 18h.01",key:"mhygvu"}],["path",{d:"M17.99 11.66A6 6 0 0 1 15.77 16.67",key:"1u2y91"}],["circle",{cx:"12",cy:"12",r:"2",key:"1c9p78"}],["path",{d:"m13.41 10.59 5.66-5.66",key:"mhq4k0"}]]);function n({data:e=[]}){return e.length<3?t.jsx(a,{title:"Skill coverage",subtitle:"Needs at least three scored skill areas",className:"h-full",children:t.jsx(o,{icon:l,title:"Not enough skill data yet",description:"A test across more than two technologies will draw your skill radar.",className:"border-0 py-10"})}):t.jsx(r,{data:e,title:"Skill coverage",subtitle:"Accuracy by technology, all sessions"})}export{n as default};
