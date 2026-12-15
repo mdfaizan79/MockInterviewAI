@@ -2,25 +2,25 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import {
-  ArrowRight, BarChart3, Command, Download, History, Home, Mic, Moon, Search,
-  Sparkles, Sun, Upload, User, FileText, Palette,
+  ArrowRight, Command, Download, History, Home, Moon, Palette, Search,
+  Settings, Sun, Upload, User,
 } from 'lucide-react'
 import { useTheme } from '../../context/ThemeContext'
 import { useAuth } from '../../context/AuthContext'
+import { useDashboardData } from '../../context/DashboardContext'
 import { useHotkeys } from '../../hooks/useHotkeys'
-import { downloadReport } from '../../utils/downloadReport'
+import { featureCommands, featureTo, getFeature } from '../../lib/features'
 import { cx } from './cx'
 import Kbd from './Kbd'
 import { useToast } from './Toast'
 
 const NAV_ITEMS = [
-  { id: 'home', label: 'Go to landing page', icon: Home, path: '/' },
-  { id: 'new', label: 'Start a new interview', icon: Upload, path: '/upload' },
+  { id: 'dashboard', label: 'Open dashboard', icon: Home, path: '/dashboard' },
+  { id: 'new', label: 'Upload a resume and start', icon: Upload, path: '/upload' },
   { id: 'history', label: 'Open interview history', icon: History, path: '/history' },
-  { id: 'voice', label: 'Start a voice interview', icon: Mic, path: '/voice-interview' },
   { id: 'profile', label: 'Open profile', icon: User, path: '/profile' },
-  { id: 'ats', label: 'Open ATS resume checker', icon: FileText, path: '/ats' },
-  { id: 'design', label: 'Open design system', icon: Palette, path: '/design' },
+  { id: 'settings', label: 'Open profile settings', icon: Settings, path: '/profile#settings' },
+  { id: 'ats', label: 'Open resume proof score', icon: Palette, path: '/ats' },
 ]
 
 export default function CommandPalette({ open, onOpenChange }) {
@@ -32,6 +32,7 @@ export default function CommandPalette({ open, onOpenChange }) {
   const reduce = useReducedMotion()
   const { theme, toggleTheme } = useTheme()
   const { user } = useAuth()
+  const dashboard = useDashboardData()
   const toast = useToast()
 
   useHotkeys('mod+k', (event) => {
@@ -51,8 +52,34 @@ export default function CommandPalette({ open, onOpenChange }) {
     const base = [
       ...NAV_ITEMS.map(item => ({
         ...item,
-        group: item.path === '/design' ? 'Developer' : 'Navigate',
+        group: 'Navigate',
         run: () => navigate(item.path),
+      })),
+      ...featureCommands().map(command => ({
+        id: command.id,
+        label: command.label,
+        icon: command.icon,
+        group: 'Features',
+        keywords: command.keywords,
+        disabled: command.disabled,
+        run: () => {
+          if (command.disabled) {
+            toast.info(`${command.feature.name} is coming soon. ${command.feature.disabledReason || ''}`.trim())
+            return
+          }
+          navigate(featureTo(command.feature, command.prefill))
+        },
+      })),
+      ...((dashboard?.data?.recent || []).slice(0, 4).map(item => {
+        const feature = getFeature(item.featureId)
+        return {
+          id: `recent-${item.id}`,
+          label: `Recent: ${item.title}${item.score != null ? ` (${item.score}%)` : ''}`,
+          icon: feature?.icon || History,
+          group: 'Recent reports',
+          keywords: item.title,
+          run: () => navigate(item.href),
+        }
       })),
       {
         id: 'theme',
@@ -77,12 +104,20 @@ export default function CommandPalette({ open, onOpenChange }) {
           navigate(`/results/${last}`)
         },
       },
+      {
+        id: 'shortcuts',
+        label: 'Keyboard shortcuts',
+        icon: Command,
+        group: 'Help',
+        keywords: 'keys help',
+        run: () => toast.info('Cmd/Ctrl+K palette · N new interview · P practice · / search · ? help'),
+      },
     ]
     if (!user) {
       base.push({ id: 'login', label: 'Log in or create account', icon: User, group: 'Account', run: () => navigate('/login') })
     }
-    return base.filter(item => !item.path || item.path !== '/design' || import.meta.env.DEV)
-  }, [navigate, theme, toggleTheme, user, toast])
+    return base
+  }, [navigate, theme, toggleTheme, user, toast, dashboard?.data?.recent])
 
   const filtered = useMemo(() => {
     const term = query.trim().toLowerCase()
@@ -150,7 +185,7 @@ export default function CommandPalette({ open, onOpenChange }) {
                 ref={inputRef}
                 value={query}
                 onChange={event => setQuery(event.target.value)}
-                placeholder="Search commands, pages, actions…"
+                placeholder="Search features, pages, actions…"
                 className="min-w-0 flex-1 bg-transparent text-sm text-ink outline-none placeholder:text-ink-muted"
                 aria-label="Search commands"
                 role="combobox"
@@ -178,10 +213,12 @@ export default function CommandPalette({ open, onOpenChange }) {
                         type="button"
                         role="option"
                         aria-selected={index === active}
+                        aria-disabled={command.disabled || undefined}
                         onMouseEnter={() => setActive(index)}
                         onClick={() => run(command)}
                         className={cx(
                           'flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm transition',
+                          command.disabled && 'opacity-55',
                           index === active ? 'bg-violet-400/12 text-ink' : 'text-ink-muted hover:bg-white/[0.05] hover:text-ink',
                         )}
                       >
@@ -189,7 +226,8 @@ export default function CommandPalette({ open, onOpenChange }) {
                           <Icon className="h-4 w-4" aria-hidden />
                         </span>
                         <span className="flex-1">{command.label}</span>
-                        {index === active && <ArrowRight className="h-3.5 w-3.5 text-violet-300" aria-hidden />}
+                        {command.disabled && <span className="text-[10px] font-bold uppercase tracking-[0.08em] text-ink-muted">Coming soon</span>}
+                        {index === active && !command.disabled && <ArrowRight className="h-3.5 w-3.5 text-violet-300" aria-hidden />}
                       </button>
                     )
                   })}

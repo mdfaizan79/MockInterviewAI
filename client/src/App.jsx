@@ -21,14 +21,18 @@ const JobInterview = lazy(() => import('./pages/JobInterview'))
 const ProjectDeepDive = lazy(() => import('./pages/ProjectDeepDive'))
 const HRRound = lazy(() => import('./pages/HRRound'))
 const VoiceInterview = lazy(() => import('./pages/VoiceInterview'))
+const FollowUpInterview = lazy(() => import('./pages/FollowUpInterview'))
+const Dashboard = lazy(() => import('./pages/Dashboard'))
 const NotFound = lazy(() => import('./pages/NotFound'))
 const DesignSystem = lazy(() => import('./pages/DesignSystem'))
 const Maintenance = lazy(() => import('./pages/Maintenance'))
 
 /** Warm the most common authenticated routes once the browser is idle. */
 const prefetchRoutes = {
+  dashboard: () => import('./pages/Dashboard'),
   upload: () => import('./pages/Upload'),
   history: () => import('./pages/History'),
+  followup: () => import('./pages/FollowUpInterview'),
 }
 
 function useRoutePrefetch() {
@@ -36,8 +40,10 @@ function useRoutePrefetch() {
     let cancelled = false
     const run = () => {
       if (cancelled) return
+      prefetchRoutes.dashboard().catch(() => {})
       prefetchRoutes.upload().catch(() => {})
       prefetchRoutes.history().catch(() => {})
+      prefetchRoutes.followup().catch(() => {})
     }
     if (typeof window !== 'undefined' && typeof window.requestIdleCallback === 'function') {
       const id = window.requestIdleCallback(run, { timeout: 3000 })
@@ -71,6 +77,7 @@ function AnimatedRoutes() {
       <Routes location={location}>
         <Route path="/" element={<Landing />} />
         <Route path="/login" element={<Login />} />
+        <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
         <Route path="/upload" element={<ProtectedRoute><Upload /></ProtectedRoute>} />
         <Route path="/ats" element={<ProtectedRoute><ATSChecker /></ProtectedRoute>} />
         <Route path="/test/:sessionId" element={<ProtectedRoute><Test /></ProtectedRoute>} />
@@ -83,6 +90,8 @@ function AnimatedRoutes() {
         <Route path="/hr-round" element={<ProtectedRoute><HRRound /></ProtectedRoute>} />
         <Route path="/voice-interview" element={<ProtectedRoute><VoiceInterview /></ProtectedRoute>} />
         <Route path="/voice-interview/:id" element={<ProtectedRoute><VoiceInterview /></ProtectedRoute>} />
+        <Route path="/followup" element={<ProtectedRoute><FollowUpInterview /></ProtectedRoute>} />
+        <Route path="/followup/:id" element={<ProtectedRoute><FollowUpInterview /></ProtectedRoute>} />
         <Route path="/maintenance" element={<Maintenance />} />
         {import.meta.env.DEV && <Route path="/design" element={<DesignSystem />} />}
         <Route path="*" element={<NotFound />} />

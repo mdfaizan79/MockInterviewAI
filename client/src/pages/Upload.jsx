@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import {
   AlertCircle, ArrowLeft, ArrowRight, Check, FileText, Layers,
@@ -90,6 +90,8 @@ export default function Upload() {
 
   const [draft, setDraft] = useLocalStorage(STORAGE_KEYS.wizard, DRAFT_DEFAULTS)
   const config = useMemo(() => ({ ...DRAFT_DEFAULTS, ...(draft || {}) }), [draft])
+  const [searchParams, setSearchParams] = useSearchParams()
+  const prefillApplied = useRef(false)
 
   const [step, setStep] = useState(0)
   const [maxStep, setMaxStep] = useState(0)
@@ -103,6 +105,43 @@ export default function Upload() {
   const patch = useCallback((updates) => {
     setDraft(previous => ({ ...DRAFT_DEFAULTS, ...(previous || {}), ...updates }))
   }, [setDraft])
+
+  /**
+   * Dashboard recommendations link here with a prefill query, e.g.
+   * /upload?tech=SQL&level=mid&questionCount=10. Apply it once, then strip the
+   * params so refreshing does not overwrite later manual changes.
+   */
+  useEffect(() => {
+    if (prefillApplied.current) return
+    prefillApplied.current = true
+    const aliases = { sql: 'PostgreSQL', node: 'Node.js', js: 'JavaScript', ts: 'TypeScript', postgres: 'PostgreSQL' }
+    const techParam = searchParams.get('tech') || searchParams.get('stack')
+    const levelParam = searchParams.get('level')
+    const countParam = searchParams.get('questionCount') || searchParams.get('qCount')
+    const updates = {}
+
+    if (techParam) {
+      const stacks = techParam.split(',').map(item => item.trim()).filter(Boolean).map((item) => {
+        const exact = ALL_TECHS.find(tech => canonicalSkill(tech) === canonicalSkill(item))
+        return exact || aliases[item.toLowerCase()] || null
+      }).filter(Boolean)
+      if (stacks.length) updates.selectedStacks = [...new Set(stacks)].slice(0, 8)
+    }
+    if (levelParam && LEVELS.some(levelOption => levelOption.id === levelParam)) updates.level = levelParam
+    if (countParam) {
+      const count = Number(countParam)
+      if ([10, 15, 20].includes(count)) updates.qCount = count
+    }
+
+    if (Object.keys(updates).length) patch(updates)
+    if (techParam || levelParam || countParam) {
+      setSearchParams((previous) => {
+        const next = new URLSearchParams(previous)
+        ;['tech', 'stack', 'level', 'questionCount', 'qCount', 'focus'].forEach(key => next.delete(key))
+        return next
+      }, { replace: true })
+    }
+  }, [patch, searchParams, setSearchParams])
 
   useEffect(() => {
     let active = true

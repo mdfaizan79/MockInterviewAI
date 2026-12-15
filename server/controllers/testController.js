@@ -8,6 +8,7 @@ import {
   proofDepthCount,
 } from '../utils/skills.js'
 import { upsertMistakesFromEvaluation } from './practiceController.js'
+import { invalidateDashboardCache } from './dashboardController.js'
 
 const ALLOWED_TYPES = ['mcq', 'true_false', 'fill_blank', 'short_answer', 'code_output']
 const DIFFICULTIES = ['easy', 'medium', 'hard']
@@ -734,6 +735,7 @@ export const submitTest = async (req, res) => {
     }
 
     // Kick off async evaluation; failures are recorded on the session.
+    invalidateDashboardCache(claimed.user || req.user?._id)
     evaluateAnswers(claimed._id.toString(), claimed.userAnswers, Math.max(0, Number(totalTimeTaken) || 0))
       .catch(error => console.error('Async evaluation crashed:', error))
 
@@ -1100,6 +1102,7 @@ verdict: "correct" | "partial" | "incorrect"`
     session.evaluationError = undefined
     session.evaluatedAt = new Date()
     await session.save()
+    invalidateDashboardCache(session.user)
 
     // Save wrong/unanswered/flagged questions for spaced review (logged-in users only).
     try {

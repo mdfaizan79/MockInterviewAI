@@ -1,6 +1,7 @@
 import crypto from 'crypto'
 import PracticeMistake from '../models/PracticeMistake.js'
 import { todayKolkata, addDaysToDateString } from '../utils/kolkata.js'
+import { invalidateDashboardCache } from './dashboardController.js'
 
 const normalize = (value) => String(value || '').trim().toLowerCase().replace(/\s+/g, ' ')
 
@@ -303,6 +304,7 @@ export const reviewPracticeItem = async (req, res) => {
     }
 
     await item.save()
+    invalidateDashboardCache(item.user || req.user?._id)
 
     res.json({
       success: true,

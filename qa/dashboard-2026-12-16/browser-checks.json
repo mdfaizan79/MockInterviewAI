@@ -1,0 +1,215 @@
+{
+  "consoles": [],
+  "checks": [
+    {
+      "name": "360/dark no horizontal overflow",
+      "ok": true,
+      "detail": "{\"scrollWidth\":360,\"innerWidth\":360,\"bodyScrollWidth\":360}"
+    },
+    {
+      "name": "360/dark no console errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "mobile bottom tab bar visible",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "desktop main nav hidden on mobile",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "mobile has 5 tabs",
+      "ok": true,
+      "detail": "5"
+    },
+    {
+      "name": "mobile interviews sheet opens",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "mobile sheet lists 8 features",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "360/light no horizontal overflow",
+      "ok": true,
+      "detail": "{\"scrollWidth\":360,\"innerWidth\":360,\"bodyScrollWidth\":360}"
+    },
+    {
+      "name": "360/light no console errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "768/dark no horizontal overflow",
+      "ok": true,
+      "detail": "{\"scrollWidth\":768,\"innerWidth\":768,\"bodyScrollWidth\":768}"
+    },
+    {
+      "name": "768/dark no console errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "768/light no horizontal overflow",
+      "ok": true,
+      "detail": "{\"scrollWidth\":768,\"innerWidth\":768,\"bodyScrollWidth\":768}"
+    },
+    {
+      "name": "768/light no console errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1024/dark no horizontal overflow",
+      "ok": true,
+      "detail": "{\"scrollWidth\":1024,\"innerWidth\":1024,\"bodyScrollWidth\":1024}"
+    },
+    {
+      "name": "1024/dark no console errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1024/light no horizontal overflow",
+      "ok": true,
+      "detail": "{\"scrollWidth\":1024,\"innerWidth\":1024,\"bodyScrollWidth\":1024}"
+    },
+    {
+      "name": "1024/light no console errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1440/dark no horizontal overflow",
+      "ok": true,
+      "detail": "{\"scrollWidth\":1440,\"innerWidth\":1440,\"bodyScrollWidth\":1440}"
+    },
+    {
+      "name": "1440/dark no console errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "desktop nav shows Dashboard/History/Profile",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "AI credits pill shows full quota text",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "8 hub feature cards render",
+      "ok": true,
+      "detail": "8"
+    },
+    {
+      "name": "coming-soon card is disabled",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "recommendations render",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "mega-menu shows 8 items",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Escape closes mega-menu",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "command palette opens with Meta+K",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "command palette has Features group",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "/ focuses feature search",
+      "ok": true,
+      "detail": "Search interview features"
+    },
+    {
+      "name": "feature search filters to one",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "feature drawer opens",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "goal modal opens",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "goal saves without error",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "N shortcut opens upload",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "discard removes an active item",
+      "ok": true,
+      "detail": "Discard Behavioural"
+    },
+    {
+      "name": "1440/light no horizontal overflow",
+      "ok": true,
+      "detail": "{\"scrollWidth\":1440,\"innerWidth\":1440,\"bodyScrollWidth\":1440}"
+    },
+    {
+      "name": "1440/light no console errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "reduced motion renders dashboard",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "reduced motion has no console errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "reduced motion no overflow",
+      "ok": true,
+      "detail": "{\"scrollWidth\":1280,\"innerWidth\":1280,\"bodyScrollWidth\":1280}"
+    }
+  ],
+  "screenshots": [
+    "/Users/mdfaizan/Desktop/Projects/MockInterviewAI/qa/dashboard-2026-12-16/dashboard-360-dark.png",
+    "/Users/mdfaizan/Desktop/Projects/MockInterviewAI/qa/dashboard-2026-12-16/dashboard-360-light.png",
+    "/Users/mdfaizan/Desktop/Projects/MockInterviewAI/qa/dashboard-2026-12-16/dashboard-768-dark.png",
+    "/Users/mdfaizan/Desktop/Projects/MockInterviewAI/qa/dashboard-2026-12-16/dashboard-768-light.png",
+    "/Users/mdfaizan/Desktop/Projects/MockInterviewAI/qa/dashboard-2026-12-16/dashboard-1024-dark.png",
+    "/Users/mdfaizan/Desktop/Projects/MockInterviewAI/qa/dashboard-2026-12-16/dashboard-1024-light.png",
+    "/Users/mdfaizan/Desktop/Projects/MockInterviewAI/qa/dashboard-2026-12-16/dashboard-1440-dark.png",
+    "/Users/mdfaizan/Desktop/Projects/MockInterviewAI/qa/dashboard-2026-12-16/dashboard-1440-light.png"
+  ]
+}

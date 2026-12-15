@@ -30,3 +30,17 @@ export const celebrateScore = (percentage) => {
 
   return () => clearTimeout(timer)
 }
+
+/** Small burst when the derived level increases between visits. */
+export const celebrateLevelUp = () => {
+  if (prefersReducedMotion()) return
+  confetti({
+    particleCount: 90,
+    spread: 70,
+    startVelocity: 34,
+    origin: { y: 0.45 },
+    colors: COLORS,
+    zIndex: 80,
+    disableForReducedMotion: true,
+  })
+}

@@ -459,3 +459,34 @@
   }
   .animate-marquee { animation: none; }
 }
+
+/* --------------------------------------------------------------------------
+   Light-theme contrast for the accent text utilities.
+
+   Accent copy uses the 100–300 Tailwind shades so it reads on dark glass.
+   Those same shades are far too pale on the light canvas, so the dark-theme
+   value is swapped for a darker shade that still clears WCAG AA. Keeping this
+   in one place means every badge, pill and status label inherits the fix.
+   -------------------------------------------------------------------------- */
+html.light .text-violet-100,
+html.light .text-violet-200,
+html.light .text-violet-300 { color: #5b3fd6; }
+
+html.light .text-cyan-200,
+html.light .text-cyan-300,
+html.light .text-cyan-400 { color: #0e7490; }
+
+html.light .text-lime-200,
+html.light .text-lime-300,
+html.light .text-lime-400 { color: #4d7c0f; }
+
+html.light .text-amber-100,
+html.light .text-amber-200,
+html.light .text-amber-300 { color: #a16207; }
+
+html.light .text-rose-200,
+html.light .text-rose-300 { color: #be123c; }
+
+html.light .text-pink-300 { color: #be185d; }
+
+html.light .text-emerald-300 { color: #047857; }

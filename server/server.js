@@ -22,6 +22,7 @@ import projectDeepDiveRoutes from './routes/projectDeepDive.js'
 import hrRoutes       from './routes/hr.js'
 import voiceRoutes    from './routes/voice.js'
 import followUpInterviewRoutes from './routes/followUpInterview.js'
+import dashboardRoutes from './routes/dashboard.js'
 import { attachUser } from './middleware/auth.js'
 
 const __filename = fileURLToPath(import.meta.url)
@@ -69,6 +70,7 @@ app.use('/api/project-deepdive', projectDeepDiveRoutes)
 app.use('/api/hr', hrRoutes)
 app.use('/api/voice', voiceRoutes)
 app.use('/api/followup', followUpInterviewRoutes)
+app.use('/api/dashboard', dashboardRoutes)
 app.use('/api/test',    testRoutes)
 app.use('/api/results', resultsRoutes)
 

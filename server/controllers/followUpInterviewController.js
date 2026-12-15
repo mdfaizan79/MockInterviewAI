@@ -3,6 +3,7 @@ import mongoose from 'mongoose'
 import { getGeminiModel, parseJSON, withTimeout } from '../utils/resumeFile.js'
 import { ownsSession } from '../middleware/auth.js'
 import { sanitizeAnswerMetrics } from '../utils/speakingMetrics.js'
+import { invalidateDashboardCache } from './dashboardController.js'
 
 const clean = (v, max = 4000) => String(v ?? '').replace(/\u0000/g, ' ').trim().slice(0, max)
 const clamp10 = (n) => Math.max(0, Math.min(10, Math.round((Number(n) || 0) * 10) / 10))
@@ -471,6 +472,7 @@ async function completeSession(session) {
   session.current.done = true
   session.current.pendingQuestion = ''
   await session.save()
+  invalidateDashboardCache(session.user)
   return session
 }
 
@@ -580,6 +582,7 @@ export const submitFollowUpAnswer = async (req, res) => {
     session.current.pendingQuestion = nextQuestion
     session.current.done = false
     await session.save()
+    invalidateDashboardCache(session.user)
 
     res.json({ success: true, data: publicState(session) })
   } catch (error) {

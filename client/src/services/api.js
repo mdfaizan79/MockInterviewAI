@@ -44,6 +44,13 @@ export const historyAPI = {
   list: (params) => api.get('/history', { params }),
 }
 
+export const dashboardAPI = {
+  get: () => api.get('/dashboard', { timeout: 20000 }),
+  getGoal: () => api.get('/dashboard/goal'),
+  updateGoal: (weeklyGoal) => api.put('/dashboard/goal', { weeklyGoal }),
+  discardActive: (kind, id) => api.delete(`/dashboard/active/${kind}/${id}`),
+}
+
 export const resumeAPI = {
   // Do NOT set Content-Type manually for FormData; the browser/axios must add the multipart boundary.
   parse: (formData) => api.post('/resume/parse', formData),
