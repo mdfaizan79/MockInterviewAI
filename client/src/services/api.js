@@ -88,6 +88,18 @@ export const projectDeepDiveAPI = {
   report: (data) => api.post('/project-deepdive/report', data, { timeout: 120000 }),
 }
 
+export const voiceAPI = {
+  // Audio is sent as multipart so the browser can stream the recording blob.
+  transcribe: (blob, durationSec = 0, options = {}) => {
+    const formData = new FormData()
+    const type = String(blob?.type || 'audio/webm').split(';')[0] || 'audio/webm'
+    const extension = type.includes('ogg') ? 'ogg' : type.includes('mp4') ? 'm4a' : type.includes('wav') ? 'wav' : 'webm'
+    formData.append('audio', blob, `answer.${extension}`)
+    formData.append('durationSec', String(Math.max(0, Math.round(durationSec))))
+    return api.post('/voice/transcribe', formData, { timeout: 180000, signal: options.signal })
+  },
+}
+
 export const hrAPI = {
   evaluate: (data) => api.post('/hr/evaluate', data, { timeout: 90000 }),
 }

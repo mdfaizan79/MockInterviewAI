@@ -430,6 +430,7 @@ export default function VoiceInterview() {
   }
 
   const handleMic = async () => {
+    if (recorder.transcribing) return
     if (recorder.recording) {
       speech.cancel()
       recorder.stop('manual')
@@ -818,7 +819,7 @@ export default function VoiceInterview() {
             {!completed && <Badge tone="violet">Question {Math.min(session.progress?.currentMain || 1, session.totalMain || 1)} / {session.totalMain || 1}</Badge>}
             <ThemeToggle size="sm" />
             {!completed && (
-              <Button size="sm" variant="secondary" onClick={endInterview} loading={ending} disabled={ending || sending}>
+              <Button size="sm" variant="secondary" onClick={endInterview} loading={ending} disabled={ending || sending || recorder.transcribing}>
                 {!ending && <Square className="h-3.5 w-3.5" />} End
               </Button>
             )}
@@ -902,7 +903,16 @@ export default function VoiceInterview() {
               </div>
             )}
 
-            {fallbackMessage && (
+            {recorder.fallbackStatus && (
+              <div className="flex gap-2 rounded-xl border border-cyan-400/25 bg-cyan-400/[0.06] px-3 py-2.5 text-xs leading-relaxed text-cyan-100" role="status">
+                {recorder.transcribing
+                  ? <Loader2 className="mt-0.5 h-3.5 w-3.5 shrink-0 animate-spin" aria-hidden />
+                  : <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden />}
+                {recorder.fallbackStatus}
+              </div>
+            )}
+
+            {fallbackMessage && !recorder.serverFallback && !recorder.transcribing && (
               <div className="flex gap-2 rounded-xl border border-amber-400/25 bg-amber-400/[0.06] px-3 py-2.5 text-xs leading-relaxed text-amber-100" role="status">
                 <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden /> {fallbackMessage}
               </div>
@@ -921,9 +931,9 @@ export default function VoiceInterview() {
                   <motion.button
                     type="button"
                     onClick={handleMic}
-                    disabled={recorder.starting || sending || ending}
+                    disabled={recorder.starting || recorder.transcribing || sending || ending}
                     whileTap={{ scale: 0.96 }}
-                    aria-label={recorder.recording ? 'Stop recording' : 'Start recording'}
+                    aria-label={recorder.transcribing ? 'Transcribing recording' : recorder.recording ? 'Stop recording' : 'Start recording'}
                     className={cx(
                       'relative flex h-24 w-24 items-center justify-center rounded-full border text-white shadow-2xl transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--violet)] focus-visible:ring-offset-2 focus-visible:ring-offset-canvas disabled:cursor-not-allowed disabled:opacity-60 sm:h-28 sm:w-28',
                       recorder.recording
@@ -931,7 +941,7 @@ export default function VoiceInterview() {
                         : 'border-violet-300/30 bg-[radial-gradient(circle_at_35%_30%,#a78bfa,#6d4dff_58%,#4f46e5)] shadow-violet-500/30',
                     )}
                   >
-                    {recorder.starting
+                    {recorder.starting || recorder.transcribing
                       ? <Loader2 className="h-9 w-9 animate-spin" aria-hidden />
                       : recorder.recording
                         ? <Square className="h-9 w-9 fill-current" aria-hidden />
@@ -939,13 +949,18 @@ export default function VoiceInterview() {
                   </motion.button>
                 </div>
 
-                {recorder.recording ? (
+                {recorder.transcribing ? (
+                  <div className="inline-flex items-center gap-2 rounded-full border border-cyan-400/30 bg-cyan-400/10 px-3 py-1.5 text-xs font-semibold text-cyan-200" role="status" aria-live="polite">
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden />
+                    Transcribing your recording…
+                  </div>
+                ) : recorder.recording ? (
                   <div className="inline-flex items-center gap-2 rounded-full border border-rose-400/30 bg-rose-500/10 px-3 py-1.5 text-xs font-semibold text-rose-200" role="status" aria-live="polite">
                     <span className="relative flex h-2.5 w-2.5">
                       <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-rose-400 opacity-70" />
                       <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-rose-500" />
                     </span>
-                    Recording…
+                    {recorder.serverFallback ? 'Recording for server transcription…' : 'Recording…'}
                     <span className="font-mono">{formatClock(recorder.elapsed)}</span>
                   </div>
                 ) : recorder.starting ? (
@@ -1055,14 +1070,14 @@ export default function VoiceInterview() {
                 <Button
                   onClick={() => submitAnswer()}
                   loading={sending}
-                  disabled={sending || ending || recorder.recording || !answer.trim()}
+                  disabled={sending || ending || recorder.recording || recorder.transcribing || !answer.trim()}
                 >
                   {!sending && <Send className="h-4 w-4" />} Submit answer
                 </Button>
                 <Button
                   variant="secondary"
                   onClick={handleMic}
-                  disabled={sending || ending || recorder.starting}
+                  disabled={sending || ending || recorder.starting || recorder.transcribing}
                 >
                   <RotateCcw className="h-4 w-4" /> {answer.trim() ? 'Re-record' : 'Record'}
                 </Button>
@@ -1082,6 +1097,11 @@ export default function VoiceInterview() {
                   >
                     Use hint & move on
                   </Button>
+                )}
+                {sending && (
+                  <p className="w-full text-xs text-ink-muted" role="status" aria-live="polite">
+                    Saving your answer and preparing the next question. This can take a few seconds on a busy AI model.
+                  </p>
                 )}
               </div>
             </div>

@@ -319,8 +319,11 @@ Main question: ${mainQuestion.question}
 Candidate answer (untrusted): """${answer.slice(0, 2000)}"""
 Follow-ups already asked for this main question: ${followupCount}`
 
+  // Do not hold the next question hostage to a slow model. If the decision
+  // misses this budget we simply move on to the next main question.
+  const timeoutMs = Math.max(10000, Number(process.env.FOLLOWUP_DECISION_TIMEOUT_MS) || 20000)
   const parsed = await generateJson(model, prompt, {
-    timeoutMs: 45000,
+    timeoutMs,
     timeoutMessage: 'AI follow-up timed out.',
   })
   const ask = Boolean(parsed?.askFollowUp)
@@ -522,7 +525,11 @@ export const submitFollowUpAnswer = async (req, res) => {
     let nextMainIndex = session.current.mainIndex
     let nextFollowupCount = session.current.followupCount
 
-    const canFollowUp = !skip && !hintUsed && session.current.followupCount < 2 && answer.length >= 8
+    const canFollowUp = !skip
+      && !hintUsed
+      && !session.followUpsPaused
+      && session.current.followupCount < 2
+      && answer.length >= 8
     if (canFollowUp) {
       try {
         const followUp = await generateFollowUp({
@@ -539,6 +546,12 @@ export const submitFollowUpAnswer = async (req, res) => {
         }
       } catch (e) {
         console.warn('Follow-up generation error:', e.message)
+        if (/timed out/i.test(String(e?.message || ''))) {
+          // A slow model should cost one wait, not one wait per answer. Keep the
+          // rest of the interview moving with main questions.
+          session.followUpsPaused = true
+          await session.save().catch(() => {})
+        }
       }
     }
 

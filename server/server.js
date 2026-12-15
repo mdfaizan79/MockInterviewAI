@@ -20,6 +20,7 @@ import practiceRoutes from './routes/practice.js'
 import jdRoutes       from './routes/jd.js'
 import projectDeepDiveRoutes from './routes/projectDeepDive.js'
 import hrRoutes       from './routes/hr.js'
+import voiceRoutes    from './routes/voice.js'
 import followUpInterviewRoutes from './routes/followUpInterview.js'
 import { attachUser } from './middleware/auth.js'
 
@@ -66,6 +67,7 @@ app.use('/api/practice', practiceRoutes)
 app.use('/api/jd', jdRoutes)
 app.use('/api/project-deepdive', projectDeepDiveRoutes)
 app.use('/api/hr', hrRoutes)
+app.use('/api/voice', voiceRoutes)
 app.use('/api/followup', followUpInterviewRoutes)
 app.use('/api/test',    testRoutes)
 app.use('/api/results', resultsRoutes)

@@ -43,6 +43,9 @@ const followUpInterviewSchema = new mongoose.Schema({
   level: { type: String, default: 'junior' },
   mainQuestionCount: { type: Number, default: 5 },
   status: { type: String, enum: ['in_progress', 'completed'], default: 'in_progress' },
+  // Set when the AI is too slow to decide on a follow-up. The interview keeps
+  // going with main questions instead of making every answer wait again.
+  followUpsPaused: { type: Boolean, default: false },
   mainQuestions: { type: [mainQuestionSchema], default: [] },
   turns: { type: [turnSchema], default: [] },
   current: {
