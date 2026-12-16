@@ -6,6 +6,7 @@ import MegaMenu from './MegaMenu'
 import AiCreditsPill from './AiCreditsPill'
 import NotificationBell from './NotificationBell'
 import ProfileMenu from './ProfileMenu'
+import HelpMenu from './HelpMenu'
 import ThemeToggle from '../ui/ThemeToggle'
 import Kbd from '../ui/Kbd'
 import { cx } from '../ui/cx'
@@ -128,6 +129,7 @@ export default function Navbar({ minimal = false }) {
               <Command className="h-4 w-4" aria-hidden />
             </button>
 
+            <HelpMenu className="hidden sm:block" />
             <AiCreditsPill />
             <NotificationBell className="hidden sm:block" />
             <ThemeToggle size="sm" className="hidden sm:inline-flex" />

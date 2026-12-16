@@ -1,12 +1,84 @@
 import { Link } from 'react-router-dom'
-import { ArrowRight, CheckCircle2, Clock, Lightbulb, ListChecks, Sparkles, Zap } from 'lucide-react'
+import {
+  ArrowRight, CheckCircle2, ChevronLeft, ChevronRight, Clock, Lightbulb,
+  ListChecks, LogIn, Sparkles, Zap,
+} from 'lucide-react'
 import Drawer from '../ui/Drawer'
 import Badge from '../ui/Badge'
 import { featureTone, featureTo, isFeatureAvailable, statusLabel } from '../../lib/features'
 import { cx } from '../ui/cx'
+import { FeatureGuideContent } from '../guest/FeatureGuideDrawer'
 
-export default function FeatureDrawer({ feature, stat, activeItem, dueCount = 0, open, onClose }) {
+export default function FeatureDrawer({
+  feature,
+  stat,
+  activeItem,
+  dueCount = 0,
+  open,
+  onClose,
+  mode = 'dashboard',
+  onLogin,
+  onNext,
+  onPrevious,
+  hasPrevious = false,
+  hasNext = false,
+}) {
   if (!feature) return null
+
+  if (mode === 'guest') {
+    const available = isFeatureAvailable(feature)
+    const badge = statusLabel(feature)
+    return (
+      <Drawer
+        open={open}
+        onClose={onClose}
+        title={feature.name}
+        widthClass="w-[min(94vw,30rem)]"
+        footer={
+          <div className="space-y-2">
+            {available ? (
+              <button
+                type="button"
+                onClick={() => onLogin?.(feature)}
+                className="btn-primary inline-flex min-h-11 w-full items-center justify-center gap-2 px-4 py-3 text-sm font-semibold"
+              >
+                <LogIn className="h-4 w-4" aria-hidden /> Log in to start {feature.name}
+              </button>
+            ) : (
+              <button
+                type="button"
+                disabled
+                className="inline-flex min-h-11 w-full cursor-not-allowed items-center justify-center gap-2 rounded-xl border border-[var(--glass-border)] px-4 py-3 text-sm font-semibold text-ink-muted opacity-65"
+                title={feature.disabledReason || 'Coming soon'}
+              >
+                {feature.disabledReason || 'Coming soon'}
+              </button>
+            )}
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={onPrevious}
+                disabled={!hasPrevious}
+                className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-xl border border-[var(--glass-border)] px-3 py-2 text-xs font-semibold text-ink-muted transition hover:border-violet-400/35 hover:text-ink disabled:cursor-not-allowed disabled:opacity-45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--violet)]"
+              >
+                <ChevronLeft className="h-3.5 w-3.5" aria-hidden /> Previous feature
+              </button>
+              <button
+                type="button"
+                onClick={onNext}
+                disabled={!hasNext}
+                className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-xl border border-[var(--glass-border)] px-3 py-2 text-xs font-semibold text-ink-muted transition hover:border-violet-400/35 hover:text-ink disabled:cursor-not-allowed disabled:opacity-45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--violet)]"
+              >
+                Next feature <ChevronRight className="h-3.5 w-3.5" aria-hidden />
+              </button>
+            </div>
+          </div>
+        }
+      >
+        <FeatureGuideContent feature={feature} />
+      </Drawer>
+    )
+  }
 
   const tone = featureTone(feature)
   const Icon = feature.icon

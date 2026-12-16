@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import GridSpotlight from './GridSpotlight'
 import ScrollProgress from './ScrollProgress'
@@ -7,6 +7,9 @@ import OfflineBanner from './OfflineBanner'
 import BottomTabBar from './BottomTabBar'
 import CommandPalette from '../ui/CommandPalette'
 import { DashboardProvider } from '../../context/DashboardContext'
+import { useAuth } from '../../context/AuthContext'
+
+const FeatureGuideDrawer = lazy(() => import('../guest/FeatureGuideDrawer'))
 
 /**
  * Global, non-visual page shell. It owns the ambient layers, the dashboard data
@@ -15,13 +18,25 @@ import { DashboardProvider } from '../../context/DashboardContext'
  */
 export default function AppShell({ children }) {
   const [paletteOpen, setPaletteOpen] = useState(false)
+  const [guideOpen, setGuideOpen] = useState(false)
   const location = useLocation()
+  const { user } = useAuth()
 
   useEffect(() => {
     const open = () => setPaletteOpen(true)
     window.addEventListener('mockai:palette', open)
     return () => window.removeEventListener('mockai:palette', open)
   }, [])
+
+  useEffect(() => {
+    const openGuide = () => { if (user) setGuideOpen(true) }
+    window.addEventListener('mockai:feature-guide', openGuide)
+    return () => window.removeEventListener('mockai:feature-guide', openGuide)
+  }, [user])
+
+  useEffect(() => {
+    if (!user && guideOpen) setGuideOpen(false)
+  }, [user, guideOpen])
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' })
@@ -43,6 +58,11 @@ export default function AppShell({ children }) {
         <div id="main-content" tabIndex={-1} className="relative z-10 outline-none">{children}</div>
         <BottomTabBar />
         <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} />
+        {user && guideOpen && (
+          <Suspense fallback={null}>
+            <FeatureGuideDrawer open={guideOpen} onClose={() => setGuideOpen(false)} />
+          </Suspense>
+        )}
       </div>
     </DashboardProvider>
   )

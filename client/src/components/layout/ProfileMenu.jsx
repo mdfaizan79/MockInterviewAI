@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
-import { ChevronDown, History, LogOut, Settings, User } from 'lucide-react'
+import { BookOpen, ChevronDown, History, LogOut, Settings, User } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
 import { useDashboardData } from '../../context/DashboardContext'
 import Avatar from '../ui/Avatar'
@@ -94,6 +94,14 @@ export default function ProfileMenu({ className = '', compact = false }) {
             <Link to="/profile#settings" onClick={() => setOpen(false)} className={itemClass} role="menuitem">
               <Settings className="h-4 w-4 text-ink-muted" aria-hidden /> Settings
             </Link>
+            <button
+              type="button"
+              onClick={() => { setOpen(false); window.dispatchEvent(new CustomEvent('mockai:feature-guide')) }}
+              className={cx(itemClass, 'w-full text-left')}
+              role="menuitem"
+            >
+              <BookOpen className="h-4 w-4 text-violet-300" aria-hidden /> Feature guide
+            </button>
             <div className="my-1.5 h-px bg-[var(--glass-border)]" />
             <button type="button" onClick={handleLogout} className={cx(itemClass, 'w-full text-rose-300 hover:text-rose-200')} role="menuitem">
               <LogOut className="h-4 w-4" aria-hidden /> Logout

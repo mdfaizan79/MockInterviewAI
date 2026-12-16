@@ -3,10 +3,12 @@ import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'r
 import { motion, useReducedMotion } from 'framer-motion'
 import ErrorBoundary from './components/ErrorBoundary'
 import ProtectedRoute from './components/ProtectedRoute'
-import { AuthProvider } from './context/AuthContext'
+import { AuthProvider, useAuth } from './context/AuthContext'
 import { ToastProvider } from './components/ui/Toast'
 import { RouteSkeleton } from './components/ui/Skeleton'
 import AppShell from './components/layout/AppShell'
+import useSession from './hooks/useSession'
+import { getFeature, hubFeatures } from './lib/features'
 
 const Landing = lazy(() => import('./pages/Landing'))
 const Upload = lazy(() => import('./pages/Upload'))
@@ -23,6 +25,7 @@ const HRRound = lazy(() => import('./pages/HRRound'))
 const VoiceInterview = lazy(() => import('./pages/VoiceInterview'))
 const FollowUpInterview = lazy(() => import('./pages/FollowUpInterview'))
 const Dashboard = lazy(() => import('./pages/Dashboard'))
+const GuestDashboard = lazy(() => import('./pages/GuestDashboard'))
 const NotFound = lazy(() => import('./pages/NotFound'))
 const DesignSystem = lazy(() => import('./pages/DesignSystem'))
 const Maintenance = lazy(() => import('./pages/Maintenance'))
@@ -35,8 +38,9 @@ const prefetchRoutes = {
   followup: () => import('./pages/FollowUpInterview'),
 }
 
-function useRoutePrefetch() {
+function useRoutePrefetch(enabled) {
   useEffect(() => {
+    if (!enabled) return undefined
     let cancelled = false
     const run = () => {
       if (cancelled) return
@@ -58,14 +62,31 @@ function useRoutePrefetch() {
       cancelled = true
       window.clearTimeout(id)
     }
-  }, [])
+  }, [enabled])
+}
+
+function HomeRoute() {
+  const location = useLocation()
+  const match = location.hash.match(/^#feature-([a-z0-9-]+)$/)
+  const feature = match ? getFeature(match[1]) : null
+  if (feature && hubFeatures().some(item => item.id === feature.id)) {
+    return <Navigate to={`/dashboard${location.search}${location.hash}`} replace />
+  }
+  return <Landing />
+}
+
+function DashboardRoute() {
+  const { loading, isAuthenticated } = useSession()
+  if (loading) return <RouteSkeleton />
+  return isAuthenticated ? <Dashboard /> : <GuestDashboard />
 }
 
 function AnimatedRoutes() {
   const location = useLocation()
   const reduceMotion = useReducedMotion()
+  const { user, loading } = useAuth()
   const isTest = location.pathname.startsWith('/test/')
-  useRoutePrefetch()
+  useRoutePrefetch(!loading && Boolean(user))
 
   return (
     <motion.div
@@ -75,9 +96,9 @@ function AnimatedRoutes() {
       transition={{ duration: reduceMotion ? 0 : 0.38, ease: [0.16, 1, 0.3, 1] }}
     >
       <Routes location={location}>
-        <Route path="/" element={<Landing />} />
+        <Route path="/" element={<HomeRoute />} />
         <Route path="/login" element={<Login />} />
-        <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
+        <Route path="/dashboard" element={<DashboardRoute />} />
         <Route path="/upload" element={<ProtectedRoute><Upload /></ProtectedRoute>} />
         <Route path="/ats" element={<ProtectedRoute><ATSChecker /></ProtectedRoute>} />
         <Route path="/test/:sessionId" element={<ProtectedRoute><Test /></ProtectedRoute>} />

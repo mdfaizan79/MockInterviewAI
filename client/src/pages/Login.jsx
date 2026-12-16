@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import {
-  ArrowLeft, ArrowRight, Check, Compass, KeyRound, Mail, ShieldCheck,
+  ArrowLeft, ArrowRight, Check, KeyRound, Mail, ShieldCheck,
   Smartphone, Sparkles, User, AlertCircle,
 } from 'lucide-react'
 import AppHeader from '../components/AppHeader'
@@ -20,6 +20,7 @@ import { useAuth } from '../context/AuthContext'
 import { messageFrom } from '../services/api'
 import { COUNTRY_CODES } from '../lib/constants'
 import { formatClock } from '../lib/formatters'
+import { sanitizeReturnTo } from '../lib/features'
 
 const isEmailValue = (value) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)
 
@@ -32,8 +33,7 @@ export default function Login() {
 
   const params = new URLSearchParams(location.search)
   const nextParam = params.get('next')
-  const safeNext = nextParam && nextParam.startsWith('/') && !nextParam.startsWith('//') ? nextParam : null
-  const from = location.state?.from || safeNext || '/profile'
+  const from = sanitizeReturnTo(location.state?.from || nextParam, '/profile')
 
   const [step, setStep] = useState('identifier')
   const [channel, setChannel] = useState('email')
@@ -237,22 +237,7 @@ export default function Login() {
                     {busy ? 'Sending code…' : 'Send me a code'}
                   </Button>
 
-                  <div className="relative py-1 text-center">
-                    <span className="absolute inset-x-0 top-1/2 h-px bg-[var(--glass-border)]" />
-                    <span className="relative bg-[rgba(11,16,30,.9)] px-3 text-[10px] font-semibold uppercase tracking-[0.16em] text-ink-muted">or</span>
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() => {
-                      toast.push('Guest mode is browse-only. Sign in to upload a resume and run an interview.', { tone: 'info', title: 'About guest access' })
-                      navigate('/')
-                    }}
-                    className="flex w-full items-center justify-center gap-2 rounded-xl border border-[var(--glass-border)] bg-white/[0.03] px-4 py-2.5 text-sm font-semibold text-ink-muted transition hover:border-violet-400/35 hover:text-ink"
-                  >
-                    <Compass className="h-4 w-4" /> Continue as guest
-                  </button>
-                  <p className="text-center text-[11px] leading-relaxed text-ink-muted">Sign-in is required to upload resumes, take tests and view saved results.</p>
+                  <p className="text-center text-[11px] leading-relaxed text-ink-muted">Sign-in is required to upload resumes, take tests and view saved results. You can read the feature guide without an account.</p>
                 </motion.form>
               ) : (
                 <motion.div
