@@ -9,6 +9,14 @@ export default defineConfig({
       '/api': { target: 'http://localhost:5001', changeOrigin: true },
     },
   },
+  // `vite preview` serves the production build; keep the API proxy so the
+  // built app can be exercised against the local server during QA.
+  preview: {
+    port: 4173,
+    proxy: {
+      '/api': { target: 'http://localhost:5001', changeOrigin: true },
+    },
+  },
   build: {
     rollupOptions: {
       output: {

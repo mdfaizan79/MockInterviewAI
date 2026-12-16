@@ -122,6 +122,41 @@
       "detail": ""
     },
     {
+      "name": "notification bell opens a menu",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Escape closes notifications",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "profile menu lists Profile/History/Settings/Logout",
+      "ok": true,
+      "detail": "[\" Profile\",\" History\",\" Settings\",\" Logout\"]"
+    },
+    {
+      "name": "category filter narrows hub to Practice",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "ArrowDown opens mega-menu and focuses first item",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "ArrowDown moves focus to the next item",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Escape returns focus to Interviews trigger",
+      "ok": true,
+      "detail": ""
+    },
+    {
       "name": "mega-menu shows 8 items",
       "ok": true,
       "detail": ""
@@ -172,9 +207,9 @@
       "detail": ""
     },
     {
-      "name": "discard control present",
-      "ok": false,
-      "detail": "no discard button"
+      "name": "discard removes an active item",
+      "ok": true,
+      "detail": "Discard React + TypeScript"
     },
     {
       "name": "1440/light no horizontal overflow",

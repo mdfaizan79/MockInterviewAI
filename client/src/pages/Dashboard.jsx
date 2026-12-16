@@ -184,7 +184,7 @@ export default function Dashboard() {
         </span>
       </motion.div>
 
-      <main className="page-shell pb-24 pt-5 sm:pt-7">
+      <main className="page-shell pb-24 pt-5 sm:pb-16 sm:pt-7">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-violet-400/25 bg-violet-400/[0.08] px-3 py-1.5 text-[11px] font-semibold text-violet-200">
