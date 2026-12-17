@@ -1,6 +1,6 @@
 {
   "base": "http://localhost:4173",
-  "startedAt": "2026-12-16T17:17:50.638Z",
+  "startedAt": "2026-12-17T00:45:10.080Z",
   "checks": [
     {
       "name": "signed-in /api/dashboard API request succeeds",
@@ -25,7 +25,7 @@
     {
       "name": "signed-in view renders Dashboard, not guest guide",
       "ok": true,
-      "detail": "Skip to content MockAI INTERVIEW STUDIO Dashboard Interviews Practice History Profile Search ⌘ K 23 of 30 AI actions left today 4 🦊 Asha Pull to refresh Dashboard 2026-12-16 IST Updated just now Refresh YOUR STUDIO 5-DAY STREAK Best 5 days Good night, Asha. Ready for one focused"
+      "detail": "Skip to content MockAI INTERVIEW STUDIO Dashboard Interviews Practice History Profile Search ⌘ K 50 of 50 AI actions left today 4 🦊 Asha Pull to refresh Dashboard 2026-12-17 IST Updated just now Refresh YOUR STUDIO 5-DAY STREAK Best 5 days Good morning, Asha. Small steps compoun"
     },
     {
       "name": "signed-in hub renders 8 feature cards with detail controls",
@@ -220,7 +220,7 @@
   "screenshots": [
     "logged-in-dashboard.png"
   ],
-  "finishedAt": "2026-12-16T17:17:57.456Z",
+  "finishedAt": "2026-12-17T00:45:17.189Z",
   "summary": {
     "total": 33,
     "passed": 33,

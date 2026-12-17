@@ -1,6 +1,6 @@
 {
   "base": "http://localhost:4173",
-  "startedAt": "2026-12-16T17:14:42.052Z",
+  "startedAt": "2026-12-17T00:45:20.847Z",
   "checks": [
     {
       "name": "delayed guest auth shows RouteSkeleton while session resolves",
@@ -152,7 +152,7 @@
       "name": "slow 3G guest guide renders hero within 30s",
       "ok": true,
       "detail": {
-        "heroMs": 4761
+        "heroMs": 3057
       }
     },
     {
@@ -162,13 +162,13 @@
         "heroVisible": true,
         "cards": 8,
         "radar": true,
-        "bodyLength": 9055
+        "bodyLength": 9016
       }
     },
     {
       "name": "slow 3G guest page renders full guide content",
       "ok": true,
-      "detail": 9055
+      "detail": 9016
     },
     {
       "name": "slow 3G guest page only calls GET /api/auth/me",
@@ -263,7 +263,7 @@
         "pathname": "/hr-round",
         "marker": "keep-login-page",
         "guestHero": false,
-        "bodyStart": "Skip to content MockAI INTERVIEW STUDIO Dashboard Interviews Practice History Profile Search ⌘ K 50 of 50 AI actions left today 1 🎯 QA HR i"
+        "bodyStart": "Skip to content MockAI INTERVIEW STUDIO Dashboard Interviews Practice History Profile Search ⌘ K 50 of 50 AI actions left today 1 🦊 QA HR i"
       }
     },
     {
@@ -277,7 +277,7 @@
     {
       "name": "/login?next=/hr-round renders the HR Round page",
       "ok": true,
-      "detail": "Skip to content MockAI INTERVIEW STUDIO Dashboard Interviews Practice History Profile Search ⌘ K 50 of 50 AI actions left today 1 🎯 QA HR i"
+      "detail": "Skip to content MockAI INTERVIEW STUDIO Dashboard Interviews Practice History Profile Search ⌘ K 50 of 50 AI actions left today 1 🦊 QA HR i"
     },
     {
       "name": "/login?next= safe same-origin feature path: zero console/page errors",
@@ -304,7 +304,7 @@
         "pathname": "/dashboard",
         "marker": "keep-login-page",
         "guestHero": false,
-        "bodyStart": "Skip to content MockAI INTERVIEW STUDIO Dashboard Interviews Practice History Profile Search ⌘ K 50 of 50 AI actions left today 1 👩‍💻 QA P"
+        "bodyStart": "Skip to content MockAI INTERVIEW STUDIO Dashboard Interviews Practice History Profile Search ⌘ K 50 of 50 AI actions left today 1 🎯 QA Pull"
       }
     },
     {
@@ -318,7 +318,7 @@
     {
       "name": "/login?next= external URL fallback renders signed-in Dashboard fallback",
       "ok": true,
-      "detail": "Skip to content MockAI INTERVIEW STUDIO Dashboard Interviews Practice History Profile Search ⌘ K 50 of 50 AI actions left today 1 👩‍💻 QA P"
+      "detail": "Skip to content MockAI INTERVIEW STUDIO Dashboard Interviews Practice History Profile Search ⌘ K 50 of 50 AI actions left today 1 🎯 QA Pull"
     },
     {
       "name": "/login?next= external URL fallback: zero console/page errors",
@@ -386,7 +386,7 @@
         "pathname": "/dashboard",
         "marker": "keep-login-page",
         "guestHero": false,
-        "bodyStart": "Skip to content MockAI INTERVIEW STUDIO Dashboard Interviews Practice History Profile Search ⌘ K 50 of 50 AI actions left today 1 🚀 QA Pull"
+        "bodyStart": "Skip to content MockAI INTERVIEW STUDIO Dashboard Interviews Practice History Profile Search ⌘ K 50 of 50 AI actions left today 1 🌟 QA Pull"
       }
     },
     {
@@ -400,7 +400,7 @@
     {
       "name": "/login?next= javascript URL fallback renders signed-in Dashboard fallback",
       "ok": true,
-      "detail": "Skip to content MockAI INTERVIEW STUDIO Dashboard Interviews Practice History Profile Search ⌘ K 50 of 50 AI actions left today 1 🚀 QA Pull"
+      "detail": "Skip to content MockAI INTERVIEW STUDIO Dashboard Interviews Practice History Profile Search ⌘ K 50 of 50 AI actions left today 1 🌟 QA Pull"
     },
     {
       "name": "/login?next= javascript URL fallback: zero console/page errors",
@@ -461,7 +461,7 @@
   "externalRequests": [
     {
       "bucket": "delayed-guest",
-      "url": "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap",
+      "url": "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=optional",
       "resourceType": "stylesheet"
     },
     {
@@ -481,7 +481,7 @@
     },
     {
       "bucket": "delayed-auth",
-      "url": "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap",
+      "url": "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=optional",
       "resourceType": "stylesheet"
     },
     {
@@ -501,7 +501,7 @@
     },
     {
       "bucket": "slow-3g",
-      "url": "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap",
+      "url": "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=optional",
       "resourceType": "stylesheet"
     },
     {
@@ -521,17 +521,17 @@
     },
     {
       "bucket": "offline-guest",
-      "url": "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap",
+      "url": "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=optional",
       "resourceType": "stylesheet"
     },
     {
       "bucket": "offline-guest",
-      "url": "https://fonts.gstatic.com/s/inter/v21/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1ZL7W0Q5nw.woff2",
+      "url": "https://fonts.gstatic.com/s/sora/v17/xMQ9uFFYT72X5wkB_18qmnndmSdSnh2BAfO5mnuyOo1lfiQwV6-xo6eeIw.woff2",
       "resourceType": "font"
     },
     {
       "bucket": "offline-guest",
-      "url": "https://fonts.gstatic.com/s/sora/v17/xMQ9uFFYT72X5wkB_18qmnndmSdSnh2BAfO5mnuyOo1lfiQwV6-xo6eeIw.woff2",
+      "url": "https://fonts.gstatic.com/s/inter/v21/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1ZL7W0Q5nw.woff2",
       "resourceType": "font"
     },
     {
@@ -541,17 +541,17 @@
     },
     {
       "bucket": "offline-auth",
-      "url": "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap",
+      "url": "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=optional",
       "resourceType": "stylesheet"
     },
     {
       "bucket": "offline-auth",
-      "url": "https://fonts.gstatic.com/s/inter/v21/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1ZL7W0Q5nw.woff2",
+      "url": "https://fonts.gstatic.com/s/sora/v17/xMQ9uFFYT72X5wkB_18qmnndmSdSnh2BAfO5mnuyOo1lfiQwV6-xo6eeIw.woff2",
       "resourceType": "font"
     },
     {
       "bucket": "offline-auth",
-      "url": "https://fonts.gstatic.com/s/sora/v17/xMQ9uFFYT72X5wkB_18qmnndmSdSnh2BAfO5mnuyOo1lfiQwV6-xo6eeIw.woff2",
+      "url": "https://fonts.gstatic.com/s/inter/v21/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1ZL7W0Q5nw.woff2",
       "resourceType": "font"
     },
     {
@@ -561,17 +561,17 @@
     },
     {
       "bucket": "login-next-0",
-      "url": "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap",
+      "url": "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=optional",
       "resourceType": "stylesheet"
     },
     {
       "bucket": "login-next-0",
-      "url": "https://fonts.gstatic.com/s/inter/v21/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1ZL7W0Q5nw.woff2",
+      "url": "https://fonts.gstatic.com/s/sora/v17/xMQ9uFFYT72X5wkB_18qmnndmSdSnh2BAfO5mnuyOo1lfiQwV6-xo6eeIw.woff2",
       "resourceType": "font"
     },
     {
       "bucket": "login-next-0",
-      "url": "https://fonts.gstatic.com/s/sora/v17/xMQ9uFFYT72X5wkB_18qmnndmSdSnh2BAfO5mnuyOo1lfiQwV6-xo6eeIw.woff2",
+      "url": "https://fonts.gstatic.com/s/inter/v21/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1ZL7W0Q5nw.woff2",
       "resourceType": "font"
     },
     {
@@ -581,17 +581,17 @@
     },
     {
       "bucket": "login-next-1",
-      "url": "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap",
+      "url": "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=optional",
       "resourceType": "stylesheet"
     },
     {
       "bucket": "login-next-1",
-      "url": "https://fonts.gstatic.com/s/inter/v21/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1ZL7W0Q5nw.woff2",
+      "url": "https://fonts.gstatic.com/s/sora/v17/xMQ9uFFYT72X5wkB_18qmnndmSdSnh2BAfO5mnuyOo1lfiQwV6-xo6eeIw.woff2",
       "resourceType": "font"
     },
     {
       "bucket": "login-next-1",
-      "url": "https://fonts.gstatic.com/s/sora/v17/xMQ9uFFYT72X5wkB_18qmnndmSdSnh2BAfO5mnuyOo1lfiQwV6-xo6eeIw.woff2",
+      "url": "https://fonts.gstatic.com/s/inter/v21/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1ZL7W0Q5nw.woff2",
       "resourceType": "font"
     },
     {
@@ -601,17 +601,17 @@
     },
     {
       "bucket": "login-next-2",
-      "url": "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap",
+      "url": "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=optional",
       "resourceType": "stylesheet"
     },
     {
       "bucket": "login-next-2",
-      "url": "https://fonts.gstatic.com/s/inter/v21/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1ZL7W0Q5nw.woff2",
+      "url": "https://fonts.gstatic.com/s/sora/v17/xMQ9uFFYT72X5wkB_18qmnndmSdSnh2BAfO5mnuyOo1lfiQwV6-xo6eeIw.woff2",
       "resourceType": "font"
     },
     {
       "bucket": "login-next-2",
-      "url": "https://fonts.gstatic.com/s/sora/v17/xMQ9uFFYT72X5wkB_18qmnndmSdSnh2BAfO5mnuyOo1lfiQwV6-xo6eeIw.woff2",
+      "url": "https://fonts.gstatic.com/s/inter/v21/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1ZL7W0Q5nw.woff2",
       "resourceType": "font"
     },
     {
@@ -621,17 +621,17 @@
     },
     {
       "bucket": "login-next-3",
-      "url": "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap",
+      "url": "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=optional",
       "resourceType": "stylesheet"
     },
     {
       "bucket": "login-next-3",
-      "url": "https://fonts.gstatic.com/s/inter/v21/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1ZL7W0Q5nw.woff2",
+      "url": "https://fonts.gstatic.com/s/sora/v17/xMQ9uFFYT72X5wkB_18qmnndmSdSnh2BAfO5mnuyOo1lfiQwV6-xo6eeIw.woff2",
       "resourceType": "font"
     },
     {
       "bucket": "login-next-3",
-      "url": "https://fonts.gstatic.com/s/sora/v17/xMQ9uFFYT72X5wkB_18qmnndmSdSnh2BAfO5mnuyOo1lfiQwV6-xo6eeIw.woff2",
+      "url": "https://fonts.gstatic.com/s/inter/v21/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1ZL7W0Q5nw.woff2",
       "resourceType": "font"
     },
     {
@@ -645,7 +645,7 @@
     "resilience-slow3g-guest.png",
     "resilience-offline-banner.png"
   ],
-  "finishedAt": "2026-12-16T17:15:23.160Z",
+  "finishedAt": "2026-12-17T00:45:58.957Z",
   "summary": {
     "total": 45,
     "passed": 45,

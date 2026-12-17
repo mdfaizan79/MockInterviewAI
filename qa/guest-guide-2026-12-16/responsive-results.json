@@ -1,6 +1,6 @@
 {
-  "base": "http://localhost:5173",
-  "startedAt": "2026-12-16T17:06:58.129Z",
+  "base": "http://localhost:4173",
+  "startedAt": "2026-12-17T00:46:10.852Z",
   "checks": [
     {
       "name": "[360-dark] theme class applied (dark)",
@@ -198,7 +198,6 @@
       "name": "[360-dark] only GET /api/auth/me API requests",
       "ok": true,
       "detail": [
-        "GET /api/auth/me",
         "GET /api/auth/me"
       ]
     },
@@ -370,7 +369,6 @@
       "name": "[360-light] only GET /api/auth/me API requests",
       "ok": true,
       "detail": [
-        "GET /api/auth/me",
         "GET /api/auth/me"
       ]
     },
@@ -519,12 +517,12 @@
         {
           "text": "Get started free",
           "height": 54,
-          "width": 232
+          "width": 230
         },
         {
           "text": "Explore features",
           "height": 54,
-          "width": 185
+          "width": 182
         }
       ]
     },
@@ -542,7 +540,6 @@
       "name": "[768-dark] only GET /api/auth/me API requests",
       "ok": true,
       "detail": [
-        "GET /api/auth/me",
         "GET /api/auth/me"
       ]
     },
@@ -691,12 +688,12 @@
         {
           "text": "Get started free",
           "height": 54,
-          "width": 232
+          "width": 230
         },
         {
           "text": "Explore features",
           "height": 54,
-          "width": 185
+          "width": 182
         }
       ]
     },
@@ -714,7 +711,6 @@
       "name": "[768-light] only GET /api/auth/me API requests",
       "ok": true,
       "detail": [
-        "GET /api/auth/me",
         "GET /api/auth/me"
       ]
     },
@@ -818,7 +814,6 @@
       "name": "[1024-dark] only GET /api/auth/me API requests",
       "ok": true,
       "detail": [
-        "GET /api/auth/me",
         "GET /api/auth/me"
       ]
     },
@@ -922,7 +917,6 @@
       "name": "[1024-light] only GET /api/auth/me API requests",
       "ok": true,
       "detail": [
-        "GET /api/auth/me",
         "GET /api/auth/me"
       ]
     },
@@ -1026,7 +1020,6 @@
       "name": "[1440-dark] only GET /api/auth/me API requests",
       "ok": true,
       "detail": [
-        "GET /api/auth/me",
         "GET /api/auth/me"
       ]
     },
@@ -1130,7 +1123,6 @@
       "name": "[1440-light] only GET /api/auth/me API requests",
       "ok": true,
       "detail": [
-        "GET /api/auth/me",
         "GET /api/auth/me"
       ]
     }
@@ -1189,39 +1181,31 @@
   "pageErrors": [],
   "apiRequests": {
     "360-dark": [
-      "GET /api/auth/me",
       "GET /api/auth/me"
     ],
     "360-light": [
-      "GET /api/auth/me",
       "GET /api/auth/me"
     ],
     "768-dark": [
-      "GET /api/auth/me",
       "GET /api/auth/me"
     ],
     "768-light": [
-      "GET /api/auth/me",
       "GET /api/auth/me"
     ],
     "1024-dark": [
-      "GET /api/auth/me",
       "GET /api/auth/me"
     ],
     "1024-light": [
-      "GET /api/auth/me",
       "GET /api/auth/me"
     ],
     "1440-dark": [
-      "GET /api/auth/me",
       "GET /api/auth/me"
     ],
     "1440-light": [
-      "GET /api/auth/me",
       "GET /api/auth/me"
     ]
   },
-  "finishedAt": "2026-12-16T17:09:28.303Z",
+  "finishedAt": "2026-12-17T00:47:25.127Z",
   "summary": {
     "total": 92,
     "passed": 92,
