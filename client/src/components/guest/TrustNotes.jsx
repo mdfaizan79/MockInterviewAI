@@ -7,7 +7,7 @@ const CARDS = [
     tag: 'Privacy',
     icon: Lock,
     title: 'Your data stays yours',
-    body: 'Your resume, answers, reports and profile are tied to your account and scoped to you. This public guide is static and loads no personal data. You can delete your saved resume or account from Profile.',
+    body: 'Your resume, answers, reports and profile are tied to your account and scoped to you. This public guide is static and loads no personal data. You can delete your saved resume or your account from Profile; deleting your account removes your saved data.',
     tone: 'border-violet-400/20 bg-violet-400/[0.04] text-violet-200',
   },
   {
@@ -15,7 +15,7 @@ const CARDS = [
     tag: 'Audio',
     icon: Mic,
     title: 'No audio stored',
-    body: "Voice Interview audio is processed for transcription and is not stored by MockAI. In some browsers speech recognition is processed by the browser's speech service. You can review and edit the transcript before submitting, and typing is always available as a fallback.",
+    body: "Voice Interview audio is processed for transcription and is not stored by MockAI. Some browsers process speech with their own speech service; if browser recognition is unavailable, the recording is sent to MockAI and transcribed with Google Gemini without being saved. You can review and edit the transcript before submitting, and typing is always available as a fallback.",
     tone: 'border-cyan-400/20 bg-cyan-400/[0.04] text-cyan-200',
   },
   {
@@ -48,7 +48,7 @@ export default function TrustNotes() {
           return (
             <article key={card.id} className={`rounded-3xl border p-5 ${card.tone}`}>
               <div className="flex items-center justify-between gap-3">
-                <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-current/20 bg-white/[0.04]">
+                <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--glass-border)] bg-white/[0.04]">
                   <Icon className="h-5 w-5" aria-hidden />
                 </span>
                 <Badge tone="neutral">{card.tag}</Badge>
@@ -63,7 +63,7 @@ export default function TrustNotes() {
       <div className="mt-3 flex flex-col gap-2 rounded-2xl border border-[var(--glass-border)] bg-white/[0.02] px-4 py-3 text-xs text-ink-muted sm:flex-row sm:items-center sm:justify-between">
         <span className="inline-flex items-start gap-2">
           <Clock className="mt-0.5 h-3.5 w-3.5 shrink-0 text-cyan-300" aria-hidden />
-          AI actions are limited per account each day and reset at midnight India Standard Time (Asia/Kolkata). The remaining quota is shown once you sign in.
+          The daily AI quota applies to AI Follow-up Interview and Voice transcription requests and resets at midnight India Standard Time (Asia/Kolkata). The remaining quota is shown once you sign in.
         </span>
         <span className="inline-flex shrink-0 items-center gap-1.5 font-semibold text-ink">
           <ShieldCheck className="h-3.5 w-3.5 text-lime-300" aria-hidden /> Safety notes

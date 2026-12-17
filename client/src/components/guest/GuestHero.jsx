@@ -1,11 +1,11 @@
 import { lazy, Suspense } from 'react'
-import { Link } from 'react-router-dom'
 import { ArrowRight, FileText, Lock, Mic, Sparkles } from 'lucide-react'
 import Button from '../ui/Button'
 import NeuralFallback from '../three/NeuralFallback'
 import AuroraBackdrop from '../layout/AuroraBackdrop'
 import { useInView } from '../../hooks/useInView'
 import { useReducedMotion } from '../../hooks/useReducedMotion'
+import { useGPUTier } from '../../hooks/useGPUTier'
 
 const HeroScene = lazy(() => import('../three/HeroScene'))
 
@@ -19,7 +19,9 @@ const TRUST_BADGES = [
 /** Public hero for logged-out /dashboard visitors. Static copy only. */
 export default function GuestHero({ onLogin }) {
   const reduce = useReducedMotion()
+  const { canRender3D } = useGPUTier()
   const [artRef, inView] = useInView({ threshold: 0.05 })
+  const showScene = !reduce && inView && canRender3D
 
   const scrollToFeatures = (event) => {
     event.preventDefault()
@@ -87,7 +89,7 @@ export default function GuestHero({ onLogin }) {
 
         <div className="relative mx-auto h-[300px] w-full max-w-xl sm:h-[400px] lg:h-[480px]">
           <div ref={artRef} className="h-full w-full">
-            {!reduce && inView ? (
+            {showScene ? (
               <Suspense fallback={<NeuralFallback />}>
                 <HeroScene className="h-full w-full" />
               </Suspense>

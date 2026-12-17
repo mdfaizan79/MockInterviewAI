@@ -191,7 +191,7 @@ export default function FollowUpInterview() {
               <div className="space-y-4 text-sm text-slate-600 dark:text-slate-400">
                 {[
                   ['One question at a time', 'You answer in chat. The AI may ask up to 2 follow-ups based on what you said.'],
-                  ['Stuck? Get a hint', 'You can ask for one hint and move on. Answers are not revealed during the interview.'],
+                  ['Stuck? Get a hint', 'If stuck, get a hint without revealing the answer. Use it and move on when you are ready.'],
                   ['Resume anytime', 'Every turn is saved. Refreshing the page resumes where you left off.'],
                   ['Final report', 'Get accuracy, depth, clarity (out of 10), per-question feedback, better sample answers, and topics to study.'],
                 ].map(([t,d]) => (

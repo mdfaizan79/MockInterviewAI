@@ -1,0 +1,229 @@
+{
+  "base": "http://localhost:4173",
+  "startedAt": "2026-12-16T17:17:50.638Z",
+  "checks": [
+    {
+      "name": "signed-in /api/dashboard API request succeeds",
+      "ok": true,
+      "detail": 200
+    },
+    {
+      "name": "signed-in /dashboard keeps Dashboard route",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "signed-in title is Dashboard — MockAI",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "signed-in description meta is Dashboard copy",
+      "ok": true,
+      "detail": "Track your interview practice, scores, due reviews and recommended next steps in MockAI."
+    },
+    {
+      "name": "signed-in view renders Dashboard, not guest guide",
+      "ok": true,
+      "detail": "Skip to content MockAI INTERVIEW STUDIO Dashboard Interviews Practice History Profile Search ⌘ K 23 of 30 AI actions left today 4 🦊 Asha Pull to refresh Dashboard 2026-12-16 IST Updated just now Refresh YOUR STUDIO 5-DAY STREAK Best 5 days Good night, Asha. Ready for one focused"
+    },
+    {
+      "name": "signed-in hub renders 8 feature cards with detail controls",
+      "ok": true,
+      "detail": 8
+    },
+    {
+      "name": "signed-in Dashboard removes guest FAQ JSON-LD",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "signed-in header includes Help menu trigger",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Help menu includes Feature guide item",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Help → Feature guide opens shared guide drawer",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "logged-in guide drawer lists all 8 hub topics",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "guide drawer opens on first feature by default",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "guide drawer shows Technical Test guide content",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "clicking HR Round topic keeps selection and shows HR guide (no reset)",
+      "ok": true,
+      "detail": {
+        "selected": [
+          "HR Round"
+        ],
+        "hrWhat": "What it isA behavioural practice round for the questions that shape culture fit and motivation. Choose fresher or experienced and a target role, answer realistic HR questions, get scores on structure, relevance, clarity and length plus STAR notes on experience prompts, and review an AI-suggested improved answer. Retry to compare attempts on the page during your session.",
+        "techWhat": false,
+        "openHref": "Open HR Round"
+      }
+    },
+    {
+      "name": "logged-in guide drawer links to the selected feature route",
+      "ok": true,
+      "detail": "Open HR Round"
+    },
+    {
+      "name": "second topic switch to Voice Interview sticks",
+      "ok": true,
+      "detail": {
+        "selected": [
+          "Voice Interview"
+        ],
+        "voiceWhat": "What it isA spoken interview round where you listen to a question, record your answer and review the transcript before submitting. It gives feedback on accuracy, depth, clarity, speaking pace and filler words."
+      }
+    },
+    {
+      "name": "logged-in guide drawer traps Tab focus inside",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "logged-in guide drawer closes with Escape",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Profile menu includes Feature guide item",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Profile menu Feature guide opens shared drawer",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "logged-in palette includes all 10 configured features",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "logged-in palette includes Help → Open feature guide command",
+      "ok": true,
+      "detail": [
+        "Navigate",
+        "Features",
+        "Recent reports",
+        "Preferences",
+        "Actions",
+        "Help"
+      ]
+    },
+    {
+      "name": "logged-in palette search surfaces feature guide command",
+      "ok": true,
+      "detail": [
+        "command-feature-guide"
+      ]
+    },
+    {
+      "name": "logged-in palette command opens shared Feature guide drawer",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "logged-in /dashboard#feature-hr-round opens guide drawer",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "logged-in deep link selects HR Round topic and content",
+      "ok": true,
+      "detail": {
+        "selected": [
+          "HR Round"
+        ],
+        "hrWhat": "What it isA behavioural practice round for the questions that shape culture fit and motivation. Choose fresher or experienced and a target role, answer realistic HR questions, get scores on structure, relevance, clarity and length plus STAR notes on experience prompts, and review an AI-suggested improved answer. Retry to compare attempts on the page during your session.",
+        "openHref": "Open HR Round"
+      }
+    },
+    {
+      "name": "logged-in deep link keeps hash while drawer open",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "closing logged-in deep-link drawer clears hash and stays on Dashboard",
+      "ok": true,
+      "detail": {
+        "hash": "",
+        "href": "http://localhost:4173/dashboard",
+        "path": "/dashboard",
+        "drawer": false,
+        "guestHero": false,
+        "hasDashboardBadge": true
+      }
+    },
+    {
+      "name": "logged-in /#feature-ai-followup redirects to /dashboard",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "logged-in root deep link opens AI Follow-up guide topic",
+      "ok": true,
+      "detail": {
+        "selected": [
+          "AI Follow-up Interview"
+        ],
+        "hasGuide": true
+      }
+    },
+    {
+      "name": "signed-in Dashboard does not contain guest guide sections or guest-only CTA copy",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "signed-in session produced zero console errors",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "signed-in session produced zero uncaught page errors",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "consoleErrors": [],
+  "pageErrors": [],
+  "apiRequests": {
+    "dashboard": [
+      "GET /api/auth/me",
+      "GET /api/dashboard",
+      "GET /api/auth/me",
+      "GET /api/dashboard"
+    ]
+  },
+  "screenshots": [
+    "logged-in-dashboard.png"
+  ],
+  "finishedAt": "2026-12-16T17:17:57.456Z",
+  "summary": {
+    "total": 33,
+    "passed": 33,
+    "failed": 0
+  }
+}

@@ -38,14 +38,23 @@ export default function GuestHeader({ onLogin, onFeature }) {
   const triggerRef = useRef(null)
   const itemRefs = useRef([])
   const openedByKeyboard = useRef(false)
+  const openedByHover = useRef(false)
+
+  useEffect(() => {
+    if (!featuresOpen) openedByHover.current = false
+  }, [featuresOpen])
 
   useEffect(() => {
     if (!featuresOpen) return undefined
     const onPointer = (event) => {
-      if (!wrapRef.current?.contains(event.target)) setFeaturesOpen(false)
+      if (!wrapRef.current?.contains(event.target)) {
+        openedByHover.current = false
+        setFeaturesOpen(false)
+      }
     }
     const onKey = (event) => {
       if (event.key === 'Escape') {
+        openedByHover.current = false
         setFeaturesOpen(false)
         triggerRef.current?.focus()
       }
@@ -85,8 +94,20 @@ export default function GuestHeader({ onLogin, onFeature }) {
     if (['ArrowDown', 'Enter', ' '].includes(event.key)) {
       event.preventDefault()
       openedByKeyboard.current = true
+      openedByHover.current = false
       setFeaturesOpen(true)
     }
+  }
+
+  // A mouse click arrives after mouseenter already opened the menu. Treat that
+  // first click as "stay open" instead of toggling straight back to closed.
+  const onTriggerClick = () => {
+    if (openedByHover.current) {
+      openedByHover.current = false
+      setFeaturesOpen(true)
+      return
+    }
+    setFeaturesOpen(value => !value)
   }
 
   const onMenuKeyDown = (event) => {
@@ -130,7 +151,7 @@ export default function GuestHeader({ onLogin, onFeature }) {
           <div className="flex min-h-[var(--nav-height)] items-center gap-2 rounded-2xl border border-[var(--glass-border)] bg-[color:var(--glass-bg-strong)] px-3 shadow-[var(--glass-inner),0_18px_50px_-34px_rgba(0,0,0,.9)] backdrop-blur-xl sm:px-4">
             <Link
               to="/dashboard"
-              className="shrink-0 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--violet)]"
+              className="inline-flex min-h-11 shrink-0 items-center rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--violet)]"
               aria-label="MockAI feature guide home"
             >
               <Logo size="sm" />
@@ -140,15 +161,23 @@ export default function GuestHeader({ onLogin, onFeature }) {
               <div
                 ref={wrapRef}
                 className="relative"
-                onMouseEnter={() => setFeaturesOpen(true)}
+                onMouseEnter={() => {
+                  if (!featuresOpen) {
+                    openedByHover.current = true
+                    setFeaturesOpen(true)
+                  }
+                }}
                 onMouseLeave={() => {
-                  if (!wrapRef.current?.contains(document.activeElement)) setFeaturesOpen(false)
+                  if (!wrapRef.current?.contains(document.activeElement)) {
+                    openedByHover.current = false
+                    setFeaturesOpen(false)
+                  }
                 }}
               >
                 <button
                   ref={triggerRef}
                   type="button"
-                  onClick={() => setFeaturesOpen(value => !value)}
+                  onClick={onTriggerClick}
                   onKeyDown={onTriggerKeyDown}
                   aria-haspopup="true"
                   aria-expanded={featuresOpen}
@@ -346,7 +375,7 @@ export default function GuestHeader({ onLogin, onFeature }) {
               </div>
 
               <div className="mt-5 flex items-center gap-2 border-t border-[var(--glass-border)] pt-4">
-                <ThemeToggle size="md" />
+                <ThemeToggle size="lg" />
                 <button
                   type="button"
                   onClick={() => { setMobileOpen(false); openPalette() }}

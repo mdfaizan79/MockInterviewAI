@@ -30,7 +30,16 @@ export default function FeatureFinder({ onHighlight }) {
 
   const show = () => {
     setShown(true)
-    if (result) onHighlight?.(result)
+    if (!result) return
+    onHighlight?.(result)
+    // The parent highlights and scrolls when the id changes. Repeat clicks on
+    // the same recommendation still bring the card back into view.
+    window.setTimeout(() => {
+      document.getElementById(`feature-${result.id}`)?.scrollIntoView({
+        behavior: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+        block: 'center',
+      })
+    }, 150)
   }
 
   return (
@@ -94,7 +103,7 @@ export default function FeatureFinder({ onHighlight }) {
                         className={cx(
                           'inline-flex min-h-10 items-center gap-1.5 rounded-full border px-3.5 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--violet)]',
                           active
-                            ? 'border-cyan-400/50 bg-cyan-400/15 text-cyan-100'
+                            ? 'border-cyan-400/50 bg-cyan-400/15 text-cyan-200'
                             : 'border-[var(--glass-border)] text-ink-muted hover:border-cyan-400/30 hover:text-ink',
                         )}
                       >

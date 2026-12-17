@@ -21,9 +21,16 @@ export default defineConfig({
     rollupOptions: {
       output: {
         manualChunks(id) {
-          if (id.includes('node_modules/three') || id.includes('@react-three')) return 'three-vendor'
-          if (id.includes('node_modules/recharts') || id.includes('d3-')) return 'charts'
-          if (id.includes('node_modules/framer-motion')) return 'motion'
+          if (!id.includes('node_modules')) return undefined
+          // Keep the React runtime in its own eager chunk so heavy chart and
+          // WebGL vendor chunks are only fetched when their lazy views mount.
+          if (
+            /[\\/]node_modules[\\/](react|react-dom|scheduler|react-is|use-sync-external-store)[\\/]/.test(id)
+          ) return 'react-vendor'
+          if (id.includes('node_modules/three') || id.includes('@react-three') || id.includes('three-stdlib')) return 'three-vendor'
+          if (id.includes('node_modules/recharts') || id.includes('node_modules/d3-') || id.includes('victory-vendor')) return 'charts'
+          if (id.includes('node_modules/framer-motion') || id.includes('node_modules/motion-dom') || id.includes('node_modules/motion-utils')) return 'motion'
+          return undefined
         },
       },
     },

@@ -15,6 +15,7 @@
 
   html {
     scroll-behavior: smooth;
+    scroll-padding-top: calc(var(--nav-height) + 1.5rem);
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }
@@ -112,6 +113,14 @@
     background-clip: text;
     color: transparent;
     animation: gradient-pan 8s linear infinite;
+  }
+
+  .final-cta-surface {
+    background: linear-gradient(150deg, rgba(124, 92, 255, 0.18), rgba(11, 16, 30, 0.72) 55%, rgba(34, 211, 238, 0.12));
+  }
+
+  html.light .final-cta-surface {
+    background: linear-gradient(150deg, rgba(124, 92, 255, 0.16), rgba(255, 255, 255, 0.92) 55%, rgba(34, 211, 238, 0.14));
   }
 
   .glass {

@@ -30,7 +30,7 @@ const STEPS = [
     title: 'Interview',
     icon: PlayCircle,
     detail: 'Answer one question at a time. Some rounds add follow-ups, voice answers or project deep-dive questions.',
-    data: 'Progress saved on the server · timed tests auto-submit at 0:00',
+    data: 'Follow-up and Voice progress is saved on the server · timed tests autosave on this device and auto-submit at 0:00',
   },
   {
     id: 'report',

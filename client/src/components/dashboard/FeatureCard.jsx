@@ -68,7 +68,7 @@ export default function FeatureCard({
 
           <div className="relative mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-ink-muted">
             <span className="inline-flex items-center gap-1"><Clock className="h-3 w-3" aria-hidden />{feature.duration}</span>
-            <span className="inline-flex items-center gap-1"><Zap className="h-3 w-3" aria-hidden />Uses {feature.aiCost} AI actions</span>
+            <span className="inline-flex items-center gap-1"><Zap className="h-3 w-3" aria-hidden />{Number(feature.aiCost) > 0 ? 'Uses AI' : 'No AI calls'}</span>
           </div>
 
           <div className="relative mt-auto flex flex-col gap-2 pt-3">
@@ -129,7 +129,7 @@ export default function FeatureCard({
 
         <div className="relative mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-ink-muted">
           <span className="inline-flex items-center gap-1"><Clock className="h-3 w-3" aria-hidden />{feature.duration}</span>
-          <span className="inline-flex items-center gap-1"><Zap className="h-3 w-3" aria-hidden />{feature.aiCost} AI</span>
+          <span className="inline-flex items-center gap-1"><Zap className="h-3 w-3" aria-hidden />{Number(feature.aiCost) > 0 ? 'Uses AI' : 'No AI'}</span>
           {stat?.lastScore != null && (
             <span className="inline-flex items-center gap-1 font-semibold text-ink">
               <Sparkles className="h-3 w-3 text-violet-300" aria-hidden />

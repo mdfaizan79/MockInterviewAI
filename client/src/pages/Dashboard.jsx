@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { motion, useReducedMotion } from 'framer-motion'
 import {
@@ -24,6 +24,7 @@ import { useHotkeys } from '../hooks/useHotkeys'
 import { useLocalStorage } from '../hooks/useLocalStorage'
 import { dashboardAPI, messageFrom } from '../services/api'
 import { formatRelativeTime } from '../lib/formatters'
+import { applyDashboardSeo } from '../lib/seo'
 
 // Charts are the heaviest part of the page, so each one is its own chunk.
 const TrendChart = lazy(() => import('../components/dashboard/charts/TrendChart'))
@@ -43,6 +44,8 @@ function ChartSuspense({ children }) {
 }
 
 export default function Dashboard() {
+  useEffect(() => applyDashboardSeo(), [])
+
   const dashboard = useDashboardData()
   const navigate = useNavigate()
   const toast = useToast()

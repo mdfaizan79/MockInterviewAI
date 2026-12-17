@@ -20,7 +20,7 @@ import { useAuth } from '../context/AuthContext'
 import { messageFrom } from '../services/api'
 import { COUNTRY_CODES } from '../lib/constants'
 import { formatClock } from '../lib/formatters'
-import { sanitizeReturnTo } from '../lib/features'
+import { DEFAULT_RETURN_TO, sanitizeReturnTo } from '../lib/features'
 
 const isEmailValue = (value) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)
 
@@ -33,7 +33,7 @@ export default function Login() {
 
   const params = new URLSearchParams(location.search)
   const nextParam = params.get('next')
-  const from = sanitizeReturnTo(location.state?.from || nextParam, '/profile')
+  const from = sanitizeReturnTo(location.state?.from || nextParam, DEFAULT_RETURN_TO)
 
   const [step, setStep] = useState('identifier')
   const [channel, setChannel] = useState('email')
@@ -111,7 +111,7 @@ export default function Login() {
       await verifyOtp(composed, code, name.trim())
       setVerified(true)
       toast.success('You are signed in.')
-      window.setTimeout(() => navigate(from, { replace: true }), 650)
+      navigate(from, { replace: true })
     } catch (verifyError) {
       const message = messageFrom(verifyError, 'That code did not work. Please try again.')
       const match = message.match(/(\d+)\s+attempt/i)

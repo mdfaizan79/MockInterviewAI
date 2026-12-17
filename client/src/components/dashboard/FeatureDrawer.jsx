@@ -133,8 +133,8 @@ export default function FeatureDrawer({
             <dd className="mt-1 text-xs font-semibold text-ink">{feature.duration}</dd>
           </div>
           <div className="rounded-xl border border-[var(--glass-border)] bg-white/[0.03] px-2.5 py-2">
-            <dt className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-[0.1em] text-ink-muted"><Zap className="h-3 w-3" aria-hidden /> AI cost</dt>
-            <dd className="mt-1 text-xs font-semibold text-ink">{feature.aiCost} actions</dd>
+            <dt className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-[0.1em] text-ink-muted"><Zap className="h-3 w-3" aria-hidden /> AI use</dt>
+            <dd className="mt-1 text-xs font-semibold text-ink">{Number(feature.aiCost) > 0 ? 'Uses AI' : 'No AI calls'}</dd>
           </div>
           <div className="rounded-xl border border-[var(--glass-border)] bg-white/[0.03] px-2.5 py-2">
             <dt className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-[0.1em] text-ink-muted"><Sparkles className="h-3 w-3" aria-hidden /> Last score</dt>

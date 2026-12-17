@@ -18,7 +18,7 @@ export default function FinalCta({ onLogin }) {
   return (
     <>
       <section className="page-shell py-12 sm:py-16" aria-labelledby="final-cta-title">
-        <div className="relative overflow-hidden rounded-[2rem] border border-violet-400/25 bg-[linear-gradient(150deg,rgba(124,92,255,.18),rgba(11,16,30,.72)_55%,rgba(34,211,238,.12))] px-5 py-10 text-center shadow-[var(--glass-inner),0_36px_90px_-48px_rgba(124,92,255,.8)] sm:px-10 sm:py-14">
+        <div className="final-cta-surface relative overflow-hidden rounded-[2rem] border border-violet-400/25 px-5 py-10 text-center shadow-[var(--glass-inner),0_36px_90px_-48px_rgba(124,92,255,.8)] sm:px-10 sm:py-14">
           <AuroraBackdrop />
           <div className="relative mx-auto max-w-2xl">
             <p className="eyebrow justify-center"><Sparkles className="h-3.5 w-3.5" aria-hidden /> Start when you are ready</p>

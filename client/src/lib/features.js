@@ -38,7 +38,7 @@ export const FEATURES = [
       'Answer timed or untimed questions.',
       'Review scores, skill proofs and a study plan.',
     ],
-    reportIncludes: ['Score by skill and difficulty', 'Resume Proof Score', 'Explanations and study links'],
+    reportIncludes: ['Score by skill and difficulty', 'Resume Proof labels for selected skills', 'Explanations and study links'],
     tips: ['Use a text-based PDF or DOCX.', 'Start with 10 questions for a quick baseline.'],
     guide: {
       summary: 'A resume-based technical screening round. Upload your CV, confirm the skills we detect, then answer timed or untimed questions built around those technologies and your chosen level.',
@@ -58,13 +58,15 @@ export const FEATURES = [
         'Strengths and weak areas',
         'Improvement plan',
         'Badges',
-        'Resume Proof Score',
+        'Resume Proof labels for selected skills (optional)',
       ],
       rules: [
         'Question types are multiple choice, true/false, fill-in, short answer and code output.',
         'Short answers are graded by AI.',
         'Correct answers appear only after you submit the test.',
         'Resumes must be PDF or DOCX and no larger than 5 MB.',
+        'Resume Proof is optional and adds 2–3 depth questions per chosen skill matched to your resume.',
+        'Resume Proof labels are practice signals, not an official ATS score or hiring guarantee.',
       ],
       tips: [
         'Use a text-based PDF or DOCX for reliable parsing.',
@@ -74,7 +76,8 @@ export const FEATURES = [
       notes: [
         'Requires a MockAI account and a resume (uploaded now or saved earlier).',
         'A timed test auto-submits when the timer reaches zero.',
-        'Objective answers are checked exactly; short answers use AI grading.',
+        'Objective answers are graded automatically; short answers use AI grading.',
+        'Resume Proof labels cover only the skills you choose to prove and are practice signals, not an official ATS score.',
       ],
       requirements: { resume: true, microphone: false, sandbox: false },
       faqs: [
@@ -190,23 +193,23 @@ export const FEATURES = [
       'Generate a test weighted toward the role.',
       'Read the readiness report before applying.',
     ],
-    reportIncludes: ['Skill match estimate', 'Role-weighted score', 'Readiness verdict'],
+    reportIncludes: ['Skill match estimate', 'Score on a test weighted toward the job requirements', 'Readiness verdict'],
     tips: ['Paste the full posting, not just the title.', 'Treat match percentages as estimates.'],
     guide: {
-      summary: 'A job-specific interview built around a real job post. Paste the role, add or reuse your resume, check matched, partial and missing skills, then take a test weighted toward the job requirements.',
+      summary: 'A job-specific interview built around a real job post. Paste the role, add or reuse your resume, check matched, partial and missing skills, then take a test with questions weighted toward the job requirements.',
       whoFor: 'Best for candidates preparing for one specific role or application who want to know which requirements they can evidence and which gaps to study first.',
       steps: [
         'Paste the job post. Very short or unrelated text is rejected.',
         'Upload a resume or reuse your saved resume.',
         'Review and edit the extracted role, level and skills.',
-        'See matched, partial and missing skills, then take a test weighted toward the job requirements.',
+        'See matched, partial and missing skills, then take a test with questions weighted toward the job requirements.',
         'Read your readiness per skill and what to study first.',
       ],
       reportIncludes: [
         'Readiness per skill',
         'What to study first',
         'Matched, partial and missing skill overview',
-        'Role-weighted interview score',
+        'Interview score on a role-focused test',
       ],
       rules: [
         'The skill match is an estimate, not an official ATS score.',
@@ -251,12 +254,12 @@ export const FEATURES = [
     badge: 'Beta',
     menus: ['interviews'],
     inHub: true,
-    description: 'Pick a resume project and defend purpose, role, design, hard problems, scaling and improvements.',
-    bestFor: 'Projects listed on your resume that interviewers will probe.',
+    description: 'Pick a resume project or add one manually and cover purpose, role, design, hard problems, scaling and improvements.',
+    bestFor: 'Projects on your resume, or ones you add, that interviewers will probe.',
     duration: '15–20 min',
     aiCost: 6,
     steps: [
-      'Choose a saved resume project.',
+      'Choose a resume project or add one manually.',
       'Answer six focused questions.',
       'Respond to follow-ups on weak spots.',
       'Get a score for every area.',
@@ -264,23 +267,23 @@ export const FEATURES = [
     reportIncludes: ['Score per project area', 'Missing details', 'Improvement suggestions'],
     tips: ['Be specific about your own contribution.', 'Mention trade-offs and what you would change.'],
     guide: {
-      summary: 'A guided conversation about a project on your resume. Pick or add a project, answer six focused questions and short follow-ups, then see where your explanation is strong and where details are missing.',
-      whoFor: 'Best for candidates whose resume lists projects that interviewers will probe, especially before a technical or system-design round.',
+      summary: 'A guided conversation about a project from your resume or one you add manually. Pick a project, answer six focused questions and short follow-ups, then see where your explanation is strong and where details are missing.',
+      whoFor: 'Best for candidates preparing to explain a resume project, or one they add manually, before a technical or system-design round.',
       steps: [
-        'Pick a project from your resume or add a project.',
+        'Pick a project from your resume or add a project manually.',
         'Answer six questions covering purpose, your role, design choices, a hard problem, scaling and improvements.',
         'Answer short follow-ups on weak or unclear spots.',
         'Read your report with a score per area, weak points and how to improve.',
-        'Use the sample structure, built only from the facts you provided, to rewrite your answer.',
+        'Review the weak points and improvement suggestions for each area and use them to rewrite your answer.',
       ],
       reportIncludes: [
         'Score per project area',
         'Weak points and missing details',
         'How to improve each area',
-        'A sample answer structure using only your facts',
+        'Improvement suggestions for each weak area',
       ],
       rules: [
-        'The AI does not invent project details; feedback and follow-ups stay grounded in what you provide.',
+        'Follow-ups and feedback are prompted to use only the project details and answers you provide; AI can be imperfect, so check suggestions against what you actually built.',
         'The core round covers six areas: purpose, your role, design choices, a hard problem, scaling and improvements.',
         'You must answer all six areas before follow-ups can be generated.',
       ],
@@ -290,12 +293,12 @@ export const FEATURES = [
         'Use concrete numbers or outcomes where you have them.',
       ],
       notes: [
-        'The AI does not invent project details or achievements.',
+        'AI feedback is prompted to stay grounded in your project details but can be imperfect; treat it as practice guidance.',
         'Requires a project from your resume, or you can add one manually.',
       ],
-      requirements: { resume: true, microphone: false, sandbox: false },
+      requirements: { resume: false, microphone: false, sandbox: false },
       faqs: [
-        { q: 'Will the AI make up details about my project?', a: 'No. It builds follow-ups, feedback and the sample structure only from the project information and answers you provide.' },
+        { q: 'Will the AI make up details about my project?', a: 'Follow-ups and feedback are prompted to use only the project information and answers you provide, but AI can be imperfect. Check every suggestion against what you actually built.' },
         { q: 'Which six areas are covered?', a: 'Purpose, your role, design choices, a hard problem, scaling and improvements.' },
       ],
       preview: {
@@ -325,38 +328,39 @@ export const FEATURES = [
     badge: 'Beta',
     menus: ['interviews'],
     inHub: true,
-    description: 'Behavioral questions with STAR feedback and an improved answer built only from your facts.',
+    description: 'Behavioral questions with structure, relevance, clarity and length scores, STAR notes on experience answers and an AI-suggested improved answer.',
     bestFor: 'Culture-fit, motivation and teamwork rounds.',
     duration: '10–15 min',
     aiCost: 5,
     steps: [
       'Pick a behavioral prompt.',
       'Answer in your own words.',
-      'Compare with STAR feedback.',
-      'Retry and compare both attempts.',
+      'Get structured feedback and STAR notes on experience answers.',
+      'Retry and compare both attempts on this page.',
     ],
-    reportIncludes: ['STAR breakdown', 'Improved sample answer', 'Attempt comparison'],
+    reportIncludes: ['Structure, relevance, clarity and length scores', 'STAR notes on conflict and failure answers', 'Improved sample answer', 'In-page attempt comparison'],
     tips: ['Use real examples with a measurable result.', 'Keep answers under two minutes.'],
     guide: {
-      summary: 'A behavioural practice round for the questions that shape culture fit and motivation. Choose fresher or experienced and a target role, answer realistic HR questions, get STAR feedback and retry to compare attempts.',
+      summary: 'A behavioural practice round for the questions that shape culture fit and motivation. Choose fresher or experienced and a target role, answer realistic HR questions, get scores on structure, relevance, clarity and length plus STAR notes on experience prompts, and review an AI-suggested improved answer. Retry to compare attempts on the page during your session.',
       whoFor: 'Best for candidates preparing for HR screening, culture-fit, motivation, teamwork or salary conversations.',
       steps: [
         'Choose fresher or experienced and a target role.',
         'Answer questions on introduction, strengths, weaknesses, conflict, failure, career goals and salary.',
-        'Get STAR feedback on structure, relevance, clarity and length.',
-        'Retry the question and compare both attempts.',
-        'Review an improved version built only from what you wrote, with gaps highlighted.',
+        'Get structure, relevance, clarity and length scores; conflict and failure answers also include STAR notes.',
+        'Retry the question and compare both attempts on the page. Attempts stay in this page session and are not saved to History.',
+        'Review an AI-suggested improved version drafted from your answer with gaps highlighted; AI can be imperfect, so check it against your own experience.',
       ],
       reportIncludes: [
         'Structure, relevance, clarity and length scores',
-        'STAR check',
-        'An improved version built from your answer with gaps highlighted',
-        'Attempt comparison',
+        'STAR notes on conflict and failure answers',
+        'AI-suggested improved version, drafted from your answer',
+        'In-page attempt comparison (not saved to History)',
       ],
       rules: [
         'Feedback scores structure, relevance, clarity and answer length.',
-        'STAR checks look for Situation, Task, Action and Result.',
-        'The suggested improved answer uses only the facts you wrote.',
+        'Conflict and failure answers include STAR notes for Situation, Task, Action and Result.',
+        'The suggested improved version is prompted to use only the facts you wrote; AI can be imperfect, so verify it.',
+        'Retry and compare attempts stay on this page during your session; they are not saved to your account or History.',
       ],
       tips: [
         'Use real examples with a measurable result.',
@@ -365,12 +369,12 @@ export const FEATURES = [
       ],
       notes: [
         'No resume or microphone is required.',
-        'Uses AI evaluation and feedback; attempts are stored in your account.',
+        'Uses AI to evaluate answers and draft suggestions. Attempts stay on this page and are not saved to your account or History.',
       ],
       requirements: { resume: false, microphone: false, sandbox: false },
       faqs: [
-        { q: 'What is STAR feedback?', a: 'It checks whether your answer gives a clear Situation, Task, Action and Result, alongside structure, relevance, clarity and length scores.' },
-        { q: 'Can I retry a question?', a: 'Yes. Retry after reading the feedback and use Compare attempts to review the previous and latest scores side by side.' },
+        { q: 'What is STAR feedback?', a: 'For conflict and failure questions, it checks whether your answer gives a clear Situation, Task, Action and Result, alongside structure, relevance, clarity and length scores. Other prompts are scored on structure, relevance, clarity and length.' },
+        { q: 'Can I retry a question?', a: 'Yes. Retry after reading the feedback and use Compare attempts to review the previous and latest scores side by side on this page. Attempts are not saved to History.' },
       ],
       preview: {
         kind: 'tabs',
@@ -397,7 +401,7 @@ export const FEATURES = [
     badge: null,
     menus: ['interviews'],
     inHub: true,
-    description: 'A chat-style interview that asks up to two follow-ups per question and gives one hint.',
+    description: 'A chat-style interview that asks up to two follow-ups per question and offers a hint when you are stuck.',
     bestFor: 'Practising depth and defending your reasoning.',
     duration: '20–30 min',
     aiCost: 12,
@@ -416,7 +420,7 @@ export const FEATURES = [
         'Pick technologies, your level and 5 to 8 questions.',
         'Answer one question at a time in the chat.',
         'The AI asks up to 2 follow-ups based on your answer.',
-        'Use one hint per question if you are stuck.',
+        'Use the hint if you are stuck.',
         'Finish the interview for your report. Progress is saved, so a refresh resumes the session.',
       ],
       reportIncludes: [
@@ -428,7 +432,7 @@ export const FEATURES = [
       rules: [
         'Answers are not revealed during the interview.',
         'Up to 2 follow-ups are asked per main question.',
-        'One hint is available per question.',
+        'A hint is available for each question without revealing the answer.',
         'Progress is saved so a refresh resumes the interview.',
       ],
       tips: [
@@ -482,17 +486,17 @@ export const FEATURES = [
     reportIncludes: ['Transcript and answer score', 'Pace and filler words', 'Per-question feedback'],
     tips: ['Find a quiet room.', 'Audio is processed for transcription and is not stored by MockAI.'],
     guide: {
-      summary: 'A spoken interview round where you listen to a question, record your answer and review the transcript before submitting. It gives feedback on content, speaking pace and filler words.',
+      summary: 'A spoken interview round where you listen to a question, record your answer and review the transcript before submitting. It gives feedback on accuracy, depth, clarity, speaking pace and filler words.',
       whoFor: 'Best for candidates who want to practise how they sound as well as what they know, including pace, filler words and clarity.',
       steps: [
         'Allow microphone access when your browser asks.',
         'Listen to the question.',
         'Record your answer, then edit the transcript before submitting.',
         'Use typing as a fallback at any time if speech recognition or the microphone is unavailable.',
-        'Read your report on content, speaking pace and filler words.',
+        'Read your report on accuracy, depth, clarity, speaking pace and filler words.',
       ],
       reportIncludes: [
-        'Content score',
+        'Accuracy, depth and clarity scores',
         'Speaking pace',
         'Filler words',
         'Per-question feedback',
@@ -500,6 +504,7 @@ export const FEATURES = [
       rules: [
         'Audio is not stored by MockAI after transcription.',
         "In some browsers speech recognition is processed by the browser's speech service.",
+        'If browser speech recognition is unavailable, the recording is sent to MockAI and transcribed with Google Gemini; it is kept in memory during transcription and is not saved.',
         'Your accent is never judged.',
         'Typing is always available as a fallback.',
         'Best in Chrome and Edge; speech support is limited in Firefox.',
@@ -510,13 +515,13 @@ export const FEATURES = [
         'Review the transcript before submitting so recognition mistakes do not affect your score.',
       ],
       notes: [
-        "Privacy: in some browsers speech recognition is processed by the browser's speech service. MockAI does not store audio.",
+        "Privacy: in some browsers speech recognition is processed by the browser's speech service. If browser recognition is unavailable, MockAI sends the recording to Google Gemini for transcription and does not store the audio.",
         'Browser support: best in Chrome and Edge; limited in Firefox. Typing is always available as a fallback.',
         'Accent is never judged; nothing is scored until you confirm the transcript.',
       ],
       requirements: { resume: false, microphone: true, sandbox: false },
       faqs: [
-        { q: 'Does MockAI store my audio?', a: 'No. Audio is not stored by MockAI. Some browsers send speech to their own speech-recognition service, so review the browser support notes.' },
+        { q: 'Does MockAI store my audio?', a: 'No. MockAI does not store audio. Some browsers process speech with their own speech service; if browser recognition is unavailable, the recording is sent to MockAI and transcribed with Google Gemini and not stored. You can review the transcript and type instead at any time.' },
         { q: 'Can I type instead of speaking?', a: 'Yes. Typing is always available as a fallback, including in Firefox where built-in speech-to-text is limited.' },
       ],
       preview: {
@@ -525,7 +530,7 @@ export const FEATURES = [
         tabs: ['Transcript', 'Metrics'],
         content: {
           Transcript: '“I led the checkout migration and cut page load time by 35%…” — editable before you submit.',
-          Metrics: 'Content score, speaking pace and filler words are shown after submission.',
+          Metrics: 'Accuracy, depth and clarity scores, plus speaking pace and filler words, are shown after submission.',
         },
       },
     },
@@ -614,30 +619,30 @@ export const FEATURES = [
     badge: null,
     menus: ['practice'],
     inHub: false,
-    description: 'Check how your resume parses for real ATS filters and which claims look unproven.',
-    bestFor: 'Making sure your resume survives screening.',
+    description: 'Check how your resume parses against ATS-style rules and a job description, and see which sections, keywords and content to fix.',
+    bestFor: 'Finding resume parsing, section and keyword gaps before you apply.',
     duration: '2–5 min',
     aiCost: 4,
     steps: [
       'Upload a resume or paste a job description.',
-      'Read the parse and keyword checks.',
-      'Fix the flagged sections.',
+      'Read the parsing, section and keyword checks.',
+      'Review the issues and suggested fixes.',
       'Re-check to compare scores.',
     ],
-    reportIncludes: ['ATS score breakdown', 'Missing keywords', 'Before/after fixes'],
+    reportIncludes: ['ATS-style score breakdown', 'Missing keywords', 'Issues by parsing, sections, keywords and content', 'Before/after fixes'],
     tips: ['Use the same keywords as the target job.', 'Keep sections clearly labelled.'],
     guide: {
-      summary: 'A resume parsing and evidence check that shows how your CV reads against a job description and which claims still need proof.',
-      whoFor: 'Best for candidates who want to catch ATS parsing issues and weak evidence before applying.',
+      summary: 'A rule-based resume parsing, section, keyword and content check against a job description, with practical fixes.',
+      whoFor: 'Best for candidates who want to catch resume parsing issues and keyword gaps before applying.',
       steps: [
         'Upload a resume and optionally paste a target job description.',
-        'Read the parsed sections and keyword checks.',
-        'Review the flagged claims and suggested fixes.',
+        'Read the parsed layout, sections, keyword and content checks.',
+        'Review the issues and suggested fixes.',
         'Re-check to compare the updated result.',
       ],
-      reportIncludes: ['ATS score breakdown', 'Missing keywords', 'Flagged evidence', 'Before/after fixes'],
+      reportIncludes: ['ATS-style score breakdown', 'Missing keywords', 'Issues by parsing, sections, keywords and content', 'Before/after fixes'],
       rules: [
-        'The score is guidance, not a guarantee of passing any company ATS.',
+        'The score is guidance, not an official ATS score or a guarantee of passing any company ATS.',
         'Resumes must be PDF or DOCX and no larger than 5 MB.',
         'Re-checks compare against your earlier saved report.',
       ],
@@ -647,11 +652,11 @@ export const FEATURES = [
       ],
       notes: [
         'Requires a MockAI account and a text-based PDF or DOCX resume.',
-        'Uses AI to suggest fixes; the resume check itself is not an official ATS score.',
+        'Uses AI to suggest fixes; the resume check itself is rule-based and not an official ATS score.',
       ],
       requirements: { resume: true, microphone: false, sandbox: false },
       faqs: [
-        { q: 'Is this the same as an employer ATS?', a: 'No. It is a preparation check based on parsing and keyword rules, not a guarantee of passing a specific company ATS.' },
+        { q: 'Is this the same as an employer ATS?', a: 'No. It is a preparation check based on parsing, section, keyword and content rules, not an official ATS score or a guarantee of passing a specific company ATS.' },
       ],
       preview: null,
     },
@@ -673,7 +678,7 @@ export const FEATURES = [
     description: 'A short, rule-based plan built from your weakest skills and due reviews.',
     bestFor: 'Deciding what to practise next.',
     duration: 'Varies',
-    aiCost: 2,
+    aiCost: 0,
     steps: [
       'Read the reason attached to each suggestion.',
       'Open one suggestion with its settings pre-filled.',
@@ -721,7 +726,7 @@ export const GUIDE_CATEGORIES = [
 export const FINDER_GOALS = [
   { id: 'technical', label: 'Technical', description: 'Role skills, tools and concepts' },
   { id: 'behavioral', label: 'Behavioral', description: 'HR, teamwork and communication' },
-  { id: 'coding', label: 'Coding', description: 'Algorithms and live code' },
+  { id: 'coding', label: 'Coding', description: 'Algorithms and live code (coming soon)' },
   { id: 'job-specific', label: 'Job-specific', description: 'One target job post' },
 ]
 
@@ -742,7 +747,7 @@ const RECOMMENDATION_MATRIX = {
 export const GUIDE_FAQS = [
   {
     q: 'Is MockAI free?',
-    a: 'Yes. Creating an account and reading the public feature guide are free, and no credit card is required. AI actions are limited by a daily per-user quota.',
+    a: 'Yes. Creating an account and reading the public feature guide are free, and no credit card is required. A daily AI quota applies to AI Follow-up Interview and Voice transcription requests; other rounds have their own request limits.',
   },
   {
     q: 'Which resume formats can I upload?',
@@ -750,7 +755,7 @@ export const GUIDE_FAQS = [
   },
   {
     q: 'How does scoring work?',
-    a: 'Objective answers are checked against the answer key and written answers are graded by AI against a rubric. Scores and Resume Proof labels are shown only after you submit.',
+    a: 'Objective answers are graded automatically and written answers are graded by AI against a rubric. Scores and optional Resume Proof labels are shown only after you submit; Resume Proof labels are practice signals, not an official ATS score.',
   },
   {
     q: 'What does Practice My Mistakes do?',
@@ -758,11 +763,11 @@ export const GUIDE_FAQS = [
   },
   {
     q: 'Is my data private?',
-    a: 'Your resume, answers, reports and profile are tied to your account and scoped to you. This public guide is static and loads no user data. You can delete your saved resume or account from Profile.',
+    a: 'Your resume, answers, reports and profile are tied to your account and scoped to you. This public guide is static and loads no user data. You can delete your saved resume or account from Profile; deleting your account removes your saved data, reports and usage records.',
   },
   {
     q: 'Does the Voice Interview store my audio?',
-    a: "No. MockAI does not store audio. In some browsers speech recognition is processed by the browser's speech service. You can edit the transcript before submitting, and typing is always available as a fallback.",
+    a: "No. MockAI does not store audio. Some browsers process speech with their own speech service; if browser recognition is unavailable, the recording is sent to MockAI and transcribed with Google Gemini and not stored. You can edit the transcript before submitting, and typing is always available as a fallback.",
   },
   {
     q: 'Which languages does the Live Coding Round support?',
@@ -770,7 +775,7 @@ export const GUIDE_FAQS = [
   },
   {
     q: 'Is there a daily AI limit?',
-    a: 'Yes. AI actions are limited per user each day and reset at midnight India Standard Time (Asia/Kolkata). The remaining quota is shown in the signed-in header; reaching it pauses AI actions while saved reports and non-AI review remain available.',
+    a: 'Yes. The daily quota applies to AI Follow-up Interview and Voice transcription requests, resets at midnight India Standard Time (Asia/Kolkata), and is shown in the signed-in header. Reaching it pauses those AI requests while saved reports and other rounds remain available.',
   },
   {
     q: 'Can I use MockAI without logging in?',
@@ -862,9 +867,9 @@ export const DEFAULT_RETURN_TO = '/dashboard'
 
 export const sanitizeReturnTo = (value, fallback = DEFAULT_RETURN_TO) => {
   if (typeof value !== 'string') return fallback
+  if (/[\u0000-\u001f\u007f]/.test(value)) return fallback
   const raw = value.trim()
   if (!raw || raw.length > 2000) return fallback
-  if (/[\u0000-\u001f\u007f]/.test(raw)) return fallback
   if (!raw.startsWith('/') || raw.startsWith('//') || raw.startsWith('/\\')) return fallback
   if (raw.includes('\\')) return fallback
   if (/^[a-z][a-z0-9+.-]*:/i.test(raw)) return fallback

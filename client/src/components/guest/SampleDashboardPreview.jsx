@@ -1,6 +1,5 @@
 import { ArrowUpRight, Brain, Clock, Flame, Lock, Sparkles, Target } from 'lucide-react'
 import Badge from '../ui/Badge'
-import { cx } from '../ui/cx'
 
 const SAMPLE_STATS = [
   { label: 'Interviews done', value: '12', icon: Brain, tone: 'text-violet-300' },

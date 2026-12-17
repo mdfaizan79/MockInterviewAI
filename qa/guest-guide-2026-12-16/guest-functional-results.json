@@ -1,0 +1,886 @@
+{
+  "base": "http://localhost:4173",
+  "startedAt": "2026-12-16T17:16:46.190Z",
+  "checks": [
+    {
+      "name": "guest title is Feature Guide",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "guest starts in dark theme",
+      "ok": true,
+      "detail": "dark"
+    },
+    {
+      "name": "guest has exactly one H1",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "guest H1 is exact headline",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "guest hero subtext is one sentence/line",
+      "ok": true,
+      "detail": "Pick a round, practise realistic questions built from your own resume, and get clear feedback on what to fix next."
+    },
+    {
+      "name": "guest trust badges exact and ordered",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "guest hero buttons",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "guest sections render in required order",
+      "ok": true,
+      "detail": "guest-hero-title → feature-finder-title → feature-guide → how-it-works → compare → sample-report → sample-dashboard → safety → faq → final-cta-title"
+    },
+    {
+      "name": "guest footer renders after final CTA",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "guest grid shows all eight hub cards in config order",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "every card has description, best-for, duration, AI hint, detail and start controls",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Live Coding card is marked Coming soon and start is disabled",
+      "ok": true,
+      "detail": "Coming soonLive Coding RoundA code-editor round in JavaScript, Python or Java with visible and hidden tests.Best for: Practising algorithms under a timer.25–40 minUses AI See how it works Log in to start"
+    },
+    {
+      "name": "only Live Coding is unavailable in the hub",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "guest page omits forbidden copy: continue as guest",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "guest page omits forbidden copy: try a sample test as guest",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "guest page omits forbidden copy: sample test as guest",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "guest page omits forbidden copy: continue without logging in",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "guest page omits stale AI action counts and inaccurate product claims",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "Technical Test card copy mentions AI use without numeric action count",
+      "ok": true,
+      "detail": "NEW Technical Test A resume-based test with MCQ, true/false, fill-in, short answer and code-output questions. Best for: A realistic screening round built from your own CV. 15–25 min Uses AI See how it"
+    },
+    {
+      "name": "hero renders either lazy 3D canvas or static SVG fallback",
+      "ok": true,
+      "detail": {
+        "canvas": false,
+        "fallbackSvg": true,
+        "webgl": false
+      }
+    },
+    {
+      "name": "header anchor How it works updates hash and scrolls below sticky header",
+      "ok": true,
+      "detail": {
+        "hash": "#how-it-works",
+        "top": 187.5,
+        "scrollY": 1855
+      }
+    },
+    {
+      "name": "header anchor Sample report updates hash and scrolls below sticky header",
+      "ok": true,
+      "detail": {
+        "hash": "#sample-report",
+        "top": 188.125,
+        "scrollY": 5584
+      }
+    },
+    {
+      "name": "header anchor FAQ updates hash and scrolls below sticky header",
+      "ok": true,
+      "detail": {
+        "hash": "#faq",
+        "top": 187.6875,
+        "scrollY": 8012
+      }
+    },
+    {
+      "name": "keyboard opens Features mega-menu with 8 items and focuses first",
+      "ok": true,
+      "detail": {
+        "items": 8,
+        "activeText": "Technical TestNewA resume-based test with MCQ, true/false, fill-in, short answer and code-output questions.",
+        "expanded": "true"
+      }
+    },
+    {
+      "name": "ArrowDown moves focus in mega-menu",
+      "ok": true,
+      "detail": {
+        "activeText": "Practice My MistakesWrong, unanswered and flagged questions return on a 1, 3 and 7 day review schedule."
+      }
+    },
+    {
+      "name": "ArrowUp moves focus back in mega-menu",
+      "ok": true,
+      "detail": {
+        "activeText": "Technical TestNewA resume-based test with MCQ, true/false, fill-in, short answer and code-output questions."
+      }
+    },
+    {
+      "name": "Escape closes mega-menu and restores trigger focus",
+      "ok": true,
+      "detail": {
+        "menu": false,
+        "activeLabel": "guest-features-menu"
+      }
+    },
+    {
+      "name": "clicking Features opens the mega-menu (even after pointer hover)",
+      "ok": true,
+      "detail": {
+        "clickMenuOpen": true,
+        "expandedAfterClick": "true"
+      }
+    },
+    {
+      "name": "mega-menu lists all 8 feature names with descriptions/status",
+      "ok": true,
+      "detail": {
+        "menuHasAll": true,
+        "menuStatus": [
+          "New",
+          "Beta",
+          "Coming soon"
+        ]
+      }
+    },
+    {
+      "name": "mega-menu item opens that feature guide drawer",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "mega-menu item sets feature hash",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "closing drawer via Escape clears feature hash",
+      "ok": true,
+      "detail": "http://localhost:4173/dashboard"
+    },
+    {
+      "name": "guest header theme toggle switches dark → light",
+      "ok": true,
+      "detail": {
+        "cls": "light",
+        "stored": "light",
+        "label": "Switch to dark theme"
+      }
+    },
+    {
+      "name": "guest header theme toggle switches back to dark",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "finder default (Technical + 20 min) recommends AI Follow-up Interview",
+      "ok": true,
+      "detail": "AI Follow-up Interview Practising depth and defending your reasoning. Highlighted below."
+    },
+    {
+      "name": "finder highlights and scrolls to HR Round for Behavioral/10",
+      "ok": true,
+      "detail": {
+        "ring": true,
+        "rec": true,
+        "live": "HR RoundBetaCulture-fit, motivation and teamwork rounds. Highlighted below."
+      }
+    },
+    {
+      "name": "repeat finder click scrolls recommendation back into view",
+      "ok": true,
+      "detail": {
+        "top": 431.75,
+        "bottom": 772.5,
+        "vh": 1000
+      }
+    },
+    {
+      "name": "finder recommends coming-soon Live Coding without broken Start",
+      "ok": true,
+      "detail": {
+        "live": "Live Coding RoundComing soonPractising algorithms under a timer.Highlighted below. Read the guide while this round is coming soon.",
+        "ring": true,
+        "disabled": true
+      }
+    },
+    {
+      "name": "Behavioral filter shows HR Round and Voice Interview",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "filter counter updates",
+      "ok": true,
+      "detail": "FEATURE GUIDE All eight interview rounds, explained Every card below comes from the same feature config as the signed-in dashboard. Open “See how it works” for the full guide, or log in to start a rou"
+    },
+    {
+      "name": "search \"voice\" finds Voice Interview",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "search empty state offers Reset filters",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Reset filters restores all 8 cards",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Reset filters clears search input",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "compare table has 8 rows matching all hub features",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "compare rows match config names/order",
+      "ok": true,
+      "detail": [
+        "Technical TestNewA realistic screening round built from your own CV.",
+        "Practice My MistakesTurning repeated mistakes into remembered answers.",
+        "Job Description InterviewNewTargeting one specific job application.",
+        "Project Deep-diveBetaProjects on your resume, or ones you add, that interviewers will probe.",
+        "HR RoundBetaCulture-fit, motivation and teamwork rounds.",
+        "AI Follow-up InterviewPractising depth and defending your reasoning.",
+        "Voice InterviewBetaPractising how you sound, not only what you know.",
+        "Live Coding RoundComing soonPractising algorithms under a timer."
+      ]
+    },
+    {
+      "name": "compare table shows format, time, yes/no requirements and reports",
+      "ok": true,
+      "detail": {
+        "name": "Technical TestNewA realistic screening round built from your own CV.",
+        "cells": [
+          "test",
+          "15–25 min",
+          "Yes",
+          "Yes",
+          "No",
+          "Yes"
+        ]
+      }
+    },
+    {
+      "name": "desktop How it works uses pinned scroll track",
+      "ok": true,
+      "detail": {
+        "trackVisible": true,
+        "staticVisible": 0,
+        "stepButtons": 1
+      }
+    },
+    {
+      "name": "clicking pinned stepper step activates Report and shows its data line",
+      "ok": true,
+      "detail": {
+        "active": "Report5/6",
+        "cardText": "Step 5 of 605ReportSee scores by skill, Resume Proof labels, missing details, explanations and what to study next.Data lineScores and answers appear only after you submit",
+        "aria": "step"
+      }
+    },
+    {
+      "name": "How it works data line limits server-saved progress to Follow-up and Voice",
+      "ok": true,
+      "detail": "step 4 of 6 04 interview answer one question at a time. some rounds add follow-ups, voice answers or project deep-dive questions. data line follow-up and voice progress is saved on the server · timed tests autosave on this device and auto-submit at 0:00"
+    },
+    {
+      "name": "sample report lazy-loads radar chart",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Resume Proof tooltip opens on keyboard focus with accuracy disclaimer",
+      "ok": true,
+      "detail": "Resume Proof estimates how strongly your resume and answers support each selected skill. It is a preparation signal, not an official ATS score or hiring prediction."
+    },
+    {
+      "name": "Resume Proof tooltip closes on blur",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "sample report is clearly labelled sample data",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "sample report uses product Resume Proof labels and 15-question sample",
+      "ok": true,
+      "detail": "Sample scores out of 100 · static demoFrontendBackendDatabaseDevOpsAI/MLCore CSResume ProofLabels show how strongly your resume and answers support each selected skill. This is a preparation signal, not an official ATS score.Sample dataReact & frontendProvenSample strength88%SQL & databasesShakySample strength64%Docker & deploymentNot ShownSample strength38%"
+    },
+    {
+      "name": "locked dashboard preview shows hard-coded demo and login prompt",
+      "ok": true,
+      "detail": "SIGNED-IN PREVIEW Your dashboard keeps the plan in one place Once you sign in, your dashboard tracks scores, weak skills, due reviews and recent interviews. Here is a locked sample preview. SAMPLE PREVIEW Interviews done 12 Average score 78% Day streak 4 Time "
+    },
+    {
+      "name": "locked dashboard preview contains no user email/name",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "trust notes cover privacy, no audio stored, fair use, no guarantees",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "trust notes disclose Gemini fallback transcription and scoped quota",
+      "ok": true,
+      "detail": "safety & fair use privacy, safety and fair use clear boundaries before you share a resume: what is stored, what is processed, and what the scores do and do not mean. privacy your data stays yours your resume, answers, reports and profile are tied to your account and scoped to you. this public guide is static and loads no personal data. you can delete your saved resume or your account from profile; deleting your account removes your saved data. audio no audio stored voice interview audio is proce"
+    },
+    {
+      "name": "FAQ has 9 accordion buttons",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "FAQ starts closed",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "FAQ opens with Enter and exposes labelled region",
+      "ok": true,
+      "detail": {
+        "expanded": "true",
+        "panelVisible": true,
+        "panelText": "Yes. Creating an account and reading the public feature guide are free, and no credit card is required. A daily AI quota applies to AI Follow-up Interview and Voice transcription requests; other rounds have their own request limits."
+      }
+    },
+    {
+      "name": "FAQ closes with Space and hides region",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "final CTA includes Read/guide free and sign-in boundary",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "final CTA Get started free opens generic login modal",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "generic login modal closes with Escape",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "guest palette lists 8 hub feature command options",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "guest palette feature options map to the same config names",
+      "ok": true,
+      "detail": [
+        "command-feature-technical-test",
+        "command-feature-practice-mistakes",
+        "command-feature-jd-interview",
+        "command-feature-project-deepdive",
+        "command-feature-hr-round",
+        "command-feature-ai-followup",
+        "command-feature-voice-interview",
+        "command-feature-live-coding"
+      ]
+    },
+    {
+      "name": "guest palette marks Live Coding disabled/Coming soon",
+      "ok": true,
+      "detail": {
+        "id": "command-feature-live-coding",
+        "text": "Live Coding Round (coming soon)Coming soon",
+        "disabled": "true"
+      }
+    },
+    {
+      "name": "guest palette uses guest guide/account groups, not signed-in dashboard nav",
+      "ok": true,
+      "detail": [
+        "Guide",
+        "Feature guide",
+        "Preferences",
+        "Account"
+      ]
+    },
+    {
+      "name": "guest palette search filters to HR Round",
+      "ok": true,
+      "detail": [
+        "HR Round"
+      ]
+    },
+    {
+      "name": "guest palette Enter opens HR Round guide",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Meta+K opens guest command palette",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "guest session made only GET /api/auth/me (zero dashboard/AI/user-data requests)",
+      "ok": true,
+      "detail": [
+        "GET /api/auth/me"
+      ]
+    },
+    {
+      "name": "guest session produced zero console errors",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "guest session produced zero uncaught page errors",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "deep link /dashboard#feature-hr-round opens HR Round drawer",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "guide drawer has all required ordered sections",
+      "ok": true,
+      "detail": [
+        "What it is",
+        "Who it is for and when to use it",
+        "How it works",
+        "What you will see in your report",
+        "Rules and limits",
+        "Tips for best results",
+        "Mini preview",
+        "Privacy and requirements",
+        "Common questions"
+      ]
+    },
+    {
+      "name": "HR guide has 4–5 process steps",
+      "ok": true,
+      "detail": 5
+    },
+    {
+      "name": "drawer footer has login-to-start, Previous and Next controls",
+      "ok": true,
+      "detail": [
+        "",
+        "Situation",
+        "Task",
+        "Action",
+        "Result",
+        "Log in to start HR Round",
+        "Previous feature",
+        "Next feature"
+      ]
+    },
+    {
+      "name": "middle feature (HR Round) has both Previous and Next enabled",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "drawer takes focus when opened",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Tab focus trap keeps focus inside guide drawer",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Shift+Tab focus trap keeps focus inside guide drawer",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Next feature advances HR Round → AI Follow-up Interview",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Next feature updates hash",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Previous feature returns AI Follow-up → HR Round",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Previous feature restores hash",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "deep-linked drawer closes with Escape",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "deep-linked drawer close clears hash",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "body scroll lock released after drawer close",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "keyboard Enter on See how it works opens guide",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "closing drawer restores focus to card trigger",
+      "ok": true,
+      "detail": {
+        "text": "See how it works",
+        "inCard": true
+      }
+    },
+    {
+      "name": "first feature boundary disables Previous and enables Next",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Live Coding guide is readable while marked Coming soon",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Live Coding guide Start/Log in CTA is disabled, not a broken link",
+      "ok": true,
+      "detail": [
+        {
+          "text": "",
+          "disabled": false
+        },
+        {
+          "text": "Run visible tests",
+          "disabled": false
+        },
+        {
+          "text": "Coding sandbox is not connected yet.",
+          "disabled": true
+        },
+        {
+          "text": "Previous feature",
+          "disabled": false
+        },
+        {
+          "text": "Next feature",
+          "disabled": true
+        }
+      ]
+    },
+    {
+      "name": "Live Coding guide has no enabled navigation to /live-coding",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "last feature has Next disabled and Previous enabled",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Live Coding mini preview runs static visible tests only",
+      "ok": true,
+      "detail": "Visible test 1 · passed Visible test 2 · failed"
+    },
+    {
+      "name": "root /#feature-hr-round redirects to /dashboard",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "root deep link opens matching HR Round guide",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "root deep link hash cleared after close",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "logged-out /hr-round is redirected to login without leaking the round",
+      "ok": true,
+      "detail": "http://localhost:4173/login"
+    },
+    {
+      "name": "/login has no guest CTA copy",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "drawer/deep-link session made no dashboard or AI API requests",
+      "ok": true,
+      "detail": [
+        "GET /api/auth/me",
+        "GET /api/auth/me",
+        "GET /api/auth/me"
+      ]
+    },
+    {
+      "name": "drawer/deep-link session produced zero console errors",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "drawer/deep-link session produced zero uncaught page errors",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "HR Round Start opens modal titled \"Log in to start HR Round\"",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "HR login modal contains no guest bypass CTA",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "login modal describes OTP sign-in boundary",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "request OTP API responds successfully",
+      "ok": true,
+      "detail": 200
+    },
+    {
+      "name": "verify OTP API responds successfully",
+      "ok": true,
+      "detail": 200
+    },
+    {
+      "name": "HR Round login returns to clicked feature route",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "HR Round login navigation happened without full reload",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "HR Round login modal closed and guest hero absent",
+      "ok": true,
+      "detail": {
+        "marker": "keep-hr-round",
+        "path": "/hr-round",
+        "guestHero": false,
+        "modal": false,
+        "h1": [
+          "HR Round"
+        ],
+        "bodyStart": "Skip to content MockAI INTERVIEW STUDIO Dashboard Interviews Practice History Profile Search ⌘ K 50 of 50 AI actions left today 1 👩‍💻 QA HR interview practice HR Round Practice common HR answers, ge"
+      }
+    },
+    {
+      "name": "HR Round page renders its own content",
+      "ok": true,
+      "detail": "Skip to content MockAI INTERVIEW STUDIO Dashboard Interviews Practice History Profile Search ⌘ K 50 of 50 AI actions left today 1 👩‍💻 QA HR interview practice HR Round Practice common HR answers, ge"
+    },
+    {
+      "name": "hero Get started free opens generic login modal",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "generic login OTP verifies",
+      "ok": true,
+      "detail": 200
+    },
+    {
+      "name": "generic login stays on /dashboard",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "generic login happens without full reload",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "generic login mounts signed-in Dashboard (not guest guide)",
+      "ok": true,
+      "detail": "Skip to content MockAI INTERVIEW STUDIO Dashboard Interviews Practice History Profile Search ⌘ K 50 of 50 AI actions left today 1 🐙 QA Pull to refresh Dashboard 2026-12-16 IST Updated just now Refresh YOUR STUDIO START A STREAK TODAY Good "
+    },
+    {
+      "name": "signed-in Dashboard applies its own title",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Dashboard loads /api/dashboard after sign-in",
+      "ok": true,
+      "detail": [
+        "GET /api/auth/me",
+        "POST /api/auth/request-otp",
+        "POST /api/auth/verify-otp",
+        "GET /api/dashboard"
+      ]
+    },
+    {
+      "name": "WebGL-off renders hero static fallback without crashing",
+      "ok": true,
+      "detail": {
+        "canvas": false,
+        "svg": true,
+        "pathsOrCircles": 45,
+        "h1": true
+      }
+    },
+    {
+      "name": "WebGL-off session has zero page errors",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "reduced-motion hero uses static fallback, not 3D canvas",
+      "ok": true,
+      "detail": {
+        "canvas": false,
+        "svg": true
+      }
+    },
+    {
+      "name": "reduced-motion How it works shows complete static 6-step grid",
+      "ok": true,
+      "detail": {
+        "pinnedDisplay": null,
+        "staticCards": 6,
+        "headings": [
+          "01Upload",
+          "02Analyze",
+          "03Configure",
+          "04Interview",
+          "05Report",
+          "06Practice"
+        ]
+      }
+    },
+    {
+      "name": "reduced-motion guide drawer opens",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "reduced-motion guide drawer closes instantly",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "reduced-motion session has zero console/page errors",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "consoleErrors": [],
+  "pageErrors": [],
+  "apiRequests": {
+    "guest-main": [
+      "GET /api/auth/me"
+    ],
+    "guest-drawer": [
+      "GET /api/auth/me",
+      "GET /api/auth/me",
+      "GET /api/auth/me"
+    ],
+    "login-hr": [
+      "GET /api/auth/me",
+      "POST /api/auth/request-otp",
+      "POST /api/auth/verify-otp",
+      "GET /api/profile",
+      "GET /api/dashboard"
+    ],
+    "login-dashboard": [
+      "GET /api/auth/me",
+      "POST /api/auth/request-otp",
+      "POST /api/auth/verify-otp",
+      "GET /api/dashboard"
+    ],
+    "webgl-off": [
+      "GET /api/auth/me"
+    ],
+    "reduced-motion": [
+      "GET /api/auth/me"
+    ]
+  },
+  "screenshots": [
+    "guest-desktop-functional.png",
+    "login-hr-round-result.png",
+    "login-dashboard-result.png",
+    "guest-webgl-off.png",
+    "guest-reduced-motion.png"
+  ],
+  "finishedAt": "2026-12-16T17:17:45.040Z",
+  "summary": {
+    "total": 130,
+    "passed": 130,
+    "failed": 0
+  }
+}

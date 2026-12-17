@@ -2,14 +2,14 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import {
-  ArrowRight, Command, Download, History, Home, Moon, Palette, Search,
-  Settings, Sun, Upload, User,
+  ArrowRight, BarChart3, BookOpen, CircleHelp, Command, Compass, Download, History,
+  Home, Moon, Palette, Search, Settings, Sun, Upload, User,
 } from 'lucide-react'
 import { useTheme } from '../../context/ThemeContext'
 import { useAuth } from '../../context/AuthContext'
 import { useDashboardData } from '../../context/DashboardContext'
 import { useHotkeys } from '../../hooks/useHotkeys'
-import { featureCommands, featureTo, getFeature } from '../../lib/features'
+import { featureAnchor, featureCommands, featureTo, getFeature } from '../../lib/features'
 import { cx } from './cx'
 import Kbd from './Kbd'
 import { useToast } from './Toast'
@@ -49,6 +49,55 @@ export default function CommandPalette({ open, onOpenChange }) {
   }, [open])
 
   const commands = useMemo(() => {
+    if (!user) {
+      const guestNav = [
+        { id: 'guide', label: 'Open feature guide', icon: BookOpen, path: '/dashboard' },
+        { id: 'how', label: 'How MockAI works', icon: Compass, path: '/dashboard#how-it-works' },
+        { id: 'report', label: 'Sample report', icon: BarChart3, path: '/dashboard#sample-report' },
+        { id: 'faq', label: 'FAQ', icon: CircleHelp, path: '/dashboard#faq' },
+      ].map(item => ({
+        ...item,
+        group: 'Guide',
+        keywords: 'feature guide public dashboard sample report faq',
+        run: () => navigate(item.path),
+      }))
+
+      return [
+        ...guestNav,
+        ...featureCommands({ scope: 'guest' }).map(command => ({
+          id: command.id,
+          label: command.label,
+          icon: command.icon,
+          group: 'Feature guide',
+          keywords: command.keywords,
+          disabled: command.disabled,
+          run: () => {
+            if (command.disabled) {
+              toast.info(`${command.feature.name} is coming soon. ${command.feature.disabledReason || ''}`.trim())
+              return
+            }
+            navigate(`/dashboard#${featureAnchor(command.feature)}`)
+          },
+        })),
+        {
+          id: 'theme',
+          label: theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme',
+          icon: theme === 'dark' ? Sun : Moon,
+          group: 'Preferences',
+          keywords: 'appearance color mode',
+          run: toggleTheme,
+        },
+        {
+          id: 'login',
+          label: 'Log in or create account',
+          icon: User,
+          group: 'Account',
+          keywords: 'sign in register otp',
+          run: () => navigate('/login'),
+        },
+      ]
+    }
+
     const base = [
       ...NAV_ITEMS.map(item => ({
         ...item,
@@ -105,6 +154,14 @@ export default function CommandPalette({ open, onOpenChange }) {
         },
       },
       {
+        id: 'feature-guide',
+        label: 'Open feature guide',
+        icon: BookOpen,
+        group: 'Help',
+        keywords: 'help guide features how it works',
+        run: () => window.dispatchEvent(new CustomEvent('mockai:feature-guide')),
+      },
+      {
         id: 'shortcuts',
         label: 'Keyboard shortcuts',
         icon: Command,
@@ -113,9 +170,6 @@ export default function CommandPalette({ open, onOpenChange }) {
         run: () => toast.info('Cmd/Ctrl+K palette · N new interview · P practice · / search · ? help'),
       },
     ]
-    if (!user) {
-      base.push({ id: 'login', label: 'Log in or create account', icon: User, group: 'Account', run: () => navigate('/login') })
-    }
     return base
   }, [navigate, theme, toggleTheme, user, toast, dashboard?.data?.recent])
 

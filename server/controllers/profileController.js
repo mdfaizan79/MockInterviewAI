@@ -1,6 +1,11 @@
 import mongoose from 'mongoose'
 import TestSession from '../models/TestSession.js'
 import ProjectDeepDiveReport from '../models/ProjectDeepDiveReport.js'
+import PracticeMistake from '../models/PracticeMistake.js'
+import ATSReport from '../models/ATSReport.js'
+import FollowUpInterview from '../models/FollowUpInterview.js'
+import AiUsage from '../models/AiUsage.js'
+import Otp from '../models/Otp.js'
 import User from '../models/User.js'
 import { publicUser } from '../utils/user.js'
 import { httpError } from '../utils/httpError.js'
@@ -367,11 +372,20 @@ export const deleteSavedResume = async (req, res, next) => {
 export const deleteAccount = async (req, res, next) => {
   try {
     const userId = req.user._id
+    const user = await User.findById(userId).lean()
+    const identifiers = [user?.email, user?.mobile].filter(Boolean)
     await Promise.all([
       TestSession.deleteMany({ user: userId }),
       ProjectDeepDiveReport.deleteMany({ user: userId }),
+      PracticeMistake.deleteMany({ user: userId }),
+      ATSReport.deleteMany({ user: userId }),
+      FollowUpInterview.deleteMany({ user: userId }),
+      AiUsage.deleteMany({ user: userId }),
+      identifiers.length
+        ? Otp.deleteMany({ identifier: { $in: identifiers } })
+        : Promise.resolve(),
+      User.findByIdAndDelete(userId),
     ])
-    await User.findByIdAndDelete(userId)
     clearAuthCookie(res)
     res.json({ success: true, message: 'Your account and data were deleted.' })
   } catch (error) {

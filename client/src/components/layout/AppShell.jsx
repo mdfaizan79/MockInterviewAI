@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
-import { useLocation } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import GridSpotlight from './GridSpotlight'
 import ScrollProgress from './ScrollProgress'
 import CursorGlow from './CursorGlow'
@@ -8,6 +8,7 @@ import BottomTabBar from './BottomTabBar'
 import CommandPalette from '../ui/CommandPalette'
 import { DashboardProvider } from '../../context/DashboardContext'
 import { useAuth } from '../../context/AuthContext'
+import { hubFeatures } from '../../lib/features'
 
 const FeatureGuideDrawer = lazy(() => import('../guest/FeatureGuideDrawer'))
 
@@ -19,8 +20,11 @@ const FeatureGuideDrawer = lazy(() => import('../guest/FeatureGuideDrawer'))
 export default function AppShell({ children }) {
   const [paletteOpen, setPaletteOpen] = useState(false)
   const [guideOpen, setGuideOpen] = useState(false)
+  const [guideFeatureId, setGuideFeatureId] = useState(null)
   const location = useLocation()
-  const { user } = useAuth()
+  const navigate = useNavigate()
+  const { user, loading } = useAuth()
+  const guestGuide = !loading && !user && location.pathname === '/dashboard'
 
   useEffect(() => {
     const open = () => setPaletteOpen(true)
@@ -29,14 +33,36 @@ export default function AppShell({ children }) {
   }, [])
 
   useEffect(() => {
-    const openGuide = () => { if (user) setGuideOpen(true) }
+    const openGuide = () => {
+      if (!user) return
+      setGuideFeatureId(null)
+      setGuideOpen(true)
+    }
     window.addEventListener('mockai:feature-guide', openGuide)
     return () => window.removeEventListener('mockai:feature-guide', openGuide)
   }, [user])
 
+  // Signed-in visitors following a public/#feature-<id> deep link still get
+  // the shared guide drawer on top of their Dashboard.
+  useEffect(() => {
+    if (!user) return
+    const match = location.hash.match(/^#feature-([a-z0-9-]+)$/)
+    if (!match || !hubFeatures().some(feature => feature.id === match[1])) return
+    setGuideFeatureId(match[1])
+    setGuideOpen(true)
+  }, [user, location.hash])
+
   useEffect(() => {
     if (!user && guideOpen) setGuideOpen(false)
   }, [user, guideOpen])
+
+  const closeGuide = () => {
+    setGuideOpen(false)
+    setGuideFeatureId(null)
+    if (location.hash.startsWith('#feature-')) {
+      navigate({ pathname: location.pathname, search: location.search }, { replace: true })
+    }
+  }
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' })
@@ -54,13 +80,13 @@ export default function AppShell({ children }) {
         <GridSpotlight intensity={location.pathname.startsWith('/test/') ? 0.35 : 1} />
         <ScrollProgress />
         <CursorGlow />
-        <OfflineBanner />
+        <OfflineBanner guestMode={guestGuide} />
         <div id="main-content" tabIndex={-1} className="relative z-10 outline-none">{children}</div>
         <BottomTabBar />
         <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} />
         {user && guideOpen && (
           <Suspense fallback={null}>
-            <FeatureGuideDrawer open={guideOpen} onClose={() => setGuideOpen(false)} />
+            <FeatureGuideDrawer open={guideOpen} initialFeatureId={guideFeatureId} onClose={closeGuide} />
           </Suspense>
         )}
       </div>

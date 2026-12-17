@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { motion, useReducedMotion } from 'framer-motion'
 import {
   ArrowRight, BarChart3, CheckCircle2, ChevronLeft, ChevronRight, Clock,
   FileSearch, Info, Lightbulb, ListChecks, PlayCircle, ShieldCheck, Sparkles,
@@ -281,6 +282,7 @@ export function GuideMiniPreview({ feature }) {
  */
 export function FeatureGuideContent({ feature, compact = false }) {
   const scrollRef = useRef(null)
+  const reduce = useReducedMotion()
   const tone = featureTone(feature)
   const Icon = feature.icon
   const guide = feature.guide
@@ -304,7 +306,7 @@ export function FeatureGuideContent({ feature, compact = false }) {
           <div className="flex flex-wrap items-center gap-1.5">
             <Badge tone={statusTone(feature)}>{badge || 'Ready'}</Badge>
             <span className="inline-flex items-center gap-1 text-[11px] text-ink-muted"><Clock className="h-3 w-3" aria-hidden />{feature.duration}</span>
-            <span className="inline-flex items-center gap-1 text-[11px] text-ink-muted"><Zap className="h-3 w-3" aria-hidden />{feature.aiCost} AI actions</span>
+            <span className="inline-flex items-center gap-1 text-[11px] text-ink-muted"><Zap className="h-3 w-3" aria-hidden />{Number(feature.aiCost) > 0 ? 'Uses AI' : 'No AI calls'}</span>
           </div>
           <p className="mt-2 text-sm leading-relaxed text-ink-muted">{feature.description}</p>
         </div>
@@ -329,15 +331,27 @@ export function FeatureGuideContent({ feature, compact = false }) {
           {guide.steps.map((step, index) => {
             const StepIcon = STEP_ICONS[index % STEP_ICONS.length]
             return (
-              <li key={step} className="flex items-start gap-2.5 rounded-xl border border-[var(--glass-border)] bg-white/[0.02] p-2.5">
-                <span className={cx('flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border', tone.border, tone.bg, tone.text)}>
+              <motion.li
+                key={step}
+                initial={reduce ? false : { opacity: 0, x: -8 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ duration: reduce ? 0 : 0.24, delay: reduce ? 0 : index * 0.035, ease: [0.16, 1, 0.3, 1] }}
+                className="flex items-start gap-2.5 rounded-xl border border-[var(--glass-border)] bg-white/[0.02] p-2.5"
+              >
+                <motion.span
+                  initial={reduce ? false : { scale: 0.72, rotate: -8 }}
+                  animate={{ scale: 1, rotate: 0 }}
+                  whileHover={reduce ? undefined : { scale: 1.08, rotate: -3 }}
+                  transition={{ delay: reduce ? 0 : 0.05 + index * 0.045, type: 'spring', stiffness: 380, damping: 20 }}
+                  className={cx('flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border', tone.border, tone.bg, tone.text)}
+                >
                   <StepIcon className="h-3.5 w-3.5" aria-hidden />
-                </span>
+                </motion.span>
                 <span className="min-w-0 text-sm leading-relaxed text-ink-muted">
                   <span className="mr-1 font-mono text-[11px] font-bold text-ink">{index + 1}.</span>
                   {step}
                 </span>
-              </li>
+              </motion.li>
             )
           })}
         </ol>
@@ -395,7 +409,7 @@ export function FeatureGuideContent({ feature, compact = false }) {
         <h3 id={`guide-${feature.id}-notes`} className="text-[11px] font-bold uppercase tracking-[0.14em] text-ink-muted">Privacy and requirements</h3>
         <div className="mt-2 flex flex-wrap gap-1.5">
           <Badge tone={requirements.resume ? 'violet' : 'neutral'}>{requirementLabel(requirements.resume, 'Resume needed', 'No resume needed')}</Badge>
-          <Badge tone={requirements.microphone ? 'cyan' : 'neutral'}>{requirementLabel(requirements.microphone, 'Microphone needed', 'No microphone needed')}</Badge>
+          <Badge tone={requirements.microphone ? 'cyan' : 'neutral'}>{requirementLabel(requirements.microphone, 'Microphone recommended', 'No microphone needed')}</Badge>
           {requirements.sandbox && <Badge tone="lime">Coding sandbox</Badge>}
         </div>
         <ul className="mt-2 space-y-1.5">
@@ -430,19 +444,22 @@ export default function FeatureGuideDrawer({
   open,
   onClose,
   initialFeatureId = null,
-  features = hubFeatures(),
+  features = null,
 }) {
-  const [selectedId, setSelectedId] = useState(initialFeatureId || features[0]?.id)
+  // Keep the topic list referentially stable so selecting a chip does not
+  // re-run the reset effect below.
+  const list = useMemo(() => (features?.length ? features : hubFeatures()), [features])
+  const [selectedId, setSelectedId] = useState(initialFeatureId || list[0]?.id)
   const selected = useMemo(
-    () => features.find(feature => feature.id === selectedId) || features[0],
-    [features, selectedId],
+    () => list.find(feature => feature.id === selectedId) || list[0],
+    [list, selectedId],
   )
 
   useEffect(() => {
     if (!open) return
-    const wanted = features.find(feature => feature.id === initialFeatureId)
-    setSelectedId(wanted?.id || features[0]?.id)
-  }, [open, initialFeatureId, features])
+    const wanted = list.find(feature => feature.id === initialFeatureId)
+    setSelectedId(wanted?.id || list[0]?.id)
+  }, [open, initialFeatureId, list])
 
   return (
     <Drawer
@@ -454,7 +471,7 @@ export default function FeatureGuideDrawer({
       <div className="mb-4">
         <p className="mb-2 text-xs text-ink-muted">Choose a feature to read what it is, how it works and what it reports.</p>
         <div className="flex flex-wrap gap-1.5" role="group" aria-label="Feature guide topics">
-          {features.map(feature => {
+          {list.map(feature => {
             const tone = featureTone(feature)
             const active = feature.id === selected?.id
             return (

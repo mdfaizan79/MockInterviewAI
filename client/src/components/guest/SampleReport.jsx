@@ -18,8 +18,8 @@ const SKILL_RADAR = [
 
 const PROOF_ROWS = [
   { skill: 'React & frontend', verdict: 'Proven', score: 88, tone: 'lime' },
-  { skill: 'SQL & databases', verdict: 'Partly shown', score: 64, tone: 'amber' },
-  { skill: 'Docker & deployment', verdict: 'Not shown', score: 38, tone: 'rose' },
+  { skill: 'SQL & databases', verdict: 'Shaky', score: 64, tone: 'amber' },
+  { skill: 'Docker & deployment', verdict: 'Not Shown', score: 38, tone: 'rose' },
 ]
 
 const RadarPlaceholder = () => (
@@ -55,7 +55,7 @@ export default function SampleReport() {
             <div className="relative flex flex-wrap items-center justify-between gap-3">
               <div>
                 <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-ink-muted">Interview readiness</p>
-                <p className="mt-1 text-xs text-ink-muted">Sample candidate · 14 questions</p>
+                <p className="mt-1 text-xs text-ink-muted">Sample candidate · 15 questions</p>
               </div>
               <Badge tone="violet">Sample data</Badge>
             </div>
@@ -99,7 +99,7 @@ export default function SampleReport() {
               <div>
                 <h3 className="flex flex-wrap items-center gap-2 font-display text-base font-semibold text-ink">
                   Resume Proof
-                  <Tooltip content="Resume Proof estimates how strongly your resume and answers support each skill claim. It is a preparation signal, not an official ATS score or hiring prediction.">
+                  <Tooltip content="Resume Proof estimates how strongly your resume and answers support each selected skill. It is a preparation signal, not an official ATS score or hiring prediction.">
                     <button
                       type="button"
                       className="inline-flex h-6 w-6 items-center justify-center rounded-full border border-[var(--glass-border)] text-ink-muted transition hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--violet)]"
@@ -110,7 +110,7 @@ export default function SampleReport() {
                   </Tooltip>
                 </h3>
                 <p className="mt-1 max-w-2xl text-xs leading-relaxed text-ink-muted">
-                  Labels show which claims your resume and answers support. This is a preparation signal, not an official ATS score.
+                  Labels show how strongly your resume and answers support each selected skill. This is a preparation signal, not an official ATS score.
                 </p>
               </div>
             </div>

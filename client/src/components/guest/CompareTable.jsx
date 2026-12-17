@@ -32,7 +32,7 @@ export default function CompareTable() {
           Compare all eight rounds
         </h2>
         <p className="mt-2 text-sm leading-relaxed text-ink-muted">
-          Formats, time, AI actions and requirements come straight from the shared feature config. AI actions count against your daily quota once you sign in.
+          Formats, time, AI use and requirements come straight from the shared feature config. The daily AI quota applies to AI Follow-up Interview and Voice transcription requests; other rounds have their own request limits.
         </p>
       </div>
 
@@ -59,7 +59,7 @@ export default function CompareTable() {
                 <div><dt className="text-ink-muted">Time</dt><dd className="mt-0.5 font-semibold text-ink">{row.duration}</dd></div>
                 <div><dt className="text-ink-muted">Uses AI</dt><dd className="mt-0.5"><BoolCell value={row.usesAI} yes="Yes" no="No" /></dd></div>
                 <div><dt className="text-ink-muted">Resume</dt><dd className="mt-0.5"><BoolCell value={row.needsResume} yes="Needed" no="Not needed" /></dd></div>
-                <div><dt className="text-ink-muted">Microphone</dt><dd className="mt-0.5"><BoolCell value={row.needsMicrophone} yes="Needed" no="Not needed" /></dd></div>
+                <div><dt className="text-ink-muted">Microphone</dt><dd className="mt-0.5"><BoolCell value={row.needsMicrophone} yes="Recommended" no="Not needed" /></dd></div>
                 <div className="col-span-2"><dt className="text-ink-muted">Scored report</dt><dd className="mt-0.5"><BoolCell value={row.scoreReport} yes="Included" no="Not included" /></dd></div>
               </dl>
               <p className="mt-3 text-[11px] leading-snug text-ink-muted"><span className="font-semibold text-ink">Best for:</span> {row.bestFor}</p>

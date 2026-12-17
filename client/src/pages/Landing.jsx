@@ -19,6 +19,7 @@ import Chip from '../components/ui/Chip'
 import { RadarScoreChart, DifficultyChart } from '../components/charts'
 import NeuralFallback from '../components/three/NeuralFallback'
 import { useAuth } from '../context/AuthContext'
+import { applyLandingSeo } from '../lib/seo'
 
 const HeroScene = lazy(() => import('../components/three/HeroScene'))
 
@@ -689,6 +690,8 @@ function FinalCta() {
 }
 
 export default function Landing() {
+  useEffect(() => applyLandingSeo(), [])
+
   return (
     <div className="min-h-screen">
       <AppHeader />
