@@ -1,0 +1,95 @@
+PASS  mobile-nav: desktop navigation hidden below lg
+PASS  mobile-nav: bottom tab bar visible
+PASS  mobile-nav: Interviews tab target is 44x44+ — {"w":72,"h":55}
+PASS  mobile-nav: Interviews bottom sheet opens within 90dvh — {"y":84,"h":760}
+PASS  mobile-nav: every bottom-sheet target is 44px+ — [{"text":"Close","w":44,"h":44},{"text":"Technical Test NEW A resume-based test w","w":364,"h":85},{"text":"Practice My Mistakes Wrong, unanswered a","w":364,"h":79},{"text":"Job Description Interview NEW Paste a jo","w":364,"h":85},{"text":"Project Deep-dive BETA Pick a resume pro","w":364,"h":101},{"text":"HR Round BETA Behavioral questions with ","w":364,"h":118},{"text":"AI Follow-up Interview A chat-style inte","w":364,"h":96},{"text":"Voice Interview BETA Spoken questions an","w":364,"h":85}]
+PASS  mobile-nav: Escape closes the Interviews sheet
+PASS  mobile-nav: backdrop closes the Interviews sheet
+PASS  mobile-nav: Android/browser back closes the sheet without leaving /dashboard — http://localhost:4173/dashboard
+PASS  mobile-nav: no horizontal overflow or undersized targets — {"sw":390,"vw":390,"targets":[]}
+PASS  mobile-nav: no console/API errors — {"errors":[],"api":[]}
+PASS  desktop-nav: main navigation visible at lg+
+PASS  desktop-nav: bottom tab bar hidden at lg+
+PASS  desktop-nav: mega-menu trigger target is 44px+
+PASS  desktop-nav: hover opens the mega-menu inside the viewport — {"x":67,"w":693}
+PASS  desktop-nav: mega-menu rows are 44px+ — [{"text":"Technical Test NEW A resume-based test w","h":90},{"text":"Practice My Mistakes Wrong, unanswered a","h":90},{"text":"Job Description Interview NEW Paste a jo","h":96},{"text":"Project Deep-dive BETA Pick a resume pro","h":96},{"text":"HR Round BETA Behavioral questions with ","h":112},{"text":"AI Follow-up Interview A chat-style inte","h":112}]
+PASS  desktop-nav: Escape closes the mega-menu
+PASS  desktop-nav: outside click closes the mega-menu
+PASS  desktop-nav: no horizontal overflow or undersized targets — {"sw":1440,"vw":1440,"targets":[]}
+PASS  desktop-nav: no console/API errors — {"errors":[],"api":[]}
+PASS  test: timer starts above zero on a fresh session — 22:03:14
+PASS  test: no auto-submit request before the deadline — []
+PASS  test: compact timer target is 44px+
+PASS  test: question card uses the full phone width — 358
+PASS  test: answer options are 44px+ tall — [{"text":"A Use a derived value an","h":110},{"text":"B Recreate every value o","h":110},{"text":"C Store derived state in","h":110},{"text":"D Suppress the dependenc","h":84}]
+PASS  test: selecting an option marks it pressed
+PASS  test: question-map drawer is a 90dvh mobile sheet — {"y":449,"h":395}
+PASS  test: question-map tabs are 44px+ — [{"label":"Question 1, answered","h":48,"w":48},{"label":"Question 2","h":48,"w":48},{"label":"Question 3","h":48,"w":48},{"label":"Question 4","h":48,"w":48},{"label":"Question 5","h":48,"w":48},{"label":"Question 6","h":48,"w":48}]
+PASS  test: selecting from the question map changes question and closes the drawer
+PASS  test: horizontal swipe moves to the next question — 3/10
+PASS  test: rotation preserves the current question and typed answer — {"value":"value"}
+PASS  test: no horizontal overflow after rotation — {"sw":844,"vw":844}
+PASS  test: keyboard shortcut hints stay hidden on a coarse-pointer device — 0
+PASS  test: short-answer textarea is 16px+ — 16
+PASS  test: mobile action bar stays above the safe area and content padding clears it — {"bar":{"y":765,"h":79},"pad":120}
+PASS  test: still no auto-submit request — []
+PASS  test: no overflow, undersized targets or small inputs — {"sw":390,"vw":390,"targets":[],"inputs":[]}
+PASS  test: no console/API errors — {"errors":[],"api":[]}
+PASS  chat: answer textarea is 16px+ — 16
+PASS  chat: composer is sticky on mobile — sticky
+PASS  chat: submit button is reachable in the phone viewport — {"y":677,"h":46}
+PASS  chat: a 500+ character unbroken answer does not widen the page — {"sw":390,"vw":390}
+PASS  chat: focused composer stays inside a keyboard-shrunk viewport — {"textarea":{"y":84,"bottom":230},"submit":{"y":253,"bottom":299}}
+PASS  chat: rotation preserves the typed answer
+PASS  chat: returning to portrait preserves the typed answer
+PASS  chat: no overflow, undersized targets or small inputs — {"sw":390,"vw":390,"targets":[]}
+PASS  chat: no console/API errors — {"errors":[],"api":[]}
+PASS  otp: request succeeds and six code boxes render — {"status":200,"boxes":6}
+PASS  otp: code boxes are 44px+ and 16px+ text — [{"w":46,"h":56,"fs":16},{"w":46,"h":56,"fs":16},{"w":46,"h":56,"fs":16},{"w":46,"h":56,"fs":16},{"w":46,"h":56,"fs":16},{"w":46,"h":56,"fs":16}]
+PASS  otp: focused code box remains above a keyboard-shrunk viewport — {"tag":"INPUT","y":347,"bottom":403,"vh":420}
+PASS  otp: verify succeeds from the phone layout — 200
+PASS  otp: no overflow or undersized targets — {"sw":390,"vw":390,"targets":[]}
+PASS  otp: no console errors — []
+PASS  upload: dropzone is a 44px+ accessible button with a visible Choose file label
+PASS  upload: mobile action bar sits above the bottom tab bar — {"bar":{"y":721,"h":67},"tabs":{"y":788}}
+PASS  upload: compact step indicator is present
+PASS  upload: mobile summary starts collapsed and is a 44px+ toggle
+PASS  upload: mobile summary expands and shows the round details
+PASS  upload: action bar remains visible in a keyboard-shrunk viewport — {"y":297,"h":67}
+PASS  upload: rotation preserves the wizard step
+PASS  upload: no overflow, undersized targets or small inputs — {"sw":844,"vw":844,"targets":[]}
+PASS  upload: no console/API errors — {"errors":[],"api":[]}
+PASS  results: all result tabs are 44px+ targets — [{"text":"Overview","h":44,"w":115},{"text":"Skills","h":44,"w":88},{"text":"Questions 10","h":44,"w":154},{"text":"Plan","h":44,"w":81},{"text":"Badges 2","h":44,"w":129}]
+PASS  results: the 5,000-word answer wraps inside the viewport — {"width":298,"sw":390,"vw":390}
+PASS  results: long code lines scroll inside their own container — {"codeHosts":[{"sw":6370,"cw":322,"ox":"auto"}],"sw":390,"vw":390}
+PASS  results: Skills tab renders without horizontal overflow — {"sw":390,"vw":390,"offenders":[]}
+PASS  results: Plan tab renders without horizontal overflow — {"sw":390,"vw":390,"offenders":[]}
+PASS  results: Badges tab renders without horizontal overflow — {"sw":390,"vw":390,"offenders":[]}
+PASS  results: Questions tab renders without horizontal overflow — {"sw":390,"vw":390,"offenders":[]}
+PASS  results: Overview tab renders without horizontal overflow — {"sw":390,"vw":390,"offenders":[]}
+PASS  results: print stylesheet hides app chrome and action buttons and fits A4 width — {"headerHidden":true,"downloadHidden":true,"scrollWidth":794,"innerWidth":794}
+PASS  results: Download report produces a PDF — {"name":"MockAI-Report-Asha-Rao-Responsive-long-content-fixture-2026-12-18.pdf","size":8605}
+PASS  results: no overflow, undersized targets or small inputs — {"sw":390,"vw":390,"targets":[]}
+PASS  results: no console/API errors — {"errors":[],"api":[]}
+PASS  history: compare mode exposes selectable completed interviews — 7
+PASS  history: compare tray is lifted above the bottom tab bar — {"tray":{"y":666,"bottom":788},"tabs":{"y":788}}
+PASS  history: main content reserves space for the tray and tab bar — 176
+PASS  history: compare modal opens on mobile
+PASS  history: Escape closes the compare modal
+PASS  history: no overflow, undersized targets or small inputs — {"sw":390,"vw":390,"targets":[]}
+PASS  history: no console/API errors — {"errors":[],"api":[]}
+PASS  practice: a due mistake is available to review
+PASS  practice: review opens as a 90dvh mobile bottom sheet — {"y":336,"h":508}
+PASS  practice: review options are 44px+ tall — [58,58,58,58]
+PASS  practice: Escape closes the review sheet
+PASS  practice: backdrop closes the review sheet
+PASS  practice: browser back closes the review sheet without leaving /practice — http://localhost:4173/practice
+PASS  practice: no overflow, undersized targets or small inputs — {"sw":390,"vw":390,"targets":[]}
+PASS  practice: no console/API errors — {"errors":[],"api":[]}
+PASS  voice: mic control is large and visible on phone — {"w":96,"h":96}
+PASS  voice: recording state exposes a clear Stop control
+PASS  voice: backgrounding the tab stops the recorder — 1
+PASS  voice: no overflow, undersized targets or small inputs — {"sw":390,"vw":390,"targets":[]}
+PASS  voice: no console/API errors — {"errors":[],"api":[]}
+
+SUMMARY 93/93 passed, 0 failed

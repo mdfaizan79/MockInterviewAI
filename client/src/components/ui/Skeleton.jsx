@@ -31,7 +31,7 @@ export function SkeletonCard({ className = '' }) {
 
 export function RouteSkeleton() {
   return (
-    <div className="page-shell py-24" aria-busy="true" aria-label="Loading page">
+    <div className="page-shell py-24" role="status" aria-busy="true"><span className="sr-only">Loading page</span>
       <div className="mx-auto max-w-3xl space-y-6">
         <Skeleton className="mx-auto h-4 w-32" />
         <Skeleton className="mx-auto h-10 w-3/4" />

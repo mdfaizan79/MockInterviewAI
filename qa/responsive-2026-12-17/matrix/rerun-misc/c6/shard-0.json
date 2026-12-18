@@ -1,0 +1,28 @@
+[
+  {
+    "page": "project-deepdive",
+    "route": "/project-deepdive",
+    "device": "768x1024",
+    "group": "tablet",
+    "theme": "dark",
+    "auth": true,
+    "issues": [
+      "CLS=0.1305"
+    ],
+    "metrics": {
+      "sw": 768,
+      "vw": 768,
+      "sh": 2413,
+      "cls": 0.1305
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/project-deepdive-768x1024-dark.png"
+  }
+]

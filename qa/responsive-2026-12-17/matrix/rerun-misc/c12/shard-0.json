@@ -1,0 +1,26 @@
+[
+  {
+    "page": "not-found",
+    "route": "/does-not-exist",
+    "device": "1180x820",
+    "group": "tablet",
+    "theme": "dark",
+    "auth": false,
+    "issues": [],
+    "metrics": {
+      "sw": 1180,
+      "vw": 1180,
+      "sh": 1197,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/not-found-1180x820-dark.png"
+  }
+]

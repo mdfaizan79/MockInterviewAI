@@ -1,6 +1,6 @@
 {
   "base": "http://localhost:4173",
-  "startedAt": "2026-12-17T18:41:35.955Z",
+  "startedAt": "2026-12-18T14:25:24.262Z",
   "checks": [
     {
       "name": "[360-dark] theme class applied (dark)",
@@ -1205,7 +1205,7 @@
       "GET /api/auth/me"
     ]
   },
-  "finishedAt": "2026-12-17T18:42:47.592Z",
+  "finishedAt": "2026-12-18T14:26:35.835Z",
   "summary": {
     "total": 92,
     "passed": 92,

@@ -635,7 +635,7 @@ export default function Test() {
               type="button"
               onClick={() => setNavigatorOpen(true)}
               aria-haspopup="dialog"
-              aria-label={`Open question map, question ${currentIdx + 1} of ${questions.length}`}
+              aria-label={`Open question map, question ${currentIdx + 1}/${questions.length}`}
               className="inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-xl border border-[var(--glass-border)] px-2.5 font-mono text-xs font-bold text-ink-muted transition hover:border-violet-400/35 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--violet)]"
             >
               <Grid3X3 className="h-3.5 w-3.5 shrink-0" aria-hidden />

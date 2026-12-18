@@ -157,7 +157,6 @@ export default function GuestHeader({ onLogin, onFeature }) {
             <Link
               to="/dashboard"
               className="inline-flex min-h-11 shrink-0 items-center rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--violet)]"
-              aria-label="MockAI feature guide home"
             >
               <Logo size="sm" />
             </Link>

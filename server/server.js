@@ -5,6 +5,7 @@ import dotenv from 'dotenv'
 import mongoose from 'mongoose'
 import path from 'path'
 import fs from 'fs'
+import zlib from 'zlib'
 import { fileURLToPath } from 'url'
 
 dotenv.config()
@@ -54,6 +55,43 @@ app.use(cors({
 app.use(express.json({ limit: '10mb' }))
 app.use(express.urlencoded({ extended: true }))
 app.use(cookieParser())
+
+// Gzip JSON/text responses for clients that accept it. Uses Node's built-in
+// zlib so there is no extra runtime dependency. Responses under 1 KB and
+// already-encoded streams are passed through untouched.
+function gzipJsonResponses(req, res, next) {
+  const accept = String(req.headers['accept-encoding'] || '')
+  if (req.method === 'HEAD' || !/\bgzip\b/.test(accept)) return next()
+  const originalJson = res.json.bind(res)
+  res.json = (body) => {
+    if (res.headersSent || res.getHeader('Content-Encoding')) return originalJson(body)
+    const type = 'application/json; charset=utf-8'
+    let raw
+    try {
+      raw = JSON.stringify(body)
+    } catch {
+      return originalJson(body)
+    }
+    if (raw == null) return originalJson(body)
+    const payload = Buffer.from(raw)
+    const vary = String(res.getHeader('Vary') || '')
+    if (!/\bAccept-Encoding\b/i.test(vary)) {
+      res.setHeader('Vary', vary ? `${vary}, Accept-Encoding` : 'Accept-Encoding')
+    }
+    if (payload.length < 1024) {
+      res.setHeader('Content-Type', type)
+      res.setHeader('Content-Length', payload.length)
+      return res.end(payload)
+    }
+    const compressed = zlib.gzipSync(payload, { level: 6 })
+    res.setHeader('Content-Type', type)
+    res.setHeader('Content-Encoding', 'gzip')
+    res.setHeader('Content-Length', compressed.length)
+    return res.end(compressed)
+  }
+  return next()
+}
+app.use(gzipJsonResponses)
 
 // Attach req.user when a valid JWT cookie exists. Guest requests continue.
 app.use('/api', attachUser)

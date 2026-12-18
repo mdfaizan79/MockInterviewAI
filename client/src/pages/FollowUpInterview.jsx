@@ -28,6 +28,7 @@ export default function FollowUpInterview() {
   const { id } = useParams()
   const navigate = useNavigate()
   const chatRef = useRef(null)
+  const composerRef = useRef(null)
   const reduce = useReducedMotion()
 
   // setup
@@ -65,6 +66,41 @@ export default function FollowUpInterview() {
     if (!el) return
     el.scrollTo({ top: el.scrollHeight, behavior: reduce ? 'auto' : 'smooth' })
   }, [session?.turns?.length, session?.current?.question, reduce])
+
+  // Keep the focused composer (and its Send button) above an on-screen keyboard.
+  // Android resizes the viewport/dvh, iOS shrinks visualViewport; in both cases
+  // the sticky composer can be clamped by its column when the viewport is short.
+  useEffect(() => {
+    let timer
+    const ensureVisible = () => {
+      const composer = composerRef.current
+      const active = document.activeElement
+      if (!composer || !active || !composer.contains(active)) return
+      const vv = window.visualViewport
+      const viewHeight = vv ? vv.height : window.innerHeight
+      const viewTop = vv ? vv.offsetTop : 0
+      const rect = composer.getBoundingClientRect()
+      if (rect.bottom > viewTop + viewHeight - 4) {
+        composer.parentElement?.scrollIntoView({ block: 'end', behavior: 'auto' })
+      }
+    }
+    const schedule = () => {
+      window.clearTimeout(timer)
+      timer = window.setTimeout(ensureVisible, 80)
+    }
+    const onFocusIn = (event) => { if (event.target?.id === 'followup-answer') ensureVisible() }
+    document.addEventListener('focusin', onFocusIn)
+    window.addEventListener('resize', schedule)
+    window.visualViewport?.addEventListener('resize', schedule)
+    window.visualViewport?.addEventListener('scroll', schedule)
+    return () => {
+      window.clearTimeout(timer)
+      document.removeEventListener('focusin', onFocusIn)
+      window.removeEventListener('resize', schedule)
+      window.visualViewport?.removeEventListener('resize', schedule)
+      window.visualViewport?.removeEventListener('scroll', schedule)
+    }
+  }, [])
 
   const addTech = (value) => {
     const v = String(value || '').trim()
@@ -276,7 +312,7 @@ export default function FollowUpInterview() {
                 </div>
 
                 {session.status !== 'completed' ? (
-                  <div className="card sticky bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-30 min-w-0 p-4 xs:p-5 sm:p-6 lg:static lg:bottom-auto">
+                  <div ref={composerRef} className="card sticky bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-30 min-w-0 p-4 xs:p-5 sm:p-6 lg:static lg:bottom-auto">
                     <label htmlFor="followup-answer" className="mb-2 block text-sm font-semibold">Your answer</label>
                     <textarea id="followup-answer" rows={5} autoComplete="off" enterKeyHint="done" className="input-field min-h-[140px] resize-y break-words-safe" value={answer} onChange={e => setAnswer(e.target.value)} placeholder="Answer clearly. If you don't know, explain your thinking..." />
                     {hint && (

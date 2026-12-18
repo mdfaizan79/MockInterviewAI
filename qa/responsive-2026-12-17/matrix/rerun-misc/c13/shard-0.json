@@ -1,0 +1,26 @@
+[
+  {
+    "page": "landing",
+    "route": "/",
+    "device": "280x653",
+    "group": "foldable",
+    "theme": "dark",
+    "auth": false,
+    "issues": [],
+    "metrics": {
+      "sw": 280,
+      "vw": 280,
+      "sh": 10905,
+      "cls": 0.0007
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/landing-280x653-dark.png"
+  }
+]

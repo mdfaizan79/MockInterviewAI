@@ -70,7 +70,7 @@ export default function WelcomeHero({ data, onStart, onEditGoal }) {
   return (
     <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1.55fr_1fr]">
       <motion.div
-        initial={reduce ? false : { opacity: 0, y: 12 }}
+        initial={false}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
         className="card relative min-w-0 overflow-hidden p-4 xs:p-5 sm:p-7"
@@ -132,7 +132,7 @@ export default function WelcomeHero({ data, onStart, onEditGoal }) {
       </motion.div>
 
       <motion.div
-        initial={reduce ? false : { opacity: 0, y: 12 }}
+        initial={false}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.45, delay: 0.05, ease: [0.16, 1, 0.3, 1] }}
         className="card relative overflow-hidden p-5 sm:p-6"

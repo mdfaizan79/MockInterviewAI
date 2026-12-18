@@ -439,7 +439,8 @@ const run = async () => {
     level: 'mid',
     tone: 'technical',
     questionCount: questions.length,
-    timeLimit: 3600,
+    // 24h so multi-hour QA matrix runs never hit auto-submit on the shared fixture.
+    timeLimit: 86400,
     questionTypes: ['mcq', 'true_false', 'fill_blank', 'short_answer', 'code_output'],
     questions,
     userAnswers: inProgressTest.userAnswers,

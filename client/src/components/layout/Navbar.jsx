@@ -98,7 +98,6 @@ export default function Navbar({ minimal = false }) {
           <Link
             to={dashboard?.signedIn ? '/dashboard' : '/'}
             className="inline-flex min-h-11 shrink-0 items-center rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--violet)]"
-            aria-label="MockAI dashboard"
           >
             <Logo size="sm" />
           </Link>

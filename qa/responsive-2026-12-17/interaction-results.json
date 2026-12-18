@@ -1,0 +1,807 @@
+{
+  "base": "http://localhost:4173",
+  "at": "2026-12-18T14:23:59.716Z",
+  "results": [
+    {
+      "name": "mobile-nav: desktop navigation hidden below lg",
+      "ok": true
+    },
+    {
+      "name": "mobile-nav: bottom tab bar visible",
+      "ok": true
+    },
+    {
+      "name": "mobile-nav: Interviews tab target is 44x44+",
+      "ok": true,
+      "detail": {
+        "w": 72,
+        "h": 55
+      }
+    },
+    {
+      "name": "mobile-nav: Interviews bottom sheet opens within 90dvh",
+      "ok": true,
+      "detail": {
+        "y": 84,
+        "h": 760
+      }
+    },
+    {
+      "name": "mobile-nav: every bottom-sheet target is 44px+",
+      "ok": true,
+      "detail": [
+        {
+          "text": "Close",
+          "w": 44,
+          "h": 44
+        },
+        {
+          "text": "Technical Test NEW A resume-based test w",
+          "w": 364,
+          "h": 85
+        },
+        {
+          "text": "Practice My Mistakes Wrong, unanswered a",
+          "w": 364,
+          "h": 79
+        },
+        {
+          "text": "Job Description Interview NEW Paste a jo",
+          "w": 364,
+          "h": 85
+        },
+        {
+          "text": "Project Deep-dive BETA Pick a resume pro",
+          "w": 364,
+          "h": 101
+        },
+        {
+          "text": "HR Round BETA Behavioral questions with ",
+          "w": 364,
+          "h": 118
+        },
+        {
+          "text": "AI Follow-up Interview A chat-style inte",
+          "w": 364,
+          "h": 96
+        },
+        {
+          "text": "Voice Interview BETA Spoken questions an",
+          "w": 364,
+          "h": 85
+        }
+      ]
+    },
+    {
+      "name": "mobile-nav: Escape closes the Interviews sheet",
+      "ok": true
+    },
+    {
+      "name": "mobile-nav: backdrop closes the Interviews sheet",
+      "ok": true
+    },
+    {
+      "name": "mobile-nav: Android/browser back closes the sheet without leaving /dashboard",
+      "ok": true,
+      "detail": "http://localhost:4173/dashboard"
+    },
+    {
+      "name": "mobile-nav: no horizontal overflow or undersized targets",
+      "ok": true,
+      "detail": {
+        "sw": 390,
+        "vw": 390,
+        "targets": []
+      }
+    },
+    {
+      "name": "mobile-nav: no console/API errors",
+      "ok": true,
+      "detail": {
+        "errors": [],
+        "api": []
+      }
+    },
+    {
+      "name": "desktop-nav: main navigation visible at lg+",
+      "ok": true
+    },
+    {
+      "name": "desktop-nav: bottom tab bar hidden at lg+",
+      "ok": true
+    },
+    {
+      "name": "desktop-nav: mega-menu trigger target is 44px+",
+      "ok": true
+    },
+    {
+      "name": "desktop-nav: hover opens the mega-menu inside the viewport",
+      "ok": true,
+      "detail": {
+        "x": 67,
+        "w": 693
+      }
+    },
+    {
+      "name": "desktop-nav: mega-menu rows are 44px+",
+      "ok": true,
+      "detail": [
+        {
+          "text": "Technical Test NEW A resume-based test w",
+          "h": 90
+        },
+        {
+          "text": "Practice My Mistakes Wrong, unanswered a",
+          "h": 90
+        },
+        {
+          "text": "Job Description Interview NEW Paste a jo",
+          "h": 96
+        },
+        {
+          "text": "Project Deep-dive BETA Pick a resume pro",
+          "h": 96
+        },
+        {
+          "text": "HR Round BETA Behavioral questions with ",
+          "h": 112
+        },
+        {
+          "text": "AI Follow-up Interview A chat-style inte",
+          "h": 112
+        }
+      ]
+    },
+    {
+      "name": "desktop-nav: Escape closes the mega-menu",
+      "ok": true
+    },
+    {
+      "name": "desktop-nav: outside click closes the mega-menu",
+      "ok": true
+    },
+    {
+      "name": "desktop-nav: no horizontal overflow or undersized targets",
+      "ok": true,
+      "detail": {
+        "sw": 1440,
+        "vw": 1440,
+        "targets": []
+      }
+    },
+    {
+      "name": "desktop-nav: no console/API errors",
+      "ok": true,
+      "detail": {
+        "errors": [],
+        "api": []
+      }
+    },
+    {
+      "name": "test: timer starts above zero on a fresh session",
+      "ok": true,
+      "detail": "22:03:14"
+    },
+    {
+      "name": "test: no auto-submit request before the deadline",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "test: compact timer target is 44px+",
+      "ok": true
+    },
+    {
+      "name": "test: question card uses the full phone width",
+      "ok": true,
+      "detail": 358
+    },
+    {
+      "name": "test: answer options are 44px+ tall",
+      "ok": true,
+      "detail": [
+        {
+          "text": "A Use a derived value an",
+          "h": 110
+        },
+        {
+          "text": "B Recreate every value o",
+          "h": 110
+        },
+        {
+          "text": "C Store derived state in",
+          "h": 110
+        },
+        {
+          "text": "D Suppress the dependenc",
+          "h": 84
+        }
+      ]
+    },
+    {
+      "name": "test: selecting an option marks it pressed",
+      "ok": true
+    },
+    {
+      "name": "test: question-map drawer is a 90dvh mobile sheet",
+      "ok": true,
+      "detail": {
+        "y": 449,
+        "h": 395
+      }
+    },
+    {
+      "name": "test: question-map tabs are 44px+",
+      "ok": true,
+      "detail": [
+        {
+          "label": "Question 1, answered",
+          "h": 48,
+          "w": 48
+        },
+        {
+          "label": "Question 2",
+          "h": 48,
+          "w": 48
+        },
+        {
+          "label": "Question 3",
+          "h": 48,
+          "w": 48
+        },
+        {
+          "label": "Question 4",
+          "h": 48,
+          "w": 48
+        },
+        {
+          "label": "Question 5",
+          "h": 48,
+          "w": 48
+        },
+        {
+          "label": "Question 6",
+          "h": 48,
+          "w": 48
+        }
+      ]
+    },
+    {
+      "name": "test: selecting from the question map changes question and closes the drawer",
+      "ok": true
+    },
+    {
+      "name": "test: horizontal swipe moves to the next question",
+      "ok": true,
+      "detail": "3/10"
+    },
+    {
+      "name": "test: rotation preserves the current question and typed answer",
+      "ok": true,
+      "detail": {
+        "value": "value"
+      }
+    },
+    {
+      "name": "test: no horizontal overflow after rotation",
+      "ok": true,
+      "detail": {
+        "sw": 844,
+        "vw": 844
+      }
+    },
+    {
+      "name": "test: keyboard shortcut hints stay hidden on a coarse-pointer device",
+      "ok": true,
+      "detail": 0
+    },
+    {
+      "name": "test: short-answer textarea is 16px+",
+      "ok": true,
+      "detail": 16
+    },
+    {
+      "name": "test: mobile action bar stays above the safe area and content padding clears it",
+      "ok": true,
+      "detail": {
+        "bar": {
+          "y": 765,
+          "h": 79
+        },
+        "pad": 120
+      }
+    },
+    {
+      "name": "test: still no auto-submit request",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "test: no overflow, undersized targets or small inputs",
+      "ok": true,
+      "detail": {
+        "sw": 390,
+        "vw": 390,
+        "targets": [],
+        "inputs": []
+      }
+    },
+    {
+      "name": "test: no console/API errors",
+      "ok": true,
+      "detail": {
+        "errors": [],
+        "api": []
+      }
+    },
+    {
+      "name": "chat: answer textarea is 16px+",
+      "ok": true,
+      "detail": 16
+    },
+    {
+      "name": "chat: composer is sticky on mobile",
+      "ok": true,
+      "detail": "sticky"
+    },
+    {
+      "name": "chat: submit button is reachable in the phone viewport",
+      "ok": true,
+      "detail": {
+        "y": 677,
+        "h": 46
+      }
+    },
+    {
+      "name": "chat: a 500+ character unbroken answer does not widen the page",
+      "ok": true,
+      "detail": {
+        "sw": 390,
+        "vw": 390
+      }
+    },
+    {
+      "name": "chat: focused composer stays inside a keyboard-shrunk viewport",
+      "ok": true,
+      "detail": {
+        "textarea": {
+          "y": 84,
+          "bottom": 230
+        },
+        "submit": {
+          "y": 253,
+          "bottom": 299
+        }
+      }
+    },
+    {
+      "name": "chat: rotation preserves the typed answer",
+      "ok": true
+    },
+    {
+      "name": "chat: returning to portrait preserves the typed answer",
+      "ok": true
+    },
+    {
+      "name": "chat: no overflow, undersized targets or small inputs",
+      "ok": true,
+      "detail": {
+        "sw": 390,
+        "vw": 390,
+        "targets": []
+      }
+    },
+    {
+      "name": "chat: no console/API errors",
+      "ok": true,
+      "detail": {
+        "errors": [],
+        "api": []
+      }
+    },
+    {
+      "name": "otp: request succeeds and six code boxes render",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "boxes": 6
+      }
+    },
+    {
+      "name": "otp: code boxes are 44px+ and 16px+ text",
+      "ok": true,
+      "detail": [
+        {
+          "w": 46,
+          "h": 56,
+          "fs": 16
+        },
+        {
+          "w": 46,
+          "h": 56,
+          "fs": 16
+        },
+        {
+          "w": 46,
+          "h": 56,
+          "fs": 16
+        },
+        {
+          "w": 46,
+          "h": 56,
+          "fs": 16
+        },
+        {
+          "w": 46,
+          "h": 56,
+          "fs": 16
+        },
+        {
+          "w": 46,
+          "h": 56,
+          "fs": 16
+        }
+      ]
+    },
+    {
+      "name": "otp: focused code box remains above a keyboard-shrunk viewport",
+      "ok": true,
+      "detail": {
+        "tag": "INPUT",
+        "y": 347,
+        "bottom": 403,
+        "vh": 420
+      }
+    },
+    {
+      "name": "otp: verify succeeds from the phone layout",
+      "ok": true,
+      "detail": 200
+    },
+    {
+      "name": "otp: no overflow or undersized targets",
+      "ok": true,
+      "detail": {
+        "sw": 390,
+        "vw": 390,
+        "targets": []
+      }
+    },
+    {
+      "name": "otp: no console errors",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "upload: dropzone is a 44px+ accessible button with a visible Choose file label",
+      "ok": true
+    },
+    {
+      "name": "upload: mobile action bar sits above the bottom tab bar",
+      "ok": true,
+      "detail": {
+        "bar": {
+          "y": 721,
+          "h": 67
+        },
+        "tabs": {
+          "y": 788
+        }
+      }
+    },
+    {
+      "name": "upload: compact step indicator is present",
+      "ok": true
+    },
+    {
+      "name": "upload: mobile summary starts collapsed and is a 44px+ toggle",
+      "ok": true
+    },
+    {
+      "name": "upload: mobile summary expands and shows the round details",
+      "ok": true
+    },
+    {
+      "name": "upload: action bar remains visible in a keyboard-shrunk viewport",
+      "ok": true,
+      "detail": {
+        "y": 297,
+        "h": 67
+      }
+    },
+    {
+      "name": "upload: rotation preserves the wizard step",
+      "ok": true
+    },
+    {
+      "name": "upload: no overflow, undersized targets or small inputs",
+      "ok": true,
+      "detail": {
+        "sw": 844,
+        "vw": 844,
+        "targets": []
+      }
+    },
+    {
+      "name": "upload: no console/API errors",
+      "ok": true,
+      "detail": {
+        "errors": [],
+        "api": []
+      }
+    },
+    {
+      "name": "results: all result tabs are 44px+ targets",
+      "ok": true,
+      "detail": [
+        {
+          "text": "Overview",
+          "h": 44,
+          "w": 115
+        },
+        {
+          "text": "Skills",
+          "h": 44,
+          "w": 88
+        },
+        {
+          "text": "Questions 10",
+          "h": 44,
+          "w": 154
+        },
+        {
+          "text": "Plan",
+          "h": 44,
+          "w": 81
+        },
+        {
+          "text": "Badges 2",
+          "h": 44,
+          "w": 129
+        }
+      ]
+    },
+    {
+      "name": "results: the 5,000-word answer wraps inside the viewport",
+      "ok": true,
+      "detail": {
+        "width": 298,
+        "sw": 390,
+        "vw": 390
+      }
+    },
+    {
+      "name": "results: long code lines scroll inside their own container",
+      "ok": true,
+      "detail": {
+        "codeHosts": [
+          {
+            "sw": 6370,
+            "cw": 322,
+            "ox": "auto"
+          }
+        ],
+        "sw": 390,
+        "vw": 390
+      }
+    },
+    {
+      "name": "results: Skills tab renders without horizontal overflow",
+      "ok": true,
+      "detail": {
+        "sw": 390,
+        "vw": 390,
+        "offenders": []
+      }
+    },
+    {
+      "name": "results: Plan tab renders without horizontal overflow",
+      "ok": true,
+      "detail": {
+        "sw": 390,
+        "vw": 390,
+        "offenders": []
+      }
+    },
+    {
+      "name": "results: Badges tab renders without horizontal overflow",
+      "ok": true,
+      "detail": {
+        "sw": 390,
+        "vw": 390,
+        "offenders": []
+      }
+    },
+    {
+      "name": "results: Questions tab renders without horizontal overflow",
+      "ok": true,
+      "detail": {
+        "sw": 390,
+        "vw": 390,
+        "offenders": []
+      }
+    },
+    {
+      "name": "results: Overview tab renders without horizontal overflow",
+      "ok": true,
+      "detail": {
+        "sw": 390,
+        "vw": 390,
+        "offenders": []
+      }
+    },
+    {
+      "name": "results: print stylesheet hides app chrome and action buttons and fits A4 width",
+      "ok": true,
+      "detail": {
+        "headerHidden": true,
+        "downloadHidden": true,
+        "scrollWidth": 794,
+        "innerWidth": 794
+      }
+    },
+    {
+      "name": "results: Download report produces a PDF",
+      "ok": true,
+      "detail": {
+        "name": "MockAI-Report-Asha-Rao-Responsive-long-content-fixture-2026-12-18.pdf",
+        "size": 8605
+      }
+    },
+    {
+      "name": "results: no overflow, undersized targets or small inputs",
+      "ok": true,
+      "detail": {
+        "sw": 390,
+        "vw": 390,
+        "targets": []
+      }
+    },
+    {
+      "name": "results: no console/API errors",
+      "ok": true,
+      "detail": {
+        "errors": [],
+        "api": []
+      }
+    },
+    {
+      "name": "history: compare mode exposes selectable completed interviews",
+      "ok": true,
+      "detail": 7
+    },
+    {
+      "name": "history: compare tray is lifted above the bottom tab bar",
+      "ok": true,
+      "detail": {
+        "tray": {
+          "y": 666,
+          "bottom": 788
+        },
+        "tabs": {
+          "y": 788
+        }
+      }
+    },
+    {
+      "name": "history: main content reserves space for the tray and tab bar",
+      "ok": true,
+      "detail": 176
+    },
+    {
+      "name": "history: compare modal opens on mobile",
+      "ok": true
+    },
+    {
+      "name": "history: Escape closes the compare modal",
+      "ok": true
+    },
+    {
+      "name": "history: no overflow, undersized targets or small inputs",
+      "ok": true,
+      "detail": {
+        "sw": 390,
+        "vw": 390,
+        "targets": []
+      }
+    },
+    {
+      "name": "history: no console/API errors",
+      "ok": true,
+      "detail": {
+        "errors": [],
+        "api": []
+      }
+    },
+    {
+      "name": "practice: a due mistake is available to review",
+      "ok": true
+    },
+    {
+      "name": "practice: review opens as a 90dvh mobile bottom sheet",
+      "ok": true,
+      "detail": {
+        "y": 336,
+        "h": 508
+      }
+    },
+    {
+      "name": "practice: review options are 44px+ tall",
+      "ok": true,
+      "detail": [
+        58,
+        58,
+        58,
+        58
+      ]
+    },
+    {
+      "name": "practice: Escape closes the review sheet",
+      "ok": true
+    },
+    {
+      "name": "practice: backdrop closes the review sheet",
+      "ok": true
+    },
+    {
+      "name": "practice: browser back closes the review sheet without leaving /practice",
+      "ok": true,
+      "detail": "http://localhost:4173/practice"
+    },
+    {
+      "name": "practice: no overflow, undersized targets or small inputs",
+      "ok": true,
+      "detail": {
+        "sw": 390,
+        "vw": 390,
+        "targets": []
+      }
+    },
+    {
+      "name": "practice: no console/API errors",
+      "ok": true,
+      "detail": {
+        "errors": [],
+        "api": []
+      }
+    },
+    {
+      "name": "voice: mic control is large and visible on phone",
+      "ok": true,
+      "detail": {
+        "w": 96,
+        "h": 96
+      }
+    },
+    {
+      "name": "voice: recording state exposes a clear Stop control",
+      "ok": true
+    },
+    {
+      "name": "voice: backgrounding the tab stops the recorder",
+      "ok": true,
+      "detail": 1
+    },
+    {
+      "name": "voice: no overflow, undersized targets or small inputs",
+      "ok": true,
+      "detail": {
+        "sw": 390,
+        "vw": 390,
+        "targets": []
+      }
+    },
+    {
+      "name": "voice: no console/API errors",
+      "ok": true,
+      "detail": {
+        "errors": [],
+        "api": []
+      }
+    }
+  ],
+  "summary": {
+    "passed": 93,
+    "total": 93
+  }
+}

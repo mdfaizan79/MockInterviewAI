@@ -1,0 +1,401 @@
+{
+  "base": "http://localhost:4173",
+  "at": "2026-12-18T14:23:09.531Z",
+  "results": [
+    {
+      "name": "zoom-200%: landing reflows without horizontal scrolling",
+      "ok": true,
+      "detail": {
+        "sw": 640,
+        "vw": 640,
+        "offenders": []
+      }
+    },
+    {
+      "name": "zoom-200%: landing has no clipped text or console/API errors",
+      "ok": true,
+      "detail": {
+        "clipped": [],
+        "errors": [],
+        "api": []
+      }
+    },
+    {
+      "name": "zoom-200%: dashboard reflows without horizontal scrolling",
+      "ok": true,
+      "detail": {
+        "sw": 640,
+        "vw": 640,
+        "offenders": []
+      }
+    },
+    {
+      "name": "zoom-200%: dashboard has no clipped text or console/API errors",
+      "ok": true,
+      "detail": {
+        "clipped": [],
+        "errors": [],
+        "api": []
+      }
+    },
+    {
+      "name": "zoom-200%: upload reflows without horizontal scrolling",
+      "ok": true,
+      "detail": {
+        "sw": 640,
+        "vw": 640,
+        "offenders": []
+      }
+    },
+    {
+      "name": "zoom-200%: upload has no clipped text or console/API errors",
+      "ok": true,
+      "detail": {
+        "clipped": [],
+        "errors": [],
+        "api": []
+      }
+    },
+    {
+      "name": "zoom-200%: test reflows without horizontal scrolling",
+      "ok": true,
+      "detail": {
+        "sw": 640,
+        "vw": 640,
+        "offenders": []
+      }
+    },
+    {
+      "name": "zoom-200%: test has no clipped text or console/API errors",
+      "ok": true,
+      "detail": {
+        "clipped": [],
+        "errors": [],
+        "api": []
+      }
+    },
+    {
+      "name": "zoom-200%: chat reflows without horizontal scrolling",
+      "ok": true,
+      "detail": {
+        "sw": 640,
+        "vw": 640,
+        "offenders": []
+      }
+    },
+    {
+      "name": "zoom-200%: chat has no clipped text or console/API errors",
+      "ok": true,
+      "detail": {
+        "clipped": [],
+        "errors": [],
+        "api": []
+      }
+    },
+    {
+      "name": "zoom-200%: results reflows without horizontal scrolling",
+      "ok": true,
+      "detail": {
+        "sw": 640,
+        "vw": 640,
+        "offenders": []
+      }
+    },
+    {
+      "name": "zoom-200%: results has no clipped text or console/API errors",
+      "ok": true,
+      "detail": {
+        "clipped": [],
+        "errors": [],
+        "api": []
+      }
+    },
+    {
+      "name": "text-zoom-200% desktop: landing reflows without horizontal scrolling",
+      "ok": true,
+      "detail": {
+        "sw": 1280,
+        "vw": 1280,
+        "offenders": []
+      }
+    },
+    {
+      "name": "text-zoom-200% desktop: landing keeps text unclipped and error-free",
+      "ok": true,
+      "detail": {
+        "clipped": [],
+        "errors": []
+      }
+    },
+    {
+      "name": "text-zoom-200% desktop: dashboard reflows without horizontal scrolling",
+      "ok": true,
+      "detail": {
+        "sw": 1280,
+        "vw": 1280,
+        "offenders": []
+      }
+    },
+    {
+      "name": "text-zoom-200% desktop: dashboard keeps text unclipped and error-free",
+      "ok": true,
+      "detail": {
+        "clipped": [],
+        "errors": []
+      }
+    },
+    {
+      "name": "text-zoom-200% desktop: upload reflows without horizontal scrolling",
+      "ok": true,
+      "detail": {
+        "sw": 1280,
+        "vw": 1280,
+        "offenders": []
+      }
+    },
+    {
+      "name": "text-zoom-200% desktop: upload keeps text unclipped and error-free",
+      "ok": true,
+      "detail": {
+        "clipped": [],
+        "errors": []
+      }
+    },
+    {
+      "name": "text-zoom-200% desktop: test reflows without horizontal scrolling",
+      "ok": true,
+      "detail": {
+        "sw": 1280,
+        "vw": 1280,
+        "offenders": []
+      }
+    },
+    {
+      "name": "text-zoom-200% desktop: test keeps text unclipped and error-free",
+      "ok": true,
+      "detail": {
+        "clipped": [],
+        "errors": []
+      }
+    },
+    {
+      "name": "text-zoom-200% desktop: chat reflows without horizontal scrolling",
+      "ok": true,
+      "detail": {
+        "sw": 1280,
+        "vw": 1280,
+        "offenders": []
+      }
+    },
+    {
+      "name": "text-zoom-200% desktop: chat keeps text unclipped and error-free",
+      "ok": true,
+      "detail": {
+        "clipped": [],
+        "errors": []
+      }
+    },
+    {
+      "name": "text-zoom-200% desktop: results reflows without horizontal scrolling",
+      "ok": true,
+      "detail": {
+        "sw": 1280,
+        "vw": 1280,
+        "offenders": []
+      }
+    },
+    {
+      "name": "text-zoom-200% desktop: results keeps text unclipped and error-free",
+      "ok": true,
+      "detail": {
+        "clipped": [],
+        "errors": []
+      }
+    },
+    {
+      "name": "text-zoom-200% phone: landing reflows without horizontal scrolling",
+      "ok": true,
+      "detail": {
+        "sw": 390,
+        "vw": 390,
+        "offenders": []
+      }
+    },
+    {
+      "name": "text-zoom-200% phone: landing keeps text unclipped and error-free",
+      "ok": true,
+      "detail": {
+        "clipped": [],
+        "errors": []
+      }
+    },
+    {
+      "name": "text-zoom-200% phone: test reflows without horizontal scrolling",
+      "ok": true,
+      "detail": {
+        "sw": 390,
+        "vw": 390,
+        "offenders": []
+      }
+    },
+    {
+      "name": "text-zoom-200% phone: test keeps text unclipped and error-free",
+      "ok": true,
+      "detail": {
+        "clipped": [],
+        "errors": []
+      }
+    },
+    {
+      "name": "text-zoom-200% phone: chat reflows without horizontal scrolling",
+      "ok": true,
+      "detail": {
+        "sw": 390,
+        "vw": 390,
+        "offenders": []
+      }
+    },
+    {
+      "name": "text-zoom-200% phone: chat keeps text unclipped and error-free",
+      "ok": true,
+      "detail": {
+        "clipped": [],
+        "errors": []
+      }
+    },
+    {
+      "name": "text-zoom-200% phone: results reflows without horizontal scrolling",
+      "ok": true,
+      "detail": {
+        "sw": 390,
+        "vw": 390,
+        "offenders": []
+      }
+    },
+    {
+      "name": "text-zoom-200% phone: results keeps text unclipped and error-free",
+      "ok": true,
+      "detail": {
+        "clipped": [],
+        "errors": []
+      }
+    },
+    {
+      "name": "reduced-motion: capability mode is reported as low-power",
+      "ok": true,
+      "detail": {
+        "lowPower": "true",
+        "canvases": 0,
+        "reduced": true,
+        "runningLongAnimations": 0,
+        "backdrop": "none"
+      }
+    },
+    {
+      "name": "reduced-motion: static hero renders without a 3D canvas or 3D chunk",
+      "ok": true,
+      "detail": {
+        "canvases": 0,
+        "assets": []
+      }
+    },
+    {
+      "name": "reduced-motion: long-running CSS animations are disabled",
+      "ok": true,
+      "detail": 0
+    },
+    {
+      "name": "reduced-motion: no console/API errors",
+      "ok": true,
+      "detail": {
+        "errors": [],
+        "api": []
+      }
+    },
+    {
+      "name": "low-power: weak device is detected and flagged",
+      "ok": true,
+      "detail": {
+        "lowPower": "true",
+        "memory": 2,
+        "cores": 2,
+        "saveData": true,
+        "canvases": 0,
+        "backdrop": "none"
+      }
+    },
+    {
+      "name": "low-power: 3D is skipped and heavy blur is disabled",
+      "ok": true,
+      "detail": {
+        "canvases": 0,
+        "assets": [],
+        "backdrop": "none"
+      }
+    },
+    {
+      "name": "low-power: no console/API errors",
+      "ok": true,
+      "detail": {
+        "errors": [],
+        "api": []
+      }
+    },
+    {
+      "name": "no-webgl: landing falls back to static art without a canvas",
+      "ok": true,
+      "detail": {
+        "lowPower": "true",
+        "canvases": 0,
+        "heroVisible": true,
+        "assets": []
+      }
+    },
+    {
+      "name": "no-webgl: results proof section uses the static SVG fallback",
+      "ok": true,
+      "detail": {
+        "canvases": 0,
+        "fallback": true,
+        "lowPower": "true"
+      }
+    },
+    {
+      "name": "no-webgl: no console/API errors",
+      "ok": true,
+      "detail": {
+        "errors": [],
+        "api": []
+      }
+    },
+    {
+      "name": "forced-colors: guest guide renders with visible primary CTA and no horizontal overflow",
+      "ok": true,
+      "detail": {
+        "forced": true,
+        "cta": true,
+        "sw": 1280,
+        "vw": 1280
+      }
+    },
+    {
+      "name": "forced-colors: results page reflows and stays error-free",
+      "ok": true,
+      "detail": {
+        "sw": 1280,
+        "vw": 1280,
+        "offenders": [],
+        "errors": []
+      }
+    },
+    {
+      "name": "forced-colors: no API errors",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "summary": {
+    "passed": 45,
+    "total": 45
+  }
+}

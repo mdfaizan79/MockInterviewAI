@@ -1,0 +1,17 @@
+[landing mobile dark] Perf 90 A11y 100 BP 100 SEO 100 3D=false CLS=0 TBT=0 ms
+[dashboard mobile dark] Perf 79 A11y 100 BP 100 SEO 100 3D=false CLS=0 TBT=0 ms
+[upload mobile dark] Perf 90 A11y 100 BP 100 SEO 100 3D=false CLS=0.068 TBT=0 ms
+[test mobile dark] Perf 95 A11y 100 BP 100 SEO 100 3D=false CLS=0 TBT=0 ms
+LanternError: NO_LCP
+    at LargestContentfulPaint.getOptimisticGraph (file:///private/var/folders/5t/fxv91s9j2kbfltc0wp8wxvs40000gn/T/opencode/browser-check/node_modules/@paulirish/trace_engine/models/trace/lantern/metrics/LargestContentfulPaint.js:30:19)
+    at LargestContentfulPaint.compute (file:///private/var/folders/5t/fxv91s9j2kbfltc0wp8wxvs40000gn/T/opencode/browser-check/node_modules/@paulirish/trace_engine/models/trace/lantern/metrics/Metric.js:46:38)
+    at LargestContentfulPaint.compute (file:///private/var/folders/5t/fxv91s9j2kbfltc0wp8wxvs40000gn/T/opencode/browser-check/node_modules/@paulirish/trace_engine/models/trace/lantern/metrics/LargestContentfulPaint.js:63:36)
+    at #createLanternContext (file:///private/var/folders/5t/fxv91s9j2kbfltc0wp8wxvs40000gn/T/opencode/browser-check/node_modules/@paulirish/trace_engine/models/trace/Processor.js:271:66)
+    at #computeInsightsForNavigation (file:///private/var/folders/5t/fxv91s9j2kbfltc0wp8wxvs40000gn/T/opencode/browser-check/node_modules/@paulirish/trace_engine/models/trace/Processor.js:481:49)
+    at #computeInsights (file:///private/var/folders/5t/fxv91s9j2kbfltc0wp8wxvs40000gn/T/opencode/browser-check/node_modules/@paulirish/trace_engine/models/trace/Processor.js:440:47)
+    at TraceProcessor.parse (file:///private/var/folders/5t/fxv91s9j2kbfltc0wp8wxvs40000gn/T/opencode/browser-check/node_modules/@paulirish/trace_engine/models/trace/Processor.js:122:38)
+    at async TraceEngineResult.runTraceEngine (file:///private/var/folders/5t/fxv91s9j2kbfltc0wp8wxvs40000gn/T/opencode/browser-check/node_modules/lighthouse/core/computed/trace-engine-result.js:38:5)
+    at async TraceEngineResult.compute_ (file:///private/var/folders/5t/fxv91s9j2kbfltc0wp8wxvs40000gn/T/opencode/browser-check/node_modules/lighthouse/core/computed/trace-engine-result.js:245:7)
+[chat mobile dark] Perf 0 A11y 100 BP 100 SEO 100 3D=false CLS=0 TBT=undefined
+[results mobile dark] Perf 92 A11y 100 BP 100 SEO 100 3D=false CLS=0 TBT=0 ms
+EXIT:0

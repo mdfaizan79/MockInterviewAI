@@ -16,7 +16,7 @@ import TiltCard from '../components/ui/TiltCard'
 import AnimatedNumber from '../components/ui/AnimatedNumber'
 import Kbd from '../components/ui/Kbd'
 import Chip from '../components/ui/Chip'
-import { RadarScoreChart, DifficultyChart } from '../components/charts'
+import { DeferredRadarScoreChart as RadarScoreChart, DeferredDifficultyChart as DifficultyChart } from '../components/charts/DeferredCharts'
 import NeuralFallback from '../components/three/NeuralFallback'
 import { useCanRender3D } from '../components/visuals/useCanRender3D'
 import { useInView } from '../hooks/useInView'
@@ -130,7 +130,7 @@ function Hero() {
       <AuroraBackdrop />
       <div className="page-shell relative grid items-center gap-10 lg:grid-cols-[1.05fr_.95fr] lg:gap-8">
         <div className="relative z-10">
-          <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
+          <div>
             <span className="inline-flex max-w-full flex-wrap items-center justify-center gap-2 rounded-full border border-violet-400/25 bg-violet-400/[0.08] px-3 py-1.5 text-center text-[11px] font-semibold text-violet-200">
               <span className="relative flex h-1.5 w-1.5">
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-lime-400 opacity-70 motion-reduce:animate-none" />
@@ -138,35 +138,30 @@ function Hero() {
               </span>
               AI interview studio · built around your resume
             </span>
-          </motion.div>
+          </div>
 
-          <motion.h1
-            initial={{ opacity: 0, y: 18 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.05 }}
-            className="mt-5 font-display text-[clamp(2.35rem,5.6vw,4.4rem)] font-bold leading-[1.02] tracking-[-0.035em]"
-          >
+          <h1 className="mt-5 font-display text-[clamp(2.35rem,5.6vw,4.4rem)] font-bold leading-[1.02] tracking-[-0.035em]">
             Interview prep<br />
-            <span className="text-gradient-aurora">{typed}</span>
-            <span className="ml-0.5 inline-block h-[0.9em] w-[3px] translate-y-[0.08em] animate-pulse bg-violet-300 align-baseline" aria-hidden />
-          </motion.h1>
+            <span className="inline-grid max-w-full align-top">
+              {PHRASES.map(phrase => (
+                <span key={phrase} className="invisible col-start-1 row-start-1" aria-hidden>
+                  {phrase}
+                  <span className="inline-block h-[0.9em] w-[5px]" />
+                </span>
+              ))}
+              <span className="col-start-1 row-start-1 text-gradient-aurora">
+                {typed}
+                <span className="ml-0.5 inline-block h-[0.9em] w-[3px] translate-y-[0.08em] animate-pulse bg-violet-300 align-baseline" aria-hidden />
+              </span>
+            </span>
+          </h1>
 
-          <motion.p
-            initial={{ opacity: 0, y: 18 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.12 }}
-            className="mt-5 max-w-xl text-[0.98rem] leading-relaxed text-ink-muted sm:text-lg"
-          >
+          <p className="mt-5 max-w-xl text-[0.98rem] leading-relaxed text-ink-muted sm:text-lg">
             MockAI reads your real experience, generates a focused interview, and shows you exactly which skills are
             <span className="font-semibold text-ink"> proven, shaky or not shown</span>.
-          </motion.p>
+          </p>
 
-          <motion.div
-            initial={{ opacity: 0, y: 18 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.18 }}
-            className="mt-7 flex flex-wrap items-center gap-3"
-          >
+          <div className="mt-7 flex flex-wrap items-center gap-3">
             <Link to={user ? '/upload' : '/login'} className="inline-flex w-full justify-center xs:w-auto">
               <Button size="lg" className="w-full xs:w-auto" leftIcon={<Sparkles className="h-4 w-4 shrink-0" />} rightIcon={<ArrowRight className="h-4 w-4 shrink-0" />}>
                 Start free interview
@@ -177,18 +172,13 @@ function Hero() {
                 See how it works
               </Button>
             </Link>
-          </motion.div>
+          </div>
 
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.35 }}
-            className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-ink-muted"
-          >
+          <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-ink-muted">
             <span className="inline-flex items-center gap-1.5"><Check className="h-3.5 w-3.5 text-lime-400" /> No credit card</span>
             <span className="inline-flex items-center gap-1.5"><Lock className="h-3.5 w-3.5 text-cyan-400" /> Answers stay private</span>
             <span className="inline-flex items-center gap-1.5"><Clock className="h-3.5 w-3.5 text-violet-300" /> Setup in ~30s</span>
-          </motion.div>
+          </div>
         </div>
 
         <motion.div

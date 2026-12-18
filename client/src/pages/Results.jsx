@@ -17,7 +17,7 @@ import { EvaluatingScreen } from '../components/test'
 import {
   BadgeGallery, ImprovementPlan, ProofSection, QuestionReviewCard, ScoreHero, WeakAreaDialog,
 } from '../components/results'
-import { DifficultyChart, RadarScoreChart, TypeDonut } from '../components/charts'
+import { DeferredDifficultyChart as DifficultyChart, DeferredRadarScoreChart as RadarScoreChart, DeferredTypeDonut as TypeDonut } from '../components/charts/DeferredCharts'
 import { useAuth } from '../context/AuthContext'
 import { useResultsPolling } from '../hooks/useResultsPolling'
 import { projectDeepDiveAPI } from '../services/api'

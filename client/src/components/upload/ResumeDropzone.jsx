@@ -77,7 +77,6 @@ export default function ResumeDropzone({ onParsed, className = '' }) {
       <div
         role="button"
         tabIndex={0}
-        aria-label="Upload your resume"
         aria-busy={uploading}
         aria-disabled={uploading}
         onClick={() => !uploading && inputRef.current?.click()}
@@ -102,6 +101,7 @@ export default function ResumeDropzone({ onParsed, className = '' }) {
           ref={inputRef}
           type="file"
           accept={RESUME_ACCEPTED.join(',')}
+          aria-label="Choose resume file (PDF or DOCX)"
           className="sr-only"
           tabIndex={-1}
           onChange={(event) => {

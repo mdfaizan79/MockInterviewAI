@@ -1,0 +1,26 @@
+[
+  {
+    "page": "profile",
+    "route": "/profile",
+    "device": "3440x1440",
+    "group": "desktop",
+    "theme": "light",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 3440,
+      "vw": 3440,
+      "sh": 3486,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/profile-3440x1440-light.png"
+  }
+]

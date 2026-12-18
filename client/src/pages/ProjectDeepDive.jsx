@@ -515,6 +515,7 @@ export default function ProjectDeepDive() {
               </div>
             )}
 
+            {!loading && (
             <div className="mt-5 border-t border-[var(--glass-border)] pt-5">
               <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
                 <h3 className="break-words-safe font-semibold text-ink">
@@ -596,8 +597,10 @@ export default function ProjectDeepDive() {
                 <p className="text-sm text-ink-muted">Select a project above or add one manually to start.</p>
               )}
             </div>
+            )}
           </motion.div>
 
+          {!loading && (
           <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="card min-w-0 p-4 xs:p-5 sm:p-6">
             <h2 className="mb-2 break-words-safe font-display text-lg font-bold text-ink xs:text-xl">What the deep-dive checks</h2>
             <p className="mb-4 break-words-safe text-sm leading-relaxed text-ink-muted">
@@ -624,8 +627,10 @@ export default function ProjectDeepDive() {
               })}
             </div>
           </motion.div>
+          )}
         </div>
 
+        {!loading && (
         <div className="card mt-8 min-w-0 p-4 xs:p-5 sm:p-6">
           <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
             <div className="min-w-0">
@@ -703,6 +708,7 @@ export default function ProjectDeepDive() {
             </Button>
           </div>
         </div>
+        )}
 
         {followUps.length > 0 && (
           <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="card mt-6 min-w-0 p-4 xs:p-5 sm:p-6">

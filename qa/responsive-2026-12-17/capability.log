@@ -1,0 +1,47 @@
+PASS  zoom-200%: landing reflows without horizontal scrolling — {"sw":640,"vw":640,"offenders":[]}
+PASS  zoom-200%: landing has no clipped text or console/API errors — {"clipped":[],"errors":[],"api":[]}
+PASS  zoom-200%: dashboard reflows without horizontal scrolling — {"sw":640,"vw":640,"offenders":[]}
+PASS  zoom-200%: dashboard has no clipped text or console/API errors — {"clipped":[],"errors":[],"api":[]}
+PASS  zoom-200%: upload reflows without horizontal scrolling — {"sw":640,"vw":640,"offenders":[]}
+PASS  zoom-200%: upload has no clipped text or console/API errors — {"clipped":[],"errors":[],"api":[]}
+PASS  zoom-200%: test reflows without horizontal scrolling — {"sw":640,"vw":640,"offenders":[]}
+PASS  zoom-200%: test has no clipped text or console/API errors — {"clipped":[],"errors":[],"api":[]}
+PASS  zoom-200%: chat reflows without horizontal scrolling — {"sw":640,"vw":640,"offenders":[]}
+PASS  zoom-200%: chat has no clipped text or console/API errors — {"clipped":[],"errors":[],"api":[]}
+PASS  zoom-200%: results reflows without horizontal scrolling — {"sw":640,"vw":640,"offenders":[]}
+PASS  zoom-200%: results has no clipped text or console/API errors — {"clipped":[],"errors":[],"api":[]}
+PASS  text-zoom-200% desktop: landing reflows without horizontal scrolling — {"sw":1280,"vw":1280,"offenders":[]}
+PASS  text-zoom-200% desktop: landing keeps text unclipped and error-free — {"clipped":[],"errors":[]}
+PASS  text-zoom-200% desktop: dashboard reflows without horizontal scrolling — {"sw":1280,"vw":1280,"offenders":[]}
+PASS  text-zoom-200% desktop: dashboard keeps text unclipped and error-free — {"clipped":[],"errors":[]}
+PASS  text-zoom-200% desktop: upload reflows without horizontal scrolling — {"sw":1280,"vw":1280,"offenders":[]}
+PASS  text-zoom-200% desktop: upload keeps text unclipped and error-free — {"clipped":[],"errors":[]}
+PASS  text-zoom-200% desktop: test reflows without horizontal scrolling — {"sw":1280,"vw":1280,"offenders":[]}
+PASS  text-zoom-200% desktop: test keeps text unclipped and error-free — {"clipped":[],"errors":[]}
+PASS  text-zoom-200% desktop: chat reflows without horizontal scrolling — {"sw":1280,"vw":1280,"offenders":[]}
+PASS  text-zoom-200% desktop: chat keeps text unclipped and error-free — {"clipped":[],"errors":[]}
+PASS  text-zoom-200% desktop: results reflows without horizontal scrolling — {"sw":1280,"vw":1280,"offenders":[]}
+PASS  text-zoom-200% desktop: results keeps text unclipped and error-free — {"clipped":[],"errors":[]}
+PASS  text-zoom-200% phone: landing reflows without horizontal scrolling — {"sw":390,"vw":390,"offenders":[]}
+PASS  text-zoom-200% phone: landing keeps text unclipped and error-free — {"clipped":[],"errors":[]}
+PASS  text-zoom-200% phone: test reflows without horizontal scrolling — {"sw":390,"vw":390,"offenders":[]}
+PASS  text-zoom-200% phone: test keeps text unclipped and error-free — {"clipped":[],"errors":[]}
+PASS  text-zoom-200% phone: chat reflows without horizontal scrolling — {"sw":390,"vw":390,"offenders":[]}
+PASS  text-zoom-200% phone: chat keeps text unclipped and error-free — {"clipped":[],"errors":[]}
+PASS  text-zoom-200% phone: results reflows without horizontal scrolling — {"sw":390,"vw":390,"offenders":[]}
+PASS  text-zoom-200% phone: results keeps text unclipped and error-free — {"clipped":[],"errors":[]}
+PASS  reduced-motion: capability mode is reported as low-power — {"lowPower":"true","canvases":0,"reduced":true,"runningLongAnimations":0,"backdrop":"none"}
+PASS  reduced-motion: static hero renders without a 3D canvas or 3D chunk — {"canvases":0,"assets":[]}
+PASS  reduced-motion: long-running CSS animations are disabled — 0
+PASS  reduced-motion: no console/API errors — {"errors":[],"api":[]}
+PASS  low-power: weak device is detected and flagged — {"lowPower":"true","memory":2,"cores":2,"saveData":true,"canvases":0,"backdrop":"none"}
+PASS  low-power: 3D is skipped and heavy blur is disabled — {"canvases":0,"assets":[],"backdrop":"none"}
+PASS  low-power: no console/API errors — {"errors":[],"api":[]}
+PASS  no-webgl: landing falls back to static art without a canvas — {"lowPower":"true","canvases":0,"heroVisible":true,"assets":[]}
+PASS  no-webgl: results proof section uses the static SVG fallback — {"canvases":0,"fallback":true,"lowPower":"true"}
+PASS  no-webgl: no console/API errors — {"errors":[],"api":[]}
+PASS  forced-colors: guest guide renders with visible primary CTA and no horizontal overflow — {"forced":true,"cta":true,"sw":1280,"vw":1280}
+PASS  forced-colors: results page reflows and stays error-free — {"sw":1280,"vw":1280,"offenders":[],"errors":[]}
+PASS  forced-colors: no API errors — []
+
+SUMMARY 45/45 passed, 0 failed

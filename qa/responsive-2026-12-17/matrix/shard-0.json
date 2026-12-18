@@ -1,0 +1,5349 @@
+[
+  {
+    "page": "landing",
+    "route": "/",
+    "device": "360x640",
+    "group": "phone",
+    "theme": "dark",
+    "auth": false,
+    "issues": [],
+    "metrics": {
+      "sw": 360,
+      "vw": 360,
+      "sh": 9501,
+      "cls": 0.0003
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/landing-360x640-dark.png"
+  },
+  {
+    "page": "login",
+    "route": "/login",
+    "device": "360x640",
+    "group": "phone",
+    "theme": "dark",
+    "auth": false,
+    "issues": [],
+    "metrics": {
+      "sw": 360,
+      "vw": 360,
+      "sh": 840,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/login-360x640-dark.png"
+  },
+  {
+    "page": "guest-dashboard",
+    "route": "/dashboard",
+    "device": "360x640",
+    "group": "phone",
+    "theme": "dark",
+    "auth": false,
+    "issues": [],
+    "metrics": {
+      "sw": 360,
+      "vw": 360,
+      "sh": 15408,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/guest-dashboard-360x640-dark.png"
+  },
+  {
+    "page": "not-found",
+    "route": "/does-not-exist",
+    "device": "360x640",
+    "group": "phone",
+    "theme": "dark",
+    "auth": false,
+    "issues": [],
+    "metrics": {
+      "sw": 360,
+      "vw": 360,
+      "sh": 1604,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/not-found-360x640-dark.png"
+  },
+  {
+    "page": "maintenance",
+    "route": "/maintenance",
+    "device": "360x640",
+    "group": "phone",
+    "theme": "dark",
+    "auth": false,
+    "issues": [],
+    "metrics": {
+      "sw": 360,
+      "vw": 360,
+      "sh": 671,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/maintenance-360x640-dark.png"
+  },
+  {
+    "page": "dashboard",
+    "route": "/dashboard",
+    "device": "360x640",
+    "group": "phone",
+    "theme": "dark",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 360,
+      "vw": 360,
+      "sh": 9175,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/dashboard-360x640-dark.png"
+  },
+  {
+    "page": "upload",
+    "route": "/upload",
+    "device": "360x640",
+    "group": "phone",
+    "theme": "dark",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 360,
+      "vw": 360,
+      "sh": 2858,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/upload-360x640-dark.png"
+  },
+  {
+    "page": "ats",
+    "route": "/ats",
+    "device": "360x640",
+    "group": "phone",
+    "theme": "dark",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 360,
+      "vw": 360,
+      "sh": 1941,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/ats-360x640-dark.png"
+  },
+  {
+    "page": "history",
+    "route": "/history",
+    "device": "360x640",
+    "group": "phone",
+    "theme": "dark",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 360,
+      "vw": 360,
+      "sh": 2835,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/history-360x640-dark.png"
+  },
+  {
+    "page": "profile",
+    "route": "/profile",
+    "device": "360x640",
+    "group": "phone",
+    "theme": "dark",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 360,
+      "vw": 360,
+      "sh": 6780,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/profile-360x640-dark.png"
+  },
+  {
+    "page": "practice",
+    "route": "/practice",
+    "device": "360x640",
+    "group": "phone",
+    "theme": "dark",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 360,
+      "vw": 360,
+      "sh": 1971,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/practice-360x640-dark.png"
+  },
+  {
+    "page": "jd-interview",
+    "route": "/jd-interview",
+    "device": "360x640",
+    "group": "phone",
+    "theme": "dark",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 360,
+      "vw": 360,
+      "sh": 1766,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/jd-interview-360x640-dark.png"
+  },
+  {
+    "page": "project-deepdive",
+    "route": "/project-deepdive",
+    "device": "360x640",
+    "group": "phone",
+    "theme": "dark",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 360,
+      "vw": 360,
+      "sh": 3473,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/project-deepdive-360x640-dark.png"
+  },
+  {
+    "page": "hr-round",
+    "route": "/hr-round",
+    "device": "360x640",
+    "group": "phone",
+    "theme": "dark",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 360,
+      "vw": 360,
+      "sh": 1682,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/hr-round-360x640-dark.png"
+  },
+  {
+    "page": "voice-interview",
+    "route": "/voice-interview",
+    "device": "360x640",
+    "group": "phone",
+    "theme": "dark",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 360,
+      "vw": 360,
+      "sh": 3554,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/voice-interview-360x640-dark.png"
+  },
+  {
+    "page": "voice-session",
+    "route": "/voice-interview/6b22b528459a0743c122b3b4",
+    "device": "360x640",
+    "group": "phone",
+    "theme": "dark",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 360,
+      "vw": 360,
+      "sh": 1461,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/voice-session-360x640-dark.png"
+  },
+  {
+    "page": "voice-report",
+    "route": "/voice-interview/6b22b528459a0743c122b3b2",
+    "device": "360x640",
+    "group": "phone",
+    "theme": "dark",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 360,
+      "vw": 360,
+      "sh": 1572,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/voice-report-360x640-dark.png"
+  },
+  {
+    "page": "followup",
+    "route": "/followup",
+    "device": "360x640",
+    "group": "phone",
+    "theme": "dark",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 360,
+      "vw": 360,
+      "sh": 1392,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/followup-360x640-dark.png"
+  },
+  {
+    "page": "chat",
+    "route": "/followup/6b24ebe6c1540e10283883ab",
+    "device": "360x640",
+    "group": "phone",
+    "theme": "dark",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 360,
+      "vw": 360,
+      "sh": 1614,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/chat-360x640-dark.png"
+  },
+  {
+    "page": "followup-report",
+    "route": "/followup/6b24ebe6c1540e10283883ad",
+    "device": "360x640",
+    "group": "phone",
+    "theme": "dark",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 360,
+      "vw": 360,
+      "sh": 4058,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/followup-report-360x640-dark.png"
+  },
+  {
+    "page": "test",
+    "route": "/test/6b24ebe6c1540e1028388385",
+    "device": "360x640",
+    "group": "phone",
+    "theme": "dark",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 360,
+      "vw": 360,
+      "sh": 961,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/test-360x640-dark.png"
+  },
+  {
+    "page": "results",
+    "route": "/results/6b24ebe6c1540e1028388393",
+    "device": "360x640",
+    "group": "phone",
+    "theme": "dark",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 360,
+      "vw": 360,
+      "sh": 7173,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/results-360x640-dark.png"
+  },
+  {
+    "page": "landing",
+    "route": "/",
+    "device": "430x932",
+    "group": "phone",
+    "theme": "dark",
+    "auth": false,
+    "issues": [],
+    "metrics": {
+      "sw": 430,
+      "vw": 430,
+      "sh": 9158,
+      "cls": 0.0001
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/landing-430x932-dark.png"
+  },
+  {
+    "page": "login",
+    "route": "/login",
+    "device": "430x932",
+    "group": "phone",
+    "theme": "dark",
+    "auth": false,
+    "issues": [],
+    "metrics": {
+      "sw": 430,
+      "vw": 430,
+      "sh": 932,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/login-430x932-dark.png"
+  },
+  {
+    "page": "guest-dashboard",
+    "route": "/dashboard",
+    "device": "430x932",
+    "group": "phone",
+    "theme": "dark",
+    "auth": false,
+    "issues": [],
+    "metrics": {
+      "sw": 430,
+      "vw": 430,
+      "sh": 14657,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/guest-dashboard-430x932-dark.png"
+  },
+  {
+    "page": "not-found",
+    "route": "/does-not-exist",
+    "device": "430x932",
+    "group": "phone",
+    "theme": "dark",
+    "auth": false,
+    "issues": [],
+    "metrics": {
+      "sw": 430,
+      "vw": 430,
+      "sh": 1705,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/not-found-430x932-dark.png"
+  },
+  {
+    "page": "maintenance",
+    "route": "/maintenance",
+    "device": "430x932",
+    "group": "phone",
+    "theme": "dark",
+    "auth": false,
+    "issues": [],
+    "metrics": {
+      "sw": 430,
+      "vw": 430,
+      "sh": 932,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/maintenance-430x932-dark.png"
+  },
+  {
+    "page": "dashboard",
+    "route": "/dashboard",
+    "device": "430x932",
+    "group": "phone",
+    "theme": "dark",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 430,
+      "vw": 430,
+      "sh": 8533,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/dashboard-430x932-dark.png"
+  },
+  {
+    "page": "upload",
+    "route": "/upload",
+    "device": "430x932",
+    "group": "phone",
+    "theme": "dark",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 430,
+      "vw": 430,
+      "sh": 2738,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/upload-430x932-dark.png"
+  },
+  {
+    "page": "ats",
+    "route": "/ats",
+    "device": "430x932",
+    "group": "phone",
+    "theme": "dark",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 430,
+      "vw": 430,
+      "sh": 1460,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/ats-430x932-dark.png"
+  },
+  {
+    "page": "history",
+    "route": "/history",
+    "device": "430x932",
+    "group": "phone",
+    "theme": "dark",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 430,
+      "vw": 430,
+      "sh": 2574,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/history-430x932-dark.png"
+  },
+  {
+    "page": "profile",
+    "route": "/profile",
+    "device": "430x932",
+    "group": "phone",
+    "theme": "dark",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 430,
+      "vw": 430,
+      "sh": 6188,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/profile-430x932-dark.png"
+  },
+  {
+    "page": "practice",
+    "route": "/practice",
+    "device": "430x932",
+    "group": "phone",
+    "theme": "dark",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 430,
+      "vw": 430,
+      "sh": 1946,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/practice-430x932-dark.png"
+  },
+  {
+    "page": "jd-interview",
+    "route": "/jd-interview",
+    "device": "430x932",
+    "group": "phone",
+    "theme": "dark",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 430,
+      "vw": 430,
+      "sh": 1590,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/jd-interview-430x932-dark.png"
+  },
+  {
+    "page": "project-deepdive",
+    "route": "/project-deepdive",
+    "device": "430x932",
+    "group": "phone",
+    "theme": "dark",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 430,
+      "vw": 430,
+      "sh": 3271,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/project-deepdive-430x932-dark.png"
+  },
+  {
+    "page": "hr-round",
+    "route": "/hr-round",
+    "device": "430x932",
+    "group": "phone",
+    "theme": "dark",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 430,
+      "vw": 430,
+      "sh": 1662,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/hr-round-430x932-dark.png"
+  },
+  {
+    "page": "voice-interview",
+    "route": "/voice-interview",
+    "device": "430x932",
+    "group": "phone",
+    "theme": "dark",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 430,
+      "vw": 430,
+      "sh": 3343,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/voice-interview-430x932-dark.png"
+  },
+  {
+    "page": "voice-session",
+    "route": "/voice-interview/6b22b528459a0743c122b3b4",
+    "device": "430x932",
+    "group": "phone",
+    "theme": "dark",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 430,
+      "vw": 430,
+      "sh": 1276,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/voice-session-430x932-dark.png"
+  },
+  {
+    "page": "voice-report",
+    "route": "/voice-interview/6b22b528459a0743c122b3b2",
+    "device": "430x932",
+    "group": "phone",
+    "theme": "dark",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 430,
+      "vw": 430,
+      "sh": 1710,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/voice-report-430x932-dark.png"
+  },
+  {
+    "page": "followup",
+    "route": "/followup",
+    "device": "430x932",
+    "group": "phone",
+    "theme": "dark",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 430,
+      "vw": 430,
+      "sh": 1312,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/followup-430x932-dark.png"
+  },
+  {
+    "page": "chat",
+    "route": "/followup/6b24ebe6c1540e10283883ab",
+    "device": "430x932",
+    "group": "phone",
+    "theme": "dark",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 430,
+      "vw": 430,
+      "sh": 1635,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/chat-430x932-dark.png"
+  },
+  {
+    "page": "followup-report",
+    "route": "/followup/6b24ebe6c1540e10283883ad",
+    "device": "430x932",
+    "group": "phone",
+    "theme": "dark",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 430,
+      "vw": 430,
+      "sh": 3576,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/followup-report-430x932-dark.png"
+  },
+  {
+    "page": "test",
+    "route": "/test/6b24ebe6c1540e1028388385",
+    "device": "430x932",
+    "group": "phone",
+    "theme": "dark",
+    "auth": true,
+    "issues": [
+      "CONSOLE(1)",
+      "API(1)"
+    ],
+    "metrics": {
+      "sw": 430,
+      "vw": 430,
+      "sh": 932,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [
+        "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+      ],
+      "apiFails": [
+        "400 /api/test/6b24ebe6c1540e1028388385/submit"
+      ]
+    },
+    "screenshot": "qa/screenshots/test-430x932-dark.png"
+  },
+  {
+    "page": "results",
+    "route": "/results/6b24ebe6c1540e1028388393",
+    "device": "430x932",
+    "group": "phone",
+    "theme": "dark",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 430,
+      "vw": 430,
+      "sh": 6363,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/results-430x932-dark.png"
+  },
+  {
+    "page": "landing",
+    "route": "/",
+    "device": "820x1180",
+    "group": "tablet",
+    "theme": "dark",
+    "auth": false,
+    "issues": [],
+    "metrics": {
+      "sw": 820,
+      "vw": 820,
+      "sh": 7982,
+      "cls": 0.0014
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/landing-820x1180-dark.png"
+  },
+  {
+    "page": "login",
+    "route": "/login",
+    "device": "820x1180",
+    "group": "tablet",
+    "theme": "dark",
+    "auth": false,
+    "issues": [],
+    "metrics": {
+      "sw": 820,
+      "vw": 820,
+      "sh": 1180,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/login-820x1180-dark.png"
+  },
+  {
+    "page": "guest-dashboard",
+    "route": "/dashboard",
+    "device": "820x1180",
+    "group": "tablet",
+    "theme": "dark",
+    "auth": false,
+    "issues": [],
+    "metrics": {
+      "sw": 820,
+      "vw": 820,
+      "sh": 10293,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/guest-dashboard-820x1180-dark.png"
+  },
+  {
+    "page": "not-found",
+    "route": "/does-not-exist",
+    "device": "820x1180",
+    "group": "tablet",
+    "theme": "dark",
+    "auth": false,
+    "issues": [],
+    "metrics": {
+      "sw": 820,
+      "vw": 820,
+      "sh": 1727,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/not-found-820x1180-dark.png"
+  },
+  {
+    "page": "maintenance",
+    "route": "/maintenance",
+    "device": "820x1180",
+    "group": "tablet",
+    "theme": "dark",
+    "auth": false,
+    "issues": [],
+    "metrics": {
+      "sw": 820,
+      "vw": 820,
+      "sh": 1180,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/maintenance-820x1180-dark.png"
+  },
+  {
+    "page": "dashboard",
+    "route": "/dashboard",
+    "device": "820x1180",
+    "group": "tablet",
+    "theme": "dark",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 820,
+      "vw": 820,
+      "sh": 7019,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/dashboard-820x1180-dark.png"
+  },
+  {
+    "page": "upload",
+    "route": "/upload",
+    "device": "820x1180",
+    "group": "tablet",
+    "theme": "dark",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 820,
+      "vw": 820,
+      "sh": 2437,
+      "cls": 0.0514
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/upload-820x1180-dark.png"
+  },
+  {
+    "page": "ats",
+    "route": "/ats",
+    "device": "820x1180",
+    "group": "tablet",
+    "theme": "dark",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 820,
+      "vw": 820,
+      "sh": 1263,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/ats-820x1180-dark.png"
+  },
+  {
+    "page": "history",
+    "route": "/history",
+    "device": "820x1180",
+    "group": "tablet",
+    "theme": "dark",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 820,
+      "vw": 820,
+      "sh": 2396,
+      "cls": 0.0001
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/history-820x1180-dark.png"
+  },
+  {
+    "page": "profile",
+    "route": "/profile",
+    "device": "820x1180",
+    "group": "tablet",
+    "theme": "dark",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 820,
+      "vw": 820,
+      "sh": 5576,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/profile-820x1180-dark.png"
+  },
+  {
+    "page": "practice",
+    "route": "/practice",
+    "device": "820x1180",
+    "group": "tablet",
+    "theme": "dark",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 820,
+      "vw": 820,
+      "sh": 1270,
+      "cls": 0.014
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/practice-820x1180-dark.png"
+  },
+  {
+    "page": "jd-interview",
+    "route": "/jd-interview",
+    "device": "820x1180",
+    "group": "tablet",
+    "theme": "dark",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 820,
+      "vw": 820,
+      "sh": 1444,
+      "cls": 0.0001
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/jd-interview-820x1180-dark.png"
+  },
+  {
+    "page": "project-deepdive",
+    "route": "/project-deepdive",
+    "device": "820x1180",
+    "group": "tablet",
+    "theme": "dark",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 820,
+      "vw": 820,
+      "sh": 2437,
+      "cls": 0.0276
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/project-deepdive-820x1180-dark.png"
+  },
+  {
+    "page": "hr-round",
+    "route": "/hr-round",
+    "device": "820x1180",
+    "group": "tablet",
+    "theme": "dark",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 820,
+      "vw": 820,
+      "sh": 1690,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/hr-round-820x1180-dark.png"
+  },
+  {
+    "page": "voice-interview",
+    "route": "/voice-interview",
+    "device": "820x1180",
+    "group": "tablet",
+    "theme": "dark",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 820,
+      "vw": 820,
+      "sh": 2865,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/voice-interview-820x1180-dark.png"
+  },
+  {
+    "page": "voice-session",
+    "route": "/voice-interview/6b22b528459a0743c122b3b4",
+    "device": "820x1180",
+    "group": "tablet",
+    "theme": "dark",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 820,
+      "vw": 820,
+      "sh": 1236,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/voice-session-820x1180-dark.png"
+  },
+  {
+    "page": "voice-report",
+    "route": "/voice-interview/6b22b528459a0743c122b3b2",
+    "device": "820x1180",
+    "group": "tablet",
+    "theme": "dark",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 820,
+      "vw": 820,
+      "sh": 1249,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/voice-report-820x1180-dark.png"
+  },
+  {
+    "page": "followup",
+    "route": "/followup",
+    "device": "820x1180",
+    "group": "tablet",
+    "theme": "dark",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 820,
+      "vw": 820,
+      "sh": 1236,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/followup-820x1180-dark.png"
+  },
+  {
+    "page": "chat",
+    "route": "/followup/6b24ebe6c1540e10283883ab",
+    "device": "820x1180",
+    "group": "tablet",
+    "theme": "dark",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 820,
+      "vw": 820,
+      "sh": 1700,
+      "cls": 0.0001
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/chat-820x1180-dark.png"
+  },
+  {
+    "page": "followup-report",
+    "route": "/followup/6b24ebe6c1540e10283883ad",
+    "device": "820x1180",
+    "group": "tablet",
+    "theme": "dark",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 820,
+      "vw": 820,
+      "sh": 2928,
+      "cls": 0.0001
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/followup-report-820x1180-dark.png"
+  },
+  {
+    "page": "test",
+    "route": "/test/6b24ebe6c1540e1028388385",
+    "device": "820x1180",
+    "group": "tablet",
+    "theme": "dark",
+    "auth": true,
+    "issues": [
+      "CONSOLE(1)",
+      "API(1)"
+    ],
+    "metrics": {
+      "sw": 820,
+      "vw": 820,
+      "sh": 1180,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [
+        "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+      ],
+      "apiFails": [
+        "400 /api/test/6b24ebe6c1540e1028388385/submit"
+      ]
+    },
+    "screenshot": "qa/screenshots/test-820x1180-dark.png"
+  },
+  {
+    "page": "results",
+    "route": "/results/6b24ebe6c1540e1028388393",
+    "device": "820x1180",
+    "group": "tablet",
+    "theme": "dark",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 820,
+      "vw": 820,
+      "sh": 5475,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/results-820x1180-dark.png"
+  },
+  {
+    "page": "landing",
+    "route": "/",
+    "device": "1366x768",
+    "group": "desktop",
+    "theme": "dark",
+    "auth": false,
+    "issues": [],
+    "metrics": {
+      "sw": 1366,
+      "vw": 1366,
+      "sh": 6647,
+      "cls": 0.0739
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/landing-1366x768-dark.png"
+  },
+  {
+    "page": "login",
+    "route": "/login",
+    "device": "1366x768",
+    "group": "desktop",
+    "theme": "dark",
+    "auth": false,
+    "issues": [],
+    "metrics": {
+      "sw": 1366,
+      "vw": 1366,
+      "sh": 834,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/login-1366x768-dark.png"
+  },
+  {
+    "page": "guest-dashboard",
+    "route": "/dashboard",
+    "device": "1366x768",
+    "group": "desktop",
+    "theme": "dark",
+    "auth": false,
+    "issues": [],
+    "metrics": {
+      "sw": 1366,
+      "vw": 1366,
+      "sh": 9535,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/guest-dashboard-1366x768-dark.png"
+  },
+  {
+    "page": "not-found",
+    "route": "/does-not-exist",
+    "device": "1366x768",
+    "group": "desktop",
+    "theme": "dark",
+    "auth": false,
+    "issues": [],
+    "metrics": {
+      "sw": 1366,
+      "vw": 1366,
+      "sh": 1180,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/not-found-1366x768-dark.png"
+  },
+  {
+    "page": "maintenance",
+    "route": "/maintenance",
+    "device": "1366x768",
+    "group": "desktop",
+    "theme": "dark",
+    "auth": false,
+    "issues": [],
+    "metrics": {
+      "sw": 1366,
+      "vw": 1366,
+      "sh": 768,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/maintenance-1366x768-dark.png"
+  },
+  {
+    "page": "dashboard",
+    "route": "/dashboard",
+    "device": "1366x768",
+    "group": "desktop",
+    "theme": "dark",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 1366,
+      "vw": 1366,
+      "sh": 4374,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/dashboard-1366x768-dark.png"
+  },
+  {
+    "page": "upload",
+    "route": "/upload",
+    "device": "1366x768",
+    "group": "desktop",
+    "theme": "dark",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 1366,
+      "vw": 1366,
+      "sh": 1990,
+      "cls": 0.0132
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/upload-1366x768-dark.png"
+  },
+  {
+    "page": "ats",
+    "route": "/ats",
+    "device": "1366x768",
+    "group": "desktop",
+    "theme": "dark",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 1366,
+      "vw": 1366,
+      "sh": 928,
+      "cls": 0.0032
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/ats-1366x768-dark.png"
+  },
+  {
+    "page": "history",
+    "route": "/history",
+    "device": "1366x768",
+    "group": "desktop",
+    "theme": "dark",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 1366,
+      "vw": 1366,
+      "sh": 1493,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/history-1366x768-dark.png"
+  },
+  {
+    "page": "profile",
+    "route": "/profile",
+    "device": "1366x768",
+    "group": "desktop",
+    "theme": "dark",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 1366,
+      "vw": 1366,
+      "sh": 3523,
+      "cls": 0.0032
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/profile-1366x768-dark.png"
+  },
+  {
+    "page": "practice",
+    "route": "/practice",
+    "device": "1366x768",
+    "group": "desktop",
+    "theme": "dark",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 1366,
+      "vw": 1366,
+      "sh": 1086,
+      "cls": 0.0127
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/practice-1366x768-dark.png"
+  },
+  {
+    "page": "jd-interview",
+    "route": "/jd-interview",
+    "device": "1366x768",
+    "group": "desktop",
+    "theme": "dark",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 1366,
+      "vw": 1366,
+      "sh": 920,
+      "cls": 0.0032
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/jd-interview-1366x768-dark.png"
+  },
+  {
+    "page": "project-deepdive",
+    "route": "/project-deepdive",
+    "device": "1366x768",
+    "group": "desktop",
+    "theme": "dark",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 1366,
+      "vw": 1366,
+      "sh": 1829,
+      "cls": 0.0121
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/project-deepdive-1366x768-dark.png"
+  },
+  {
+    "page": "hr-round",
+    "route": "/hr-round",
+    "device": "1366x768",
+    "group": "desktop",
+    "theme": "dark",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 1366,
+      "vw": 1366,
+      "sh": 1004,
+      "cls": 0.0032
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/hr-round-1366x768-dark.png"
+  },
+  {
+    "page": "voice-interview",
+    "route": "/voice-interview",
+    "device": "1366x768",
+    "group": "desktop",
+    "theme": "dark",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 1366,
+      "vw": 1366,
+      "sh": 1757,
+      "cls": 0.0032
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/voice-interview-1366x768-dark.png"
+  },
+  {
+    "page": "voice-session",
+    "route": "/voice-interview/6b22b528459a0743c122b3b4",
+    "device": "1366x768",
+    "group": "desktop",
+    "theme": "dark",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 1366,
+      "vw": 1366,
+      "sh": 1136,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/voice-session-1366x768-dark.png"
+  },
+  {
+    "page": "voice-report",
+    "route": "/voice-interview/6b22b528459a0743c122b3b2",
+    "device": "1366x768",
+    "group": "desktop",
+    "theme": "dark",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 1366,
+      "vw": 1366,
+      "sh": 1153,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/voice-report-1366x768-dark.png"
+  },
+  {
+    "page": "followup",
+    "route": "/followup",
+    "device": "1366x768",
+    "group": "desktop",
+    "theme": "dark",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 1366,
+      "vw": 1366,
+      "sh": 794,
+      "cls": 0.0032
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/followup-1366x768-dark.png"
+  },
+  {
+    "page": "chat",
+    "route": "/followup/6b24ebe6c1540e10283883ab",
+    "device": "1366x768",
+    "group": "desktop",
+    "theme": "dark",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 1366,
+      "vw": 1366,
+      "sh": 1097,
+      "cls": 0.0032
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/chat-1366x768-dark.png"
+  },
+  {
+    "page": "followup-report",
+    "route": "/followup/6b24ebe6c1540e10283883ad",
+    "device": "1366x768",
+    "group": "desktop",
+    "theme": "dark",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 1366,
+      "vw": 1366,
+      "sh": 2503,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/followup-report-1366x768-dark.png"
+  },
+  {
+    "page": "test",
+    "route": "/test/6b24ebe6c1540e1028388385",
+    "device": "1366x768",
+    "group": "desktop",
+    "theme": "dark",
+    "auth": true,
+    "issues": [
+      "CONSOLE(1)",
+      "API(1)"
+    ],
+    "metrics": {
+      "sw": 1366,
+      "vw": 1366,
+      "sh": 768,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [
+        "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+      ],
+      "apiFails": [
+        "400 /api/test/6b24ebe6c1540e1028388385/submit"
+      ]
+    },
+    "screenshot": "qa/screenshots/test-1366x768-dark.png"
+  },
+  {
+    "page": "results",
+    "route": "/results/6b24ebe6c1540e1028388393",
+    "device": "1366x768",
+    "group": "desktop",
+    "theme": "dark",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 1366,
+      "vw": 1366,
+      "sh": 3513,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/results-1366x768-dark.png"
+  },
+  {
+    "page": "landing",
+    "route": "/",
+    "device": "3440x1440",
+    "group": "desktop",
+    "theme": "dark",
+    "auth": false,
+    "issues": [],
+    "metrics": {
+      "sw": 3440,
+      "vw": 3440,
+      "sh": 6496,
+      "cls": 0.0005
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/landing-3440x1440-dark.png"
+  },
+  {
+    "page": "login",
+    "route": "/login",
+    "device": "3440x1440",
+    "group": "desktop",
+    "theme": "dark",
+    "auth": false,
+    "issues": [],
+    "metrics": {
+      "sw": 3440,
+      "vw": 3440,
+      "sh": 1440,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/login-3440x1440-dark.png"
+  },
+  {
+    "page": "guest-dashboard",
+    "route": "/dashboard",
+    "device": "3440x1440",
+    "group": "desktop",
+    "theme": "dark",
+    "auth": false,
+    "issues": [],
+    "metrics": {
+      "sw": 3440,
+      "vw": 3440,
+      "sh": 11139,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/guest-dashboard-3440x1440-dark.png"
+  },
+  {
+    "page": "not-found",
+    "route": "/does-not-exist",
+    "device": "3440x1440",
+    "group": "desktop",
+    "theme": "dark",
+    "auth": false,
+    "issues": [],
+    "metrics": {
+      "sw": 3440,
+      "vw": 3440,
+      "sh": 1657,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/not-found-3440x1440-dark.png"
+  },
+  {
+    "page": "maintenance",
+    "route": "/maintenance",
+    "device": "3440x1440",
+    "group": "desktop",
+    "theme": "dark",
+    "auth": false,
+    "issues": [],
+    "metrics": {
+      "sw": 3440,
+      "vw": 3440,
+      "sh": 1440,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/maintenance-3440x1440-dark.png"
+  },
+  {
+    "page": "dashboard",
+    "route": "/dashboard",
+    "device": "3440x1440",
+    "group": "desktop",
+    "theme": "dark",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 3440,
+      "vw": 3440,
+      "sh": 4284,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/dashboard-3440x1440-dark.png"
+  },
+  {
+    "page": "upload",
+    "route": "/upload",
+    "device": "3440x1440",
+    "group": "desktop",
+    "theme": "dark",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 3440,
+      "vw": 3440,
+      "sh": 1990,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/upload-3440x1440-dark.png"
+  },
+  {
+    "page": "ats",
+    "route": "/ats",
+    "device": "3440x1440",
+    "group": "desktop",
+    "theme": "dark",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 3440,
+      "vw": 3440,
+      "sh": 1440,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/ats-3440x1440-dark.png"
+  },
+  {
+    "page": "history",
+    "route": "/history",
+    "device": "3440x1440",
+    "group": "desktop",
+    "theme": "dark",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 3440,
+      "vw": 3440,
+      "sh": 1493,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/history-3440x1440-dark.png"
+  },
+  {
+    "page": "profile",
+    "route": "/profile",
+    "device": "3440x1440",
+    "group": "desktop",
+    "theme": "dark",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 3440,
+      "vw": 3440,
+      "sh": 3523,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/profile-3440x1440-dark.png"
+  },
+  {
+    "page": "practice",
+    "route": "/practice",
+    "device": "3440x1440",
+    "group": "desktop",
+    "theme": "dark",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 3440,
+      "vw": 3440,
+      "sh": 1440,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/practice-3440x1440-dark.png"
+  },
+  {
+    "page": "jd-interview",
+    "route": "/jd-interview",
+    "device": "3440x1440",
+    "group": "desktop",
+    "theme": "dark",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 3440,
+      "vw": 3440,
+      "sh": 1440,
+      "cls": 0.0005
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/jd-interview-3440x1440-dark.png"
+  },
+  {
+    "page": "project-deepdive",
+    "route": "/project-deepdive",
+    "device": "3440x1440",
+    "group": "desktop",
+    "theme": "dark",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 3440,
+      "vw": 3440,
+      "sh": 1829,
+      "cls": 0.0009
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/project-deepdive-3440x1440-dark.png"
+  },
+  {
+    "page": "hr-round",
+    "route": "/hr-round",
+    "device": "3440x1440",
+    "group": "desktop",
+    "theme": "dark",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 3440,
+      "vw": 3440,
+      "sh": 1440,
+      "cls": 0.0002
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/hr-round-3440x1440-dark.png"
+  },
+  {
+    "page": "voice-interview",
+    "route": "/voice-interview",
+    "device": "3440x1440",
+    "group": "desktop",
+    "theme": "dark",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 3440,
+      "vw": 3440,
+      "sh": 1757,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/voice-interview-3440x1440-dark.png"
+  },
+  {
+    "page": "voice-session",
+    "route": "/voice-interview/6b22b528459a0743c122b3b4",
+    "device": "3440x1440",
+    "group": "desktop",
+    "theme": "dark",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 3440,
+      "vw": 3440,
+      "sh": 1440,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/voice-session-3440x1440-dark.png"
+  },
+  {
+    "page": "voice-report",
+    "route": "/voice-interview/6b22b528459a0743c122b3b2",
+    "device": "3440x1440",
+    "group": "desktop",
+    "theme": "dark",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 3440,
+      "vw": 3440,
+      "sh": 1440,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/voice-report-3440x1440-dark.png"
+  },
+  {
+    "page": "followup",
+    "route": "/followup",
+    "device": "3440x1440",
+    "group": "desktop",
+    "theme": "dark",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 3440,
+      "vw": 3440,
+      "sh": 1440,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/followup-3440x1440-dark.png"
+  },
+  {
+    "page": "chat",
+    "route": "/followup/6b24ebe6c1540e10283883ab",
+    "device": "3440x1440",
+    "group": "desktop",
+    "theme": "dark",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 3440,
+      "vw": 3440,
+      "sh": 1446,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/chat-3440x1440-dark.png"
+  },
+  {
+    "page": "followup-report",
+    "route": "/followup/6b24ebe6c1540e10283883ad",
+    "device": "3440x1440",
+    "group": "desktop",
+    "theme": "dark",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 3440,
+      "vw": 3440,
+      "sh": 2503,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/followup-report-3440x1440-dark.png"
+  },
+  {
+    "page": "test",
+    "route": "/test/6b24ebe6c1540e1028388385",
+    "device": "3440x1440",
+    "group": "desktop",
+    "theme": "dark",
+    "auth": true,
+    "issues": [
+      "CONSOLE(1)",
+      "API(1)"
+    ],
+    "metrics": {
+      "sw": 3440,
+      "vw": 3440,
+      "sh": 1440,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [
+        "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+      ],
+      "apiFails": [
+        "400 /api/test/6b24ebe6c1540e1028388385/submit"
+      ]
+    },
+    "screenshot": "qa/screenshots/test-3440x1440-dark.png"
+  },
+  {
+    "page": "results",
+    "route": "/results/6b24ebe6c1540e1028388393",
+    "device": "3440x1440",
+    "group": "desktop",
+    "theme": "dark",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 3440,
+      "vw": 3440,
+      "sh": 3513,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/results-3440x1440-dark.png"
+  },
+  {
+    "page": "landing",
+    "route": "/",
+    "device": "360x640",
+    "group": "phone",
+    "theme": "light",
+    "auth": false,
+    "issues": [],
+    "metrics": {
+      "sw": 360,
+      "vw": 360,
+      "sh": 9501,
+      "cls": 0.0003
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/landing-360x640-light.png"
+  },
+  {
+    "page": "login",
+    "route": "/login",
+    "device": "360x640",
+    "group": "phone",
+    "theme": "light",
+    "auth": false,
+    "issues": [],
+    "metrics": {
+      "sw": 360,
+      "vw": 360,
+      "sh": 840,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/login-360x640-light.png"
+  },
+  {
+    "page": "guest-dashboard",
+    "route": "/dashboard",
+    "device": "360x640",
+    "group": "phone",
+    "theme": "light",
+    "auth": false,
+    "issues": [],
+    "metrics": {
+      "sw": 360,
+      "vw": 360,
+      "sh": 15408,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/guest-dashboard-360x640-light.png"
+  },
+  {
+    "page": "not-found",
+    "route": "/does-not-exist",
+    "device": "360x640",
+    "group": "phone",
+    "theme": "light",
+    "auth": false,
+    "issues": [],
+    "metrics": {
+      "sw": 360,
+      "vw": 360,
+      "sh": 1604,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/not-found-360x640-light.png"
+  },
+  {
+    "page": "maintenance",
+    "route": "/maintenance",
+    "device": "360x640",
+    "group": "phone",
+    "theme": "light",
+    "auth": false,
+    "issues": [],
+    "metrics": {
+      "sw": 360,
+      "vw": 360,
+      "sh": 671,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/maintenance-360x640-light.png"
+  },
+  {
+    "page": "dashboard",
+    "route": "/dashboard",
+    "device": "360x640",
+    "group": "phone",
+    "theme": "light",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 360,
+      "vw": 360,
+      "sh": 9236,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/dashboard-360x640-light.png"
+  },
+  {
+    "page": "upload",
+    "route": "/upload",
+    "device": "360x640",
+    "group": "phone",
+    "theme": "light",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 360,
+      "vw": 360,
+      "sh": 2858,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/upload-360x640-light.png"
+  },
+  {
+    "page": "ats",
+    "route": "/ats",
+    "device": "360x640",
+    "group": "phone",
+    "theme": "light",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 360,
+      "vw": 360,
+      "sh": 1941,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/ats-360x640-light.png"
+  },
+  {
+    "page": "history",
+    "route": "/history",
+    "device": "360x640",
+    "group": "phone",
+    "theme": "light",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 360,
+      "vw": 360,
+      "sh": 2835,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/history-360x640-light.png"
+  },
+  {
+    "page": "profile",
+    "route": "/profile",
+    "device": "360x640",
+    "group": "phone",
+    "theme": "light",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 360,
+      "vw": 360,
+      "sh": 6780,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/profile-360x640-light.png"
+  },
+  {
+    "page": "practice",
+    "route": "/practice",
+    "device": "360x640",
+    "group": "phone",
+    "theme": "light",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 360,
+      "vw": 360,
+      "sh": 1971,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/practice-360x640-light.png"
+  },
+  {
+    "page": "jd-interview",
+    "route": "/jd-interview",
+    "device": "360x640",
+    "group": "phone",
+    "theme": "light",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 360,
+      "vw": 360,
+      "sh": 1766,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/jd-interview-360x640-light.png"
+  },
+  {
+    "page": "project-deepdive",
+    "route": "/project-deepdive",
+    "device": "360x640",
+    "group": "phone",
+    "theme": "light",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 360,
+      "vw": 360,
+      "sh": 3473,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/project-deepdive-360x640-light.png"
+  },
+  {
+    "page": "hr-round",
+    "route": "/hr-round",
+    "device": "360x640",
+    "group": "phone",
+    "theme": "light",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 360,
+      "vw": 360,
+      "sh": 1682,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/hr-round-360x640-light.png"
+  },
+  {
+    "page": "voice-interview",
+    "route": "/voice-interview",
+    "device": "360x640",
+    "group": "phone",
+    "theme": "light",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 360,
+      "vw": 360,
+      "sh": 3554,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/voice-interview-360x640-light.png"
+  },
+  {
+    "page": "voice-session",
+    "route": "/voice-interview/6b22b528459a0743c122b3b4",
+    "device": "360x640",
+    "group": "phone",
+    "theme": "light",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 360,
+      "vw": 360,
+      "sh": 1364,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/voice-session-360x640-light.png"
+  },
+  {
+    "page": "voice-report",
+    "route": "/voice-interview/6b22b528459a0743c122b3b2",
+    "device": "360x640",
+    "group": "phone",
+    "theme": "light",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 360,
+      "vw": 360,
+      "sh": 1572,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/voice-report-360x640-light.png"
+  },
+  {
+    "page": "followup",
+    "route": "/followup",
+    "device": "360x640",
+    "group": "phone",
+    "theme": "light",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 360,
+      "vw": 360,
+      "sh": 1392,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/followup-360x640-light.png"
+  },
+  {
+    "page": "chat",
+    "route": "/followup/6b24ebe6c1540e10283883ab",
+    "device": "360x640",
+    "group": "phone",
+    "theme": "light",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 360,
+      "vw": 360,
+      "sh": 1614,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/chat-360x640-light.png"
+  },
+  {
+    "page": "followup-report",
+    "route": "/followup/6b24ebe6c1540e10283883ad",
+    "device": "360x640",
+    "group": "phone",
+    "theme": "light",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 360,
+      "vw": 360,
+      "sh": 4058,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/followup-report-360x640-light.png"
+  },
+  {
+    "page": "test",
+    "route": "/test/6b24ebe6c1540e1028388385",
+    "device": "360x640",
+    "group": "phone",
+    "theme": "light",
+    "auth": true,
+    "issues": [
+      "CONSOLE(1)",
+      "API(1)"
+    ],
+    "metrics": {
+      "sw": 360,
+      "vw": 360,
+      "sh": 640,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [
+        "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+      ],
+      "apiFails": [
+        "400 /api/test/6b24ebe6c1540e1028388385/submit"
+      ]
+    },
+    "screenshot": "qa/screenshots/test-360x640-light.png"
+  },
+  {
+    "page": "results",
+    "route": "/results/6b24ebe6c1540e1028388393",
+    "device": "360x640",
+    "group": "phone",
+    "theme": "light",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 360,
+      "vw": 360,
+      "sh": 7173,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/results-360x640-light.png"
+  },
+  {
+    "page": "landing",
+    "route": "/",
+    "device": "430x932",
+    "group": "phone",
+    "theme": "light",
+    "auth": false,
+    "issues": [],
+    "metrics": {
+      "sw": 430,
+      "vw": 430,
+      "sh": 9158,
+      "cls": 0.0001
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/landing-430x932-light.png"
+  },
+  {
+    "page": "login",
+    "route": "/login",
+    "device": "430x932",
+    "group": "phone",
+    "theme": "light",
+    "auth": false,
+    "issues": [],
+    "metrics": {
+      "sw": 430,
+      "vw": 430,
+      "sh": 932,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/login-430x932-light.png"
+  },
+  {
+    "page": "guest-dashboard",
+    "route": "/dashboard",
+    "device": "430x932",
+    "group": "phone",
+    "theme": "light",
+    "auth": false,
+    "issues": [],
+    "metrics": {
+      "sw": 430,
+      "vw": 430,
+      "sh": 14657,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/guest-dashboard-430x932-light.png"
+  },
+  {
+    "page": "not-found",
+    "route": "/does-not-exist",
+    "device": "430x932",
+    "group": "phone",
+    "theme": "light",
+    "auth": false,
+    "issues": [],
+    "metrics": {
+      "sw": 430,
+      "vw": 430,
+      "sh": 1705,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/not-found-430x932-light.png"
+  },
+  {
+    "page": "maintenance",
+    "route": "/maintenance",
+    "device": "430x932",
+    "group": "phone",
+    "theme": "light",
+    "auth": false,
+    "issues": [],
+    "metrics": {
+      "sw": 430,
+      "vw": 430,
+      "sh": 932,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/maintenance-430x932-light.png"
+  },
+  {
+    "page": "dashboard",
+    "route": "/dashboard",
+    "device": "430x932",
+    "group": "phone",
+    "theme": "light",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 430,
+      "vw": 430,
+      "sh": 8533,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/dashboard-430x932-light.png"
+  },
+  {
+    "page": "upload",
+    "route": "/upload",
+    "device": "430x932",
+    "group": "phone",
+    "theme": "light",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 430,
+      "vw": 430,
+      "sh": 2738,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/upload-430x932-light.png"
+  },
+  {
+    "page": "ats",
+    "route": "/ats",
+    "device": "430x932",
+    "group": "phone",
+    "theme": "light",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 430,
+      "vw": 430,
+      "sh": 1460,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/ats-430x932-light.png"
+  },
+  {
+    "page": "history",
+    "route": "/history",
+    "device": "430x932",
+    "group": "phone",
+    "theme": "light",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 430,
+      "vw": 430,
+      "sh": 2574,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/history-430x932-light.png"
+  },
+  {
+    "page": "profile",
+    "route": "/profile",
+    "device": "430x932",
+    "group": "phone",
+    "theme": "light",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 430,
+      "vw": 430,
+      "sh": 6188,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/profile-430x932-light.png"
+  },
+  {
+    "page": "practice",
+    "route": "/practice",
+    "device": "430x932",
+    "group": "phone",
+    "theme": "light",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 430,
+      "vw": 430,
+      "sh": 1946,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/practice-430x932-light.png"
+  },
+  {
+    "page": "jd-interview",
+    "route": "/jd-interview",
+    "device": "430x932",
+    "group": "phone",
+    "theme": "light",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 430,
+      "vw": 430,
+      "sh": 1590,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/jd-interview-430x932-light.png"
+  },
+  {
+    "page": "project-deepdive",
+    "route": "/project-deepdive",
+    "device": "430x932",
+    "group": "phone",
+    "theme": "light",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 430,
+      "vw": 430,
+      "sh": 3271,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/project-deepdive-430x932-light.png"
+  },
+  {
+    "page": "hr-round",
+    "route": "/hr-round",
+    "device": "430x932",
+    "group": "phone",
+    "theme": "light",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 430,
+      "vw": 430,
+      "sh": 1662,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/hr-round-430x932-light.png"
+  },
+  {
+    "page": "voice-interview",
+    "route": "/voice-interview",
+    "device": "430x932",
+    "group": "phone",
+    "theme": "light",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 430,
+      "vw": 430,
+      "sh": 3343,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/voice-interview-430x932-light.png"
+  },
+  {
+    "page": "voice-session",
+    "route": "/voice-interview/6b22b528459a0743c122b3b4",
+    "device": "430x932",
+    "group": "phone",
+    "theme": "light",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 430,
+      "vw": 430,
+      "sh": 1276,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/voice-session-430x932-light.png"
+  },
+  {
+    "page": "voice-report",
+    "route": "/voice-interview/6b22b528459a0743c122b3b2",
+    "device": "430x932",
+    "group": "phone",
+    "theme": "light",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 430,
+      "vw": 430,
+      "sh": 1710,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/voice-report-430x932-light.png"
+  },
+  {
+    "page": "followup",
+    "route": "/followup",
+    "device": "430x932",
+    "group": "phone",
+    "theme": "light",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 430,
+      "vw": 430,
+      "sh": 1312,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/followup-430x932-light.png"
+  },
+  {
+    "page": "chat",
+    "route": "/followup/6b24ebe6c1540e10283883ab",
+    "device": "430x932",
+    "group": "phone",
+    "theme": "light",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 430,
+      "vw": 430,
+      "sh": 1635,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/chat-430x932-light.png"
+  },
+  {
+    "page": "followup-report",
+    "route": "/followup/6b24ebe6c1540e10283883ad",
+    "device": "430x932",
+    "group": "phone",
+    "theme": "light",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 430,
+      "vw": 430,
+      "sh": 3576,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/followup-report-430x932-light.png"
+  },
+  {
+    "page": "test",
+    "route": "/test/6b24ebe6c1540e1028388385",
+    "device": "430x932",
+    "group": "phone",
+    "theme": "light",
+    "auth": true,
+    "issues": [
+      "CONSOLE(1)",
+      "API(1)"
+    ],
+    "metrics": {
+      "sw": 430,
+      "vw": 430,
+      "sh": 932,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [
+        "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+      ],
+      "apiFails": [
+        "400 /api/test/6b24ebe6c1540e1028388385/submit"
+      ]
+    },
+    "screenshot": "qa/screenshots/test-430x932-light.png"
+  },
+  {
+    "page": "results",
+    "route": "/results/6b24ebe6c1540e1028388393",
+    "device": "430x932",
+    "group": "phone",
+    "theme": "light",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 430,
+      "vw": 430,
+      "sh": 6363,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/results-430x932-light.png"
+  },
+  {
+    "page": "landing",
+    "route": "/",
+    "device": "820x1180",
+    "group": "tablet",
+    "theme": "light",
+    "auth": false,
+    "issues": [],
+    "metrics": {
+      "sw": 820,
+      "vw": 820,
+      "sh": 7982,
+      "cls": 0.0011
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/landing-820x1180-light.png"
+  },
+  {
+    "page": "login",
+    "route": "/login",
+    "device": "820x1180",
+    "group": "tablet",
+    "theme": "light",
+    "auth": false,
+    "issues": [],
+    "metrics": {
+      "sw": 820,
+      "vw": 820,
+      "sh": 1180,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/login-820x1180-light.png"
+  },
+  {
+    "page": "guest-dashboard",
+    "route": "/dashboard",
+    "device": "820x1180",
+    "group": "tablet",
+    "theme": "light",
+    "auth": false,
+    "issues": [],
+    "metrics": {
+      "sw": 820,
+      "vw": 820,
+      "sh": 10293,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/guest-dashboard-820x1180-light.png"
+  },
+  {
+    "page": "not-found",
+    "route": "/does-not-exist",
+    "device": "820x1180",
+    "group": "tablet",
+    "theme": "light",
+    "auth": false,
+    "issues": [],
+    "metrics": {
+      "sw": 820,
+      "vw": 820,
+      "sh": 1727,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/not-found-820x1180-light.png"
+  },
+  {
+    "page": "maintenance",
+    "route": "/maintenance",
+    "device": "820x1180",
+    "group": "tablet",
+    "theme": "light",
+    "auth": false,
+    "issues": [],
+    "metrics": {
+      "sw": 820,
+      "vw": 820,
+      "sh": 1180,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/maintenance-820x1180-light.png"
+  },
+  {
+    "page": "dashboard",
+    "route": "/dashboard",
+    "device": "820x1180",
+    "group": "tablet",
+    "theme": "light",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 820,
+      "vw": 820,
+      "sh": 7019,
+      "cls": 0.0001
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/dashboard-820x1180-light.png"
+  },
+  {
+    "page": "upload",
+    "route": "/upload",
+    "device": "820x1180",
+    "group": "tablet",
+    "theme": "light",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 820,
+      "vw": 820,
+      "sh": 2437,
+      "cls": 0.0508
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/upload-820x1180-light.png"
+  },
+  {
+    "page": "ats",
+    "route": "/ats",
+    "device": "820x1180",
+    "group": "tablet",
+    "theme": "light",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 820,
+      "vw": 820,
+      "sh": 1263,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/ats-820x1180-light.png"
+  },
+  {
+    "page": "history",
+    "route": "/history",
+    "device": "820x1180",
+    "group": "tablet",
+    "theme": "light",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 820,
+      "vw": 820,
+      "sh": 2396,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/history-820x1180-light.png"
+  },
+  {
+    "page": "profile",
+    "route": "/profile",
+    "device": "820x1180",
+    "group": "tablet",
+    "theme": "light",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 820,
+      "vw": 820,
+      "sh": 5576,
+      "cls": 0.0001
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/profile-820x1180-light.png"
+  },
+  {
+    "page": "practice",
+    "route": "/practice",
+    "device": "820x1180",
+    "group": "tablet",
+    "theme": "light",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 820,
+      "vw": 820,
+      "sh": 1270,
+      "cls": 0.0127
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/practice-820x1180-light.png"
+  },
+  {
+    "page": "jd-interview",
+    "route": "/jd-interview",
+    "device": "820x1180",
+    "group": "tablet",
+    "theme": "light",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 820,
+      "vw": 820,
+      "sh": 1444,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/jd-interview-820x1180-light.png"
+  },
+  {
+    "page": "project-deepdive",
+    "route": "/project-deepdive",
+    "device": "820x1180",
+    "group": "tablet",
+    "theme": "light",
+    "auth": true,
+    "issues": [
+      "CLS=0.1215"
+    ],
+    "metrics": {
+      "sw": 820,
+      "vw": 820,
+      "sh": 2437,
+      "cls": 0.1215
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/project-deepdive-820x1180-light.png"
+  },
+  {
+    "page": "hr-round",
+    "route": "/hr-round",
+    "device": "820x1180",
+    "group": "tablet",
+    "theme": "light",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 820,
+      "vw": 820,
+      "sh": 1690,
+      "cls": 0.0001
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/hr-round-820x1180-light.png"
+  },
+  {
+    "page": "voice-interview",
+    "route": "/voice-interview",
+    "device": "820x1180",
+    "group": "tablet",
+    "theme": "light",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 820,
+      "vw": 820,
+      "sh": 2865,
+      "cls": 0.0001
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/voice-interview-820x1180-light.png"
+  },
+  {
+    "page": "voice-session",
+    "route": "/voice-interview/6b22b528459a0743c122b3b4",
+    "device": "820x1180",
+    "group": "tablet",
+    "theme": "light",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 820,
+      "vw": 820,
+      "sh": 1236,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/voice-session-820x1180-light.png"
+  },
+  {
+    "page": "voice-report",
+    "route": "/voice-interview/6b22b528459a0743c122b3b2",
+    "device": "820x1180",
+    "group": "tablet",
+    "theme": "light",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 820,
+      "vw": 820,
+      "sh": 1249,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/voice-report-820x1180-light.png"
+  },
+  {
+    "page": "followup",
+    "route": "/followup",
+    "device": "820x1180",
+    "group": "tablet",
+    "theme": "light",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 820,
+      "vw": 820,
+      "sh": 1236,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/followup-820x1180-light.png"
+  },
+  {
+    "page": "chat",
+    "route": "/followup/6b24ebe6c1540e10283883ab",
+    "device": "820x1180",
+    "group": "tablet",
+    "theme": "light",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 820,
+      "vw": 820,
+      "sh": 1700,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/chat-820x1180-light.png"
+  },
+  {
+    "page": "followup-report",
+    "route": "/followup/6b24ebe6c1540e10283883ad",
+    "device": "820x1180",
+    "group": "tablet",
+    "theme": "light",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 820,
+      "vw": 820,
+      "sh": 2928,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/followup-report-820x1180-light.png"
+  },
+  {
+    "page": "test",
+    "route": "/test/6b24ebe6c1540e1028388385",
+    "device": "820x1180",
+    "group": "tablet",
+    "theme": "light",
+    "auth": true,
+    "issues": [
+      "CONSOLE(1)",
+      "API(1)"
+    ],
+    "metrics": {
+      "sw": 820,
+      "vw": 820,
+      "sh": 1180,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [
+        "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+      ],
+      "apiFails": [
+        "400 /api/test/6b24ebe6c1540e1028388385/submit"
+      ]
+    },
+    "screenshot": "qa/screenshots/test-820x1180-light.png"
+  },
+  {
+    "page": "results",
+    "route": "/results/6b24ebe6c1540e1028388393",
+    "device": "820x1180",
+    "group": "tablet",
+    "theme": "light",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 820,
+      "vw": 820,
+      "sh": 5475,
+      "cls": 0.0001
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/results-820x1180-light.png"
+  },
+  {
+    "page": "landing",
+    "route": "/",
+    "device": "1366x768",
+    "group": "desktop",
+    "theme": "light",
+    "auth": false,
+    "issues": [],
+    "metrics": {
+      "sw": 1366,
+      "vw": 1366,
+      "sh": 6647,
+      "cls": 0.0002
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/landing-1366x768-light.png"
+  },
+  {
+    "page": "login",
+    "route": "/login",
+    "device": "1366x768",
+    "group": "desktop",
+    "theme": "light",
+    "auth": false,
+    "issues": [],
+    "metrics": {
+      "sw": 1366,
+      "vw": 1366,
+      "sh": 834,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/login-1366x768-light.png"
+  },
+  {
+    "page": "guest-dashboard",
+    "route": "/dashboard",
+    "device": "1366x768",
+    "group": "desktop",
+    "theme": "light",
+    "auth": false,
+    "issues": [],
+    "metrics": {
+      "sw": 1366,
+      "vw": 1366,
+      "sh": 9535,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/guest-dashboard-1366x768-light.png"
+  },
+  {
+    "page": "not-found",
+    "route": "/does-not-exist",
+    "device": "1366x768",
+    "group": "desktop",
+    "theme": "light",
+    "auth": false,
+    "issues": [],
+    "metrics": {
+      "sw": 1366,
+      "vw": 1366,
+      "sh": 1180,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/not-found-1366x768-light.png"
+  },
+  {
+    "page": "maintenance",
+    "route": "/maintenance",
+    "device": "1366x768",
+    "group": "desktop",
+    "theme": "light",
+    "auth": false,
+    "issues": [],
+    "metrics": {
+      "sw": 1366,
+      "vw": 1366,
+      "sh": 768,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/maintenance-1366x768-light.png"
+  },
+  {
+    "page": "dashboard",
+    "route": "/dashboard",
+    "device": "1366x768",
+    "group": "desktop",
+    "theme": "light",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 1366,
+      "vw": 1366,
+      "sh": 4374,
+      "cls": 0.0044
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/dashboard-1366x768-light.png"
+  },
+  {
+    "page": "upload",
+    "route": "/upload",
+    "device": "1366x768",
+    "group": "desktop",
+    "theme": "light",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 1366,
+      "vw": 1366,
+      "sh": 1990,
+      "cls": 0.0137
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/upload-1366x768-light.png"
+  },
+  {
+    "page": "ats",
+    "route": "/ats",
+    "device": "1366x768",
+    "group": "desktop",
+    "theme": "light",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 1366,
+      "vw": 1366,
+      "sh": 928,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/ats-1366x768-light.png"
+  },
+  {
+    "page": "history",
+    "route": "/history",
+    "device": "1366x768",
+    "group": "desktop",
+    "theme": "light",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 1366,
+      "vw": 1366,
+      "sh": 1493,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/history-1366x768-light.png"
+  },
+  {
+    "page": "profile",
+    "route": "/profile",
+    "device": "1366x768",
+    "group": "desktop",
+    "theme": "light",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 1366,
+      "vw": 1366,
+      "sh": 3523,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/profile-1366x768-light.png"
+  },
+  {
+    "page": "practice",
+    "route": "/practice",
+    "device": "1366x768",
+    "group": "desktop",
+    "theme": "light",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 1366,
+      "vw": 1366,
+      "sh": 1086,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/practice-1366x768-light.png"
+  },
+  {
+    "page": "jd-interview",
+    "route": "/jd-interview",
+    "device": "1366x768",
+    "group": "desktop",
+    "theme": "light",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 1366,
+      "vw": 1366,
+      "sh": 920,
+      "cls": 0.0032
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/jd-interview-1366x768-light.png"
+  },
+  {
+    "page": "project-deepdive",
+    "route": "/project-deepdive",
+    "device": "1366x768",
+    "group": "desktop",
+    "theme": "light",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 1366,
+      "vw": 1366,
+      "sh": 1829,
+      "cls": 0.0161
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/project-deepdive-1366x768-light.png"
+  },
+  {
+    "page": "hr-round",
+    "route": "/hr-round",
+    "device": "1366x768",
+    "group": "desktop",
+    "theme": "light",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 1366,
+      "vw": 1366,
+      "sh": 1004,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/hr-round-1366x768-light.png"
+  },
+  {
+    "page": "voice-interview",
+    "route": "/voice-interview",
+    "device": "1366x768",
+    "group": "desktop",
+    "theme": "light",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 1366,
+      "vw": 1366,
+      "sh": 1757,
+      "cls": 0.0032
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/voice-interview-1366x768-light.png"
+  },
+  {
+    "page": "voice-session",
+    "route": "/voice-interview/6b22b528459a0743c122b3b4",
+    "device": "1366x768",
+    "group": "desktop",
+    "theme": "light",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 1366,
+      "vw": 1366,
+      "sh": 1136,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/voice-session-1366x768-light.png"
+  },
+  {
+    "page": "voice-report",
+    "route": "/voice-interview/6b22b528459a0743c122b3b2",
+    "device": "1366x768",
+    "group": "desktop",
+    "theme": "light",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 1366,
+      "vw": 1366,
+      "sh": 1153,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/voice-report-1366x768-light.png"
+  },
+  {
+    "page": "followup",
+    "route": "/followup",
+    "device": "1366x768",
+    "group": "desktop",
+    "theme": "light",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 1366,
+      "vw": 1366,
+      "sh": 794,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/followup-1366x768-light.png"
+  },
+  {
+    "page": "chat",
+    "route": "/followup/6b24ebe6c1540e10283883ab",
+    "device": "1366x768",
+    "group": "desktop",
+    "theme": "light",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 1366,
+      "vw": 1366,
+      "sh": 1097,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/chat-1366x768-light.png"
+  },
+  {
+    "page": "followup-report",
+    "route": "/followup/6b24ebe6c1540e10283883ad",
+    "device": "1366x768",
+    "group": "desktop",
+    "theme": "light",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 1366,
+      "vw": 1366,
+      "sh": 2503,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/followup-report-1366x768-light.png"
+  },
+  {
+    "page": "test",
+    "route": "/test/6b24ebe6c1540e1028388385",
+    "device": "1366x768",
+    "group": "desktop",
+    "theme": "light",
+    "auth": true,
+    "issues": [
+      "CONSOLE(1)",
+      "API(1)"
+    ],
+    "metrics": {
+      "sw": 1366,
+      "vw": 1366,
+      "sh": 768,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [
+        "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+      ],
+      "apiFails": [
+        "400 /api/test/6b24ebe6c1540e1028388385/submit"
+      ]
+    },
+    "screenshot": "qa/screenshots/test-1366x768-light.png"
+  },
+  {
+    "page": "results",
+    "route": "/results/6b24ebe6c1540e1028388393",
+    "device": "1366x768",
+    "group": "desktop",
+    "theme": "light",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 1366,
+      "vw": 1366,
+      "sh": 3513,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/results-1366x768-light.png"
+  },
+  {
+    "page": "landing",
+    "route": "/",
+    "device": "3440x1440",
+    "group": "desktop",
+    "theme": "light",
+    "auth": false,
+    "issues": [],
+    "metrics": {
+      "sw": 3440,
+      "vw": 3440,
+      "sh": 6496,
+      "cls": 0.0002
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/landing-3440x1440-light.png"
+  },
+  {
+    "page": "login",
+    "route": "/login",
+    "device": "3440x1440",
+    "group": "desktop",
+    "theme": "light",
+    "auth": false,
+    "issues": [],
+    "metrics": {
+      "sw": 3440,
+      "vw": 3440,
+      "sh": 1440,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/login-3440x1440-light.png"
+  },
+  {
+    "page": "guest-dashboard",
+    "route": "/dashboard",
+    "device": "3440x1440",
+    "group": "desktop",
+    "theme": "light",
+    "auth": false,
+    "issues": [],
+    "metrics": {
+      "sw": 3440,
+      "vw": 3440,
+      "sh": 11139,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/guest-dashboard-3440x1440-light.png"
+  },
+  {
+    "page": "not-found",
+    "route": "/does-not-exist",
+    "device": "3440x1440",
+    "group": "desktop",
+    "theme": "light",
+    "auth": false,
+    "issues": [],
+    "metrics": {
+      "sw": 3440,
+      "vw": 3440,
+      "sh": 1657,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/not-found-3440x1440-light.png"
+  },
+  {
+    "page": "maintenance",
+    "route": "/maintenance",
+    "device": "3440x1440",
+    "group": "desktop",
+    "theme": "light",
+    "auth": false,
+    "issues": [],
+    "metrics": {
+      "sw": 3440,
+      "vw": 3440,
+      "sh": 1440,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/maintenance-3440x1440-light.png"
+  },
+  {
+    "page": "dashboard",
+    "route": "/dashboard",
+    "device": "3440x1440",
+    "group": "desktop",
+    "theme": "light",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 3440,
+      "vw": 3440,
+      "sh": 4284,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/dashboard-3440x1440-light.png"
+  },
+  {
+    "page": "upload",
+    "route": "/upload",
+    "device": "3440x1440",
+    "group": "desktop",
+    "theme": "light",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 3440,
+      "vw": 3440,
+      "sh": 1990,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/upload-3440x1440-light.png"
+  },
+  {
+    "page": "ats",
+    "route": "/ats",
+    "device": "3440x1440",
+    "group": "desktop",
+    "theme": "light",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 3440,
+      "vw": 3440,
+      "sh": 1440,
+      "cls": 0.0002
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/ats-3440x1440-light.png"
+  },
+  {
+    "page": "history",
+    "route": "/history",
+    "device": "3440x1440",
+    "group": "desktop",
+    "theme": "light",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 3440,
+      "vw": 3440,
+      "sh": 1493,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/history-3440x1440-light.png"
+  },
+  {
+    "page": "profile",
+    "route": "/profile",
+    "device": "3440x1440",
+    "group": "desktop",
+    "theme": "light",
+    "auth": true,
+    "issues": [
+      "CLS=0.204"
+    ],
+    "metrics": {
+      "sw": 3440,
+      "vw": 3440,
+      "sh": 3523,
+      "cls": 0.204
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/profile-3440x1440-light.png"
+  },
+  {
+    "page": "practice",
+    "route": "/practice",
+    "device": "3440x1440",
+    "group": "desktop",
+    "theme": "light",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 3440,
+      "vw": 3440,
+      "sh": 1440,
+      "cls": 0.0059
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/practice-3440x1440-light.png"
+  },
+  {
+    "page": "jd-interview",
+    "route": "/jd-interview",
+    "device": "3440x1440",
+    "group": "desktop",
+    "theme": "light",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 3440,
+      "vw": 3440,
+      "sh": 1440,
+      "cls": 0.0002
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/jd-interview-3440x1440-light.png"
+  },
+  {
+    "page": "project-deepdive",
+    "route": "/project-deepdive",
+    "device": "3440x1440",
+    "group": "desktop",
+    "theme": "light",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 3440,
+      "vw": 3440,
+      "sh": 1829,
+      "cls": 0.0002
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/project-deepdive-3440x1440-light.png"
+  },
+  {
+    "page": "hr-round",
+    "route": "/hr-round",
+    "device": "3440x1440",
+    "group": "desktop",
+    "theme": "light",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 3440,
+      "vw": 3440,
+      "sh": 1440,
+      "cls": 0.0002
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/hr-round-3440x1440-light.png"
+  },
+  {
+    "page": "voice-interview",
+    "route": "/voice-interview",
+    "device": "3440x1440",
+    "group": "desktop",
+    "theme": "light",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 3440,
+      "vw": 3440,
+      "sh": 1757,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/voice-interview-3440x1440-light.png"
+  },
+  {
+    "page": "voice-session",
+    "route": "/voice-interview/6b22b528459a0743c122b3b4",
+    "device": "3440x1440",
+    "group": "desktop",
+    "theme": "light",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 3440,
+      "vw": 3440,
+      "sh": 1440,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/voice-session-3440x1440-light.png"
+  },
+  {
+    "page": "voice-report",
+    "route": "/voice-interview/6b22b528459a0743c122b3b2",
+    "device": "3440x1440",
+    "group": "desktop",
+    "theme": "light",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 3440,
+      "vw": 3440,
+      "sh": 1440,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/voice-report-3440x1440-light.png"
+  },
+  {
+    "page": "followup",
+    "route": "/followup",
+    "device": "3440x1440",
+    "group": "desktop",
+    "theme": "light",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 3440,
+      "vw": 3440,
+      "sh": 1440,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/followup-3440x1440-light.png"
+  },
+  {
+    "page": "chat",
+    "route": "/followup/6b24ebe6c1540e10283883ab",
+    "device": "3440x1440",
+    "group": "desktop",
+    "theme": "light",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 3440,
+      "vw": 3440,
+      "sh": 1446,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/chat-3440x1440-light.png"
+  },
+  {
+    "page": "followup-report",
+    "route": "/followup/6b24ebe6c1540e10283883ad",
+    "device": "3440x1440",
+    "group": "desktop",
+    "theme": "light",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 3440,
+      "vw": 3440,
+      "sh": 2503,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/followup-report-3440x1440-light.png"
+  },
+  {
+    "page": "test",
+    "route": "/test/6b24ebe6c1540e1028388385",
+    "device": "3440x1440",
+    "group": "desktop",
+    "theme": "light",
+    "auth": true,
+    "issues": [
+      "CONSOLE(1)",
+      "API(1)"
+    ],
+    "metrics": {
+      "sw": 3440,
+      "vw": 3440,
+      "sh": 1440,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [
+        "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+      ],
+      "apiFails": [
+        "400 /api/test/6b24ebe6c1540e1028388385/submit"
+      ]
+    },
+    "screenshot": "qa/screenshots/test-3440x1440-light.png"
+  },
+  {
+    "page": "results",
+    "route": "/results/6b24ebe6c1540e1028388393",
+    "device": "3440x1440",
+    "group": "desktop",
+    "theme": "light",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 3440,
+      "vw": 3440,
+      "sh": 3513,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/results-3440x1440-light.png"
+  }
+]

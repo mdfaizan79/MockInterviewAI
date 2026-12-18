@@ -21,6 +21,7 @@ import {
 } from '../components/dashboard'
 import { useDashboardData } from '../context/DashboardContext'
 import { useHotkeys } from '../hooks/useHotkeys'
+import { useInView } from '../hooks/useInView'
 import { useLocalStorage } from '../hooks/useLocalStorage'
 import { dashboardAPI, messageFrom } from '../services/api'
 import { formatRelativeTime } from '../lib/formatters'
@@ -41,6 +42,16 @@ const ChartFallback = () => (
 
 function ChartSuspense({ children }) {
   return <Suspense fallback={<ChartFallback />}>{children}</Suspense>
+}
+
+// Below-the-fold charts only fetch their chunk (and recharts) once nearby.
+function DeferChart({ children, className = 'min-w-0' }) {
+  const [ref, inView] = useInView({ threshold: 0.01, once: true, rootMargin: '160px 0px' })
+  return (
+    <div ref={ref} className={className}>
+      {inView ? children : <ChartFallback />}
+    </div>
+  )
 }
 
 export default function Dashboard() {
@@ -304,14 +315,18 @@ export default function Dashboard() {
             onRetry={refresh}
           >
             <div className="grid grid-cols-1 gap-3 lg:grid-cols-3">
-              <div className="min-w-0 lg:col-span-2">
+              <DeferChart className="min-w-0 lg:col-span-2">
                 <ChartSuspense><TrendChart trend={data.trend || []} range={Number(range) || 30} /></ChartSuspense>
-              </div>
-              <ChartSuspense><SkillRadar data={data.techStrength || []} /></ChartSuspense>
-              <div className="min-w-0 lg:col-span-2">
+              </DeferChart>
+              <DeferChart>
+                <ChartSuspense><SkillRadar data={data.techStrength || []} /></ChartSuspense>
+              </DeferChart>
+              <DeferChart className="min-w-0 lg:col-span-2">
                 <ChartSuspense><ActivityHeatmap days={data.heatmap || []} /></ChartSuspense>
-              </div>
-              <ChartSuspense><PracticeWidget practice={data.practice} onReview={() => navigate('/practice')} /></ChartSuspense>
+              </DeferChart>
+              <DeferChart>
+                <ChartSuspense><PracticeWidget practice={data.practice} onReview={() => navigate('/practice')} /></ChartSuspense>
+              </DeferChart>
             </div>
           </SectionShell>
 

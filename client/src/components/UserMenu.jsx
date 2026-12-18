@@ -24,7 +24,7 @@ export default function UserMenu() {
   }, [open])
 
   if (loading) {
-    return <div className="skeleton h-11 w-11 rounded-xl" aria-label="Loading account" />
+    return <div role="status" className="skeleton h-11 w-11 rounded-xl"><span className="sr-only">Loading account</span></div>
   }
 
   if (!user) {

@@ -638,7 +638,8 @@ export default function History() {
         </div>
       </main>
 
-      <Footer />
+      {/* Keep the footer out of the loading layout so async session data cannot shift it. */}
+      {!loading && <Footer />}
 
       {/* Compare tray */}
       {compareMode && (

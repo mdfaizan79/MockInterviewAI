@@ -22,7 +22,7 @@ export default function ChartCard({ title, subtitle, action, children, className
       {(title || action) && (
         <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
-            {title && <h3 className="font-display text-sm font-semibold text-ink">{title}</h3>}
+            {title && <h2 className="font-display text-sm font-semibold text-ink">{title}</h2>}
             {subtitle && <p className="mt-0.5 break-words-safe text-xs text-ink-muted">{subtitle}</p>}
           </div>
           {action}

@@ -73,7 +73,7 @@ export default function Footer() {
                 <ul className="mt-2.5 space-y-0.5 sm:mt-3.5 sm:space-y-1.5">
                   {column.links.map(link => (
                     <li key={link.label} className="min-w-0">
-                      <Link to={link.to} className="group inline-flex min-h-11 items-center gap-1 py-1 text-sm text-ink-muted transition hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--violet)]">
+                      <Link to={link.to} className="group inline-flex min-h-11 min-w-11 items-center gap-1 py-1 text-sm text-ink-muted transition hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--violet)]">
                         {link.label}
                         <ArrowUpRight className="h-3 w-3 shrink-0 opacity-0 transition group-hover:opacity-100" aria-hidden />
                       </Link>

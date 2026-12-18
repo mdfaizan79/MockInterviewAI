@@ -1,0 +1,818 @@
+[
+  {
+    "page": "test",
+    "route": "/test/6b25267ea53303a0746f7543",
+    "device": "360x640",
+    "group": "phone",
+    "theme": "dark",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 360,
+      "vw": 360,
+      "sh": 961,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/test-360x640-dark.png"
+  },
+  {
+    "page": "test",
+    "route": "/test/6b25267ea53303a0746f7543",
+    "device": "375x667",
+    "group": "phone",
+    "theme": "dark",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 375,
+      "vw": 375,
+      "sh": 961,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/test-375x667-dark.png"
+  },
+  {
+    "page": "test",
+    "route": "/test/6b25267ea53303a0746f7543",
+    "device": "390x844",
+    "group": "phone",
+    "theme": "dark",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 390,
+      "vw": 390,
+      "sh": 961,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/test-390x844-dark.png"
+  },
+  {
+    "page": "test",
+    "route": "/test/6b25267ea53303a0746f7543",
+    "device": "412x915",
+    "group": "phone",
+    "theme": "dark",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 412,
+      "vw": 412,
+      "sh": 915,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/test-412x915-dark.png"
+  },
+  {
+    "page": "test",
+    "route": "/test/6b25267ea53303a0746f7543",
+    "device": "430x932",
+    "group": "phone",
+    "theme": "dark",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 430,
+      "vw": 430,
+      "sh": 932,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/test-430x932-dark.png"
+  },
+  {
+    "page": "test",
+    "route": "/test/6b25267ea53303a0746f7543",
+    "device": "844x390",
+    "group": "phone",
+    "theme": "dark",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 844,
+      "vw": 844,
+      "sh": 702,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/test-844x390-dark.png"
+  },
+  {
+    "page": "test",
+    "route": "/test/6b25267ea53303a0746f7543",
+    "device": "280x653",
+    "group": "foldable",
+    "theme": "dark",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 280,
+      "vw": 280,
+      "sh": 1186,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/test-280x653-dark.png"
+  },
+  {
+    "page": "test",
+    "route": "/test/6b25267ea53303a0746f7543",
+    "device": "768x1024",
+    "group": "tablet",
+    "theme": "dark",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 768,
+      "vw": 768,
+      "sh": 1024,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/test-768x1024-dark.png"
+  },
+  {
+    "page": "test",
+    "route": "/test/6b25267ea53303a0746f7543",
+    "device": "820x1180",
+    "group": "tablet",
+    "theme": "dark",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 820,
+      "vw": 820,
+      "sh": 1180,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/test-820x1180-dark.png"
+  },
+  {
+    "page": "test",
+    "route": "/test/6b25267ea53303a0746f7543",
+    "device": "1024x768",
+    "group": "tablet",
+    "theme": "dark",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 1024,
+      "vw": 1024,
+      "sh": 768,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/test-1024x768-dark.png"
+  },
+  {
+    "page": "test",
+    "route": "/test/6b25267ea53303a0746f7543",
+    "device": "1180x820",
+    "group": "tablet",
+    "theme": "dark",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 1180,
+      "vw": 1180,
+      "sh": 820,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/test-1180x820-dark.png"
+  },
+  {
+    "page": "test",
+    "route": "/test/6b25267ea53303a0746f7543",
+    "device": "1280x800",
+    "group": "tablet",
+    "theme": "dark",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 1280,
+      "vw": 1280,
+      "sh": 800,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/test-1280x800-dark.png"
+  },
+  {
+    "page": "test",
+    "route": "/test/6b25267ea53303a0746f7543",
+    "device": "1366x768",
+    "group": "desktop",
+    "theme": "dark",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 1366,
+      "vw": 1366,
+      "sh": 789,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/test-1366x768-dark.png"
+  },
+  {
+    "page": "test",
+    "route": "/test/6b25267ea53303a0746f7543",
+    "device": "1440x900",
+    "group": "desktop",
+    "theme": "dark",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 1440,
+      "vw": 1440,
+      "sh": 900,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/test-1440x900-dark.png"
+  },
+  {
+    "page": "test",
+    "route": "/test/6b25267ea53303a0746f7543",
+    "device": "1920x1080",
+    "group": "desktop",
+    "theme": "dark",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 1920,
+      "vw": 1920,
+      "sh": 1080,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/test-1920x1080-dark.png"
+  },
+  {
+    "page": "test",
+    "route": "/test/6b25267ea53303a0746f7543",
+    "device": "2560x1440",
+    "group": "desktop",
+    "theme": "dark",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 2560,
+      "vw": 2560,
+      "sh": 1440,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/test-2560x1440-dark.png"
+  },
+  {
+    "page": "test",
+    "route": "/test/6b25267ea53303a0746f7543",
+    "device": "3440x1440",
+    "group": "desktop",
+    "theme": "dark",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 3440,
+      "vw": 3440,
+      "sh": 1440,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/test-3440x1440-dark.png"
+  },
+  {
+    "page": "test",
+    "route": "/test/6b25267ea53303a0746f7543",
+    "device": "360x640",
+    "group": "phone",
+    "theme": "light",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 360,
+      "vw": 360,
+      "sh": 961,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/test-360x640-light.png"
+  },
+  {
+    "page": "test",
+    "route": "/test/6b25267ea53303a0746f7543",
+    "device": "375x667",
+    "group": "phone",
+    "theme": "light",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 375,
+      "vw": 375,
+      "sh": 961,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/test-375x667-light.png"
+  },
+  {
+    "page": "test",
+    "route": "/test/6b25267ea53303a0746f7543",
+    "device": "390x844",
+    "group": "phone",
+    "theme": "light",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 390,
+      "vw": 390,
+      "sh": 961,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/test-390x844-light.png"
+  },
+  {
+    "page": "test",
+    "route": "/test/6b25267ea53303a0746f7543",
+    "device": "412x915",
+    "group": "phone",
+    "theme": "light",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 412,
+      "vw": 412,
+      "sh": 915,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/test-412x915-light.png"
+  },
+  {
+    "page": "test",
+    "route": "/test/6b25267ea53303a0746f7543",
+    "device": "430x932",
+    "group": "phone",
+    "theme": "light",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 430,
+      "vw": 430,
+      "sh": 932,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/test-430x932-light.png"
+  },
+  {
+    "page": "test",
+    "route": "/test/6b25267ea53303a0746f7543",
+    "device": "844x390",
+    "group": "phone",
+    "theme": "light",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 844,
+      "vw": 844,
+      "sh": 702,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/test-844x390-light.png"
+  },
+  {
+    "page": "test",
+    "route": "/test/6b25267ea53303a0746f7543",
+    "device": "280x653",
+    "group": "foldable",
+    "theme": "light",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 280,
+      "vw": 280,
+      "sh": 1186,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/test-280x653-light.png"
+  },
+  {
+    "page": "test",
+    "route": "/test/6b25267ea53303a0746f7543",
+    "device": "768x1024",
+    "group": "tablet",
+    "theme": "light",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 768,
+      "vw": 768,
+      "sh": 1024,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/test-768x1024-light.png"
+  },
+  {
+    "page": "test",
+    "route": "/test/6b25267ea53303a0746f7543",
+    "device": "820x1180",
+    "group": "tablet",
+    "theme": "light",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 820,
+      "vw": 820,
+      "sh": 1180,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/test-820x1180-light.png"
+  },
+  {
+    "page": "test",
+    "route": "/test/6b25267ea53303a0746f7543",
+    "device": "1024x768",
+    "group": "tablet",
+    "theme": "light",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 1024,
+      "vw": 1024,
+      "sh": 768,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/test-1024x768-light.png"
+  },
+  {
+    "page": "test",
+    "route": "/test/6b25267ea53303a0746f7543",
+    "device": "1180x820",
+    "group": "tablet",
+    "theme": "light",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 1180,
+      "vw": 1180,
+      "sh": 820,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/test-1180x820-light.png"
+  },
+  {
+    "page": "test",
+    "route": "/test/6b25267ea53303a0746f7543",
+    "device": "1280x800",
+    "group": "tablet",
+    "theme": "light",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 1280,
+      "vw": 1280,
+      "sh": 800,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/test-1280x800-light.png"
+  },
+  {
+    "page": "test",
+    "route": "/test/6b25267ea53303a0746f7543",
+    "device": "1366x768",
+    "group": "desktop",
+    "theme": "light",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 1366,
+      "vw": 1366,
+      "sh": 789,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/test-1366x768-light.png"
+  },
+  {
+    "page": "test",
+    "route": "/test/6b25267ea53303a0746f7543",
+    "device": "1440x900",
+    "group": "desktop",
+    "theme": "light",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 1440,
+      "vw": 1440,
+      "sh": 900,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/test-1440x900-light.png"
+  },
+  {
+    "page": "test",
+    "route": "/test/6b25267ea53303a0746f7543",
+    "device": "1920x1080",
+    "group": "desktop",
+    "theme": "light",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 1920,
+      "vw": 1920,
+      "sh": 1080,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/test-1920x1080-light.png"
+  },
+  {
+    "page": "test",
+    "route": "/test/6b25267ea53303a0746f7543",
+    "device": "2560x1440",
+    "group": "desktop",
+    "theme": "light",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 2560,
+      "vw": 2560,
+      "sh": 1440,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/test-2560x1440-light.png"
+  },
+  {
+    "page": "test",
+    "route": "/test/6b25267ea53303a0746f7543",
+    "device": "3440x1440",
+    "group": "desktop",
+    "theme": "light",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 3440,
+      "vw": 3440,
+      "sh": 1440,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/test-3440x1440-light.png"
+  }
+]

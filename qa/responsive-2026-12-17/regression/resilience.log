@@ -1,0 +1,47 @@
+PASS  delayed guest auth shows RouteSkeleton while session resolves — [{"skeleton":true,"guestHero":false,"guestText":false,"profileMenu":false,"dashboardMain":false},{"skeleton":true,"guestHero":false,"guestText":false,"profileMenu":false,"dashboardMain":false},{"skeleton":true,"guestHero":false,"guestText":false,"profileMenu":false,"dashboardMain":false},{"skeleton":true,"guestHero":false,"guestText":false,"profileMenu":false,"dashboardMain":false}]
+PASS  delayed guest auth never flashes Dashboard while loading — {"sawSkeleton":true,"everGuestHero":false,"everDashboard":false}
+PASS  delayed guest auth never flashes guest guide before session resolves — {"sawSkeleton":true,"everGuestHero":false,"everDashboard":false}
+PASS  delayed guest auth resolves into the guest guide after /api/auth/me
+PASS  delayed guest auth only calls GET /api/auth/me — ["GET /api/auth/me"]
+PASS  delayed guest auth has zero console/page errors
+PASS  delayed authenticated auth shows RouteSkeleton while session resolves — [{"skeleton":true,"guestHero":false,"guestText":false,"profileMenu":false,"dashboardMain":false},{"skeleton":true,"guestHero":false,"guestText":false,"profileMenu":false,"dashboardMain":false},{"skeleton":true,"guestHero":false,"guestText":false,"profileMenu":false,"dashboardMain":false},{"skeleton":true,"guestHero":false,"guestText":false,"profileMenu":false,"dashboardMain":false}]
+PASS  delayed authenticated auth never flashes guest guide while loading — {"sawSkeleton":true,"everGuestHero":false,"everDashboard":false}
+PASS  delayed authenticated auth never renders Dashboard before session resolves — {"sawSkeleton":true,"everGuestHero":false,"everDashboard":false}
+PASS  delayed authenticated auth resolves into signed-in Dashboard — {"guestHero":false,"hasProfileMenu":true,"hasMainHeading":true}
+PASS  delayed authenticated auth calls /api/auth/me then /api/dashboard, never guest-only endpoints — ["GET /api/auth/me","GET /api/dashboard"]
+PASS  delayed authenticated auth has zero console/page errors — {"console":[],"page":[]}
+PASS  slow 3G guest guide renders hero within 30s — {"heroMs":3096}
+PASS  slow 3G lazy sample radar successfully loads — {"heroVisible":true,"cards":8,"radar":true,"bodyLength":9016}
+PASS  slow 3G guest page renders full guide content — 9016
+PASS  slow 3G guest page only calls GET /api/auth/me — ["GET /api/auth/me"]
+PASS  slow 3G guest page has zero console/page errors — {"console":[],"page":[]}
+PASS  offline guest page FAQ accordion still opens — {"expanded":"true","panelHidden":false,"panelText":"Yes. Creating an account and reading the public feature guide are free, and no credit card is required. A daily AI quota applies to AI Follow-up Interview and V"}
+PASS  offline guest page filter chips still filter to Live Coding — {"cards":1,"text":"FEATURE GUIDE All eight interview rounds, explained Every card below comes from the same feature config as the signed-in dashboard. Open “See how it works” for the full guide, or log in to start a round. All Technical Behavioral Coding Practice Showing 1 of 8 interview rounds in Coding. COMING SOON Live Coding Round A code-editor round in JavaScript, Python or Java with visible and hidden tests. B","pressed":["Coding"]}
+PASS  offline guest page opens and closes the guide drawer with Escape — {"drawerTitle":"Live Coding Round","drawerHasGuide":true}
+PASS  offline guest interactions make zero additional API requests — []
+PASS  offline guest page shows the guest-safe OfflineBanner (no answers-saved claim) — ["You are offline. The feature guide still works; signing in needs a connection. Retry"]
+PASS  offline guest page has zero console/page errors — {"console":[],"page":[]}
+PASS  signed-in offline state shows OfflineBanner with retry — {"text":"You are offline. Answers are saved locally and submission will retry when the connection returns. Retry","retry":true}
+PASS  signed-in OfflineBanner clears when connection returns
+PASS  /login?next= safe same-origin feature path: OTP request and verify succeed — {"request":200,"verify":200}
+PASS  /login?next= safe same-origin feature path: lands on /hr-round same-origin without reload — {"href":"http://localhost:4173/hr-round","origin":"http://localhost:4173","pathname":"/hr-round","marker":"keep-login-page","guestHero":false,"bodyStart":"Skip to content MockAI INTERVIEW STUDIO Dashboard Interviews Practice History Profile Search ⌘ K 50 of 50 AI actions left today 1 🦊 QA HR i"}
+PASS  /login?next= safe same-origin feature path: never opens external destination or guest guide — {"external":[],"guestHero":false}
+PASS  /login?next=/hr-round renders the HR Round page — Skip to content MockAI INTERVIEW STUDIO Dashboard Interviews Practice History Profile Search ⌘ K 50 of 50 AI actions left today 1 🦊 QA HR i
+PASS  /login?next= safe same-origin feature path: zero console/page errors — {"console":[],"page":[]}
+PASS  /login?next= external URL fallback: OTP request and verify succeed — {"request":200,"verify":200}
+PASS  /login?next= external URL fallback: lands on /dashboard same-origin without reload — {"href":"http://localhost:4173/dashboard","origin":"http://localhost:4173","pathname":"/dashboard","marker":"keep-login-page","guestHero":false,"bodyStart":"Skip to content MockAI INTERVIEW STUDIO Dashboard Interviews Practice History Profile Search ⌘ K 50 of 50 AI actions left today 1 🎯 QA Pull"}
+PASS  /login?next= external URL fallback: never opens external destination or guest guide — {"external":[],"guestHero":false}
+PASS  /login?next= external URL fallback renders signed-in Dashboard fallback — Skip to content MockAI INTERVIEW STUDIO Dashboard Interviews Practice History Profile Search ⌘ K 50 of 50 AI actions left today 1 🎯 QA Pull
+PASS  /login?next= external URL fallback: zero console/page errors — {"console":[],"page":[]}
+PASS  /login?next= protocol-relative URL fallback: OTP request and verify succeed — {"request":200,"verify":200}
+PASS  /login?next= protocol-relative URL fallback: lands on /dashboard same-origin without reload — {"href":"http://localhost:4173/dashboard","origin":"http://localhost:4173","pathname":"/dashboard","marker":"keep-login-page","guestHero":false,"bodyStart":"Skip to content MockAI INTERVIEW STUDIO Dashboard Interviews Practice History Profile Search ⌘ K 50 of 50 AI actions left today 1 🎯 QA Pull"}
+PASS  /login?next= protocol-relative URL fallback: never opens external destination or guest guide — {"external":[],"guestHero":false}
+PASS  /login?next= protocol-relative URL fallback renders signed-in Dashboard fallback — Skip to content MockAI INTERVIEW STUDIO Dashboard Interviews Practice History Profile Search ⌘ K 50 of 50 AI actions left today 1 🎯 QA Pull
+PASS  /login?next= protocol-relative URL fallback: zero console/page errors — {"console":[],"page":[]}
+PASS  /login?next= javascript URL fallback: OTP request and verify succeed — {"request":200,"verify":200}
+PASS  /login?next= javascript URL fallback: lands on /dashboard same-origin without reload — {"href":"http://localhost:4173/dashboard","origin":"http://localhost:4173","pathname":"/dashboard","marker":"keep-login-page","guestHero":false,"bodyStart":"Skip to content MockAI INTERVIEW STUDIO Dashboard Interviews Practice History Profile Search ⌘ K 50 of 50 AI actions left today 1 🎯 QA Pull"}
+PASS  /login?next= javascript URL fallback: never opens external destination or guest guide — {"external":[],"guestHero":false}
+PASS  /login?next= javascript URL fallback renders signed-in Dashboard fallback — Skip to content MockAI INTERVIEW STUDIO Dashboard Interviews Practice History Profile Search ⌘ K 50 of 50 AI actions left today 1 🎯 QA Pull
+PASS  /login?next= javascript URL fallback: zero console/page errors — {"console":[],"page":[]}
+
+SUMMARY 45/45 passed, 0 failed

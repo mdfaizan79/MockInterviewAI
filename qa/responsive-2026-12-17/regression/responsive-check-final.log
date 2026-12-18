@@ -1,0 +1,94 @@
+PASS  [360-dark] theme class applied (dark) — dark
+PASS  [360-dark] no horizontal page overflow at 360px — {"innerWidth":360,"scrollWidth":360,"bodyScrollWidth":360}
+PASS  [360-dark] all main sections fit inside 360px viewport — [{"id":"feature-guide","left":0,"right":360,"width":360},{"id":"how-it-works","left":0,"right":360,"width":360},{"id":"compare","left":0,"right":360,"width":360},{"id":"sample-report","left":0,"right":360,"width":360},{"id":"sample-dashboard","left":0,"right":360,"width":360},{"id":"safety","left":0,"right":360,"width":360},{"id":"faq","left":0,"right":360,"width":360}]
+PASS  [360-dark] header/pinned breakpoint at 360px (mobile) — {"desktopNavVisible":false,"mobileMenuButtonVisible":true,"bottomBarVisible":true,"pinnedVisible":false,"staticCardsVisible":6}
+PASS  [360-dark] compare stacked cards mode at 360px — {"compareTableVisible":false,"compareMobileCardsVisible":8}
+PASS  [360-dark] mobile top bar has Log in and menu trigger (no desktop nav/CTA) — MockAIInterview Studio | Log in | Open menu
+PASS  [360-dark] mobile header targets are at least 44px tall — []
+PASS  [360-dark] mobile bottom bar has Features/How it works/Sample/Log in — ["Features","How it works","Sample","Log in"]
+PASS  [360-dark] mobile bottom bar targets >=44px with safe-area padding hook — {"controls":[{"text":"Features","aria":"","tag":"a","width":90,"height":52},{"text":"How it works","aria":"","tag":"a","width":90,"height":52},{"text":"Sample","aria":"","tag":"a","width":90,"height":52},{"text":"Log in","aria":"","tag":"button","width":90,"height":52}],"safeArea":true}
+PASS  [360-dark] mobile hero CTAs are at least 44px tall — [{"text":"Get started free","height":54,"width":328},{"text":"Explore features","height":54,"width":328}]
+PASS  mobile menu sheet opens with 4 guide links and 8 feature entries — {"links":["Features","How it works","Sample report","FAQ"],"featureCount":8}
+PASS  mobile menu sheet has no guest CTA copy and no horizontal overflow — true
+PASS  mobile menu sheet interactive targets are at least 44px tall — []
+PASS  mobile menu sheet closes back to the guide
+PASS  [360-dark] zero console errors — []
+PASS  [360-dark] zero uncaught page errors — []
+PASS  [360-dark] only GET /api/auth/me API requests — ["GET /api/auth/me"]
+PASS  [360-light] theme class applied (light) — light
+PASS  [360-light] no horizontal page overflow at 360px — {"innerWidth":360,"scrollWidth":360,"bodyScrollWidth":360}
+PASS  [360-light] all main sections fit inside 360px viewport — [{"id":"feature-guide","left":0,"right":360,"width":360},{"id":"how-it-works","left":0,"right":360,"width":360},{"id":"compare","left":0,"right":360,"width":360},{"id":"sample-report","left":0,"right":360,"width":360},{"id":"sample-dashboard","left":0,"right":360,"width":360},{"id":"safety","left":0,"right":360,"width":360},{"id":"faq","left":0,"right":360,"width":360}]
+PASS  [360-light] header/pinned breakpoint at 360px (mobile) — {"desktopNavVisible":false,"mobileMenuButtonVisible":true,"bottomBarVisible":true,"pinnedVisible":false,"staticCardsVisible":6}
+PASS  [360-light] compare stacked cards mode at 360px — {"compareTableVisible":false,"compareMobileCardsVisible":8}
+PASS  [360-light] mobile top bar has Log in and menu trigger (no desktop nav/CTA) — MockAIInterview Studio | Log in | Open menu
+PASS  [360-light] mobile header targets are at least 44px tall — []
+PASS  [360-light] mobile bottom bar has Features/How it works/Sample/Log in — ["Features","How it works","Sample","Log in"]
+PASS  [360-light] mobile bottom bar targets >=44px with safe-area padding hook — {"controls":[{"text":"Features","aria":"","tag":"a","width":90,"height":52},{"text":"How it works","aria":"","tag":"a","width":90,"height":52},{"text":"Sample","aria":"","tag":"a","width":90,"height":52},{"text":"Log in","aria":"","tag":"button","width":90,"height":52}],"safeArea":true}
+PASS  [360-light] mobile hero CTAs are at least 44px tall — [{"text":"Get started free","height":54,"width":328},{"text":"Explore features","height":54,"width":328}]
+PASS  [360-light] zero console errors — []
+PASS  [360-light] zero uncaught page errors — []
+PASS  [360-light] only GET /api/auth/me API requests — ["GET /api/auth/me"]
+PASS  [768-dark] theme class applied (dark) — dark
+PASS  [768-dark] no horizontal page overflow at 768px — {"innerWidth":768,"scrollWidth":768,"bodyScrollWidth":768}
+PASS  [768-dark] all main sections fit inside 768px viewport — [{"id":"feature-guide","left":0,"right":768,"width":768},{"id":"how-it-works","left":0,"right":768,"width":768},{"id":"compare","left":0,"right":768,"width":768},{"id":"sample-report","left":0,"right":768,"width":768},{"id":"sample-dashboard","left":0,"right":768,"width":768},{"id":"safety","left":0,"right":768,"width":768},{"id":"faq","left":0,"right":768,"width":768}]
+PASS  [768-dark] header/pinned breakpoint at 768px (mobile) — {"desktopNavVisible":false,"mobileMenuButtonVisible":true,"bottomBarVisible":true,"pinnedVisible":false,"staticCardsVisible":6}
+PASS  [768-dark] compare table mode at 768px — {"compareTableVisible":true,"compareMobileCardsVisible":0}
+PASS  [768-dark] mobile top bar has Log in and menu trigger (no desktop nav/CTA) — MockAIInterview Studio | Log in | Open menu
+PASS  [768-dark] mobile header targets are at least 44px tall — []
+PASS  [768-dark] mobile bottom bar has Features/How it works/Sample/Log in — ["Features","How it works","Sample","Log in"]
+PASS  [768-dark] mobile bottom bar targets >=44px with safe-area padding hook — {"controls":[{"text":"Features","aria":"","tag":"a","width":128,"height":52},{"text":"How it works","aria":"","tag":"a","width":128,"height":52},{"text":"Sample","aria":"","tag":"a","width":128,"height":52},{"text":"Log in","aria":"","tag":"button","width":128,"height":52}],"safeArea":true}
+PASS  [768-dark] mobile hero CTAs are at least 44px tall — [{"text":"Get started free","height":54,"width":222},{"text":"Explore features","height":54,"width":174}]
+PASS  [768-dark] zero console errors — []
+PASS  [768-dark] zero uncaught page errors — []
+PASS  [768-dark] only GET /api/auth/me API requests — ["GET /api/auth/me"]
+PASS  [768-light] theme class applied (light) — light
+PASS  [768-light] no horizontal page overflow at 768px — {"innerWidth":768,"scrollWidth":768,"bodyScrollWidth":768}
+PASS  [768-light] all main sections fit inside 768px viewport — [{"id":"feature-guide","left":0,"right":768,"width":768},{"id":"how-it-works","left":0,"right":768,"width":768},{"id":"compare","left":0,"right":768,"width":768},{"id":"sample-report","left":0,"right":768,"width":768},{"id":"sample-dashboard","left":0,"right":768,"width":768},{"id":"safety","left":0,"right":768,"width":768},{"id":"faq","left":0,"right":768,"width":768}]
+PASS  [768-light] header/pinned breakpoint at 768px (mobile) — {"desktopNavVisible":false,"mobileMenuButtonVisible":true,"bottomBarVisible":true,"pinnedVisible":false,"staticCardsVisible":6}
+PASS  [768-light] compare table mode at 768px — {"compareTableVisible":true,"compareMobileCardsVisible":0}
+PASS  [768-light] mobile top bar has Log in and menu trigger (no desktop nav/CTA) — MockAIInterview Studio | Log in | Open menu
+PASS  [768-light] mobile header targets are at least 44px tall — []
+PASS  [768-light] mobile bottom bar has Features/How it works/Sample/Log in — ["Features","How it works","Sample","Log in"]
+PASS  [768-light] mobile bottom bar targets >=44px with safe-area padding hook — {"controls":[{"text":"Features","aria":"","tag":"a","width":128,"height":52},{"text":"How it works","aria":"","tag":"a","width":128,"height":52},{"text":"Sample","aria":"","tag":"a","width":128,"height":52},{"text":"Log in","aria":"","tag":"button","width":128,"height":52}],"safeArea":true}
+PASS  [768-light] mobile hero CTAs are at least 44px tall — [{"text":"Get started free","height":54,"width":222},{"text":"Explore features","height":54,"width":174}]
+PASS  [768-light] zero console errors — []
+PASS  [768-light] zero uncaught page errors — []
+PASS  [768-light] only GET /api/auth/me API requests — ["GET /api/auth/me"]
+PASS  [1024-dark] theme class applied (dark) — dark
+PASS  [1024-dark] no horizontal page overflow at 1024px — {"innerWidth":1024,"scrollWidth":1024,"bodyScrollWidth":1024}
+PASS  [1024-dark] all main sections fit inside 1024px viewport — [{"id":"feature-guide","left":0,"right":1024,"width":1024},{"id":"how-it-works","left":0,"right":1024,"width":1024},{"id":"compare","left":0,"right":1024,"width":1024},{"id":"sample-report","left":0,"right":1024,"width":1024},{"id":"sample-dashboard","left":0,"right":1024,"width":1024},{"id":"safety","left":0,"right":1024,"width":1024},{"id":"faq","left":0,"right":1024,"width":1024}]
+PASS  [1024-dark] header/pinned breakpoint at 1024px (desktop) — {"desktopNavVisible":true,"mobileMenuButtonVisible":false,"bottomBarVisible":false,"pinnedVisible":true,"staticCardsVisible":0}
+PASS  [1024-dark] compare table mode at 1024px — {"compareTableVisible":true,"compareMobileCardsVisible":0}
+PASS  [1024-dark] desktop guest header shows logo/nav/theme/palette/Log in/Get started only — MockAIInterview Studio | Features | How it works | Sample report | FAQ | Switch to light theme | Open command palette | Log in | Get started free
+PASS  [1024-dark] zero console errors — []
+PASS  [1024-dark] zero uncaught page errors — []
+PASS  [1024-dark] only GET /api/auth/me API requests — ["GET /api/auth/me"]
+PASS  [1024-light] theme class applied (light) — light
+PASS  [1024-light] no horizontal page overflow at 1024px — {"innerWidth":1024,"scrollWidth":1024,"bodyScrollWidth":1024}
+PASS  [1024-light] all main sections fit inside 1024px viewport — [{"id":"feature-guide","left":0,"right":1024,"width":1024},{"id":"how-it-works","left":0,"right":1024,"width":1024},{"id":"compare","left":0,"right":1024,"width":1024},{"id":"sample-report","left":0,"right":1024,"width":1024},{"id":"sample-dashboard","left":0,"right":1024,"width":1024},{"id":"safety","left":0,"right":1024,"width":1024},{"id":"faq","left":0,"right":1024,"width":1024}]
+PASS  [1024-light] header/pinned breakpoint at 1024px (desktop) — {"desktopNavVisible":true,"mobileMenuButtonVisible":false,"bottomBarVisible":false,"pinnedVisible":true,"staticCardsVisible":0}
+PASS  [1024-light] compare table mode at 1024px — {"compareTableVisible":true,"compareMobileCardsVisible":0}
+PASS  [1024-light] desktop guest header shows logo/nav/theme/palette/Log in/Get started only — MockAIInterview Studio | Features | How it works | Sample report | FAQ | Switch to dark theme | Open command palette | Log in | Get started free
+PASS  [1024-light] zero console errors — []
+PASS  [1024-light] zero uncaught page errors — []
+PASS  [1024-light] only GET /api/auth/me API requests — ["GET /api/auth/me"]
+PASS  [1440-dark] theme class applied (dark) — dark
+PASS  [1440-dark] no horizontal page overflow at 1440px — {"innerWidth":1440,"scrollWidth":1440,"bodyScrollWidth":1440}
+PASS  [1440-dark] all main sections fit inside 1440px viewport — [{"id":"feature-guide","left":58,"right":1382,"width":1325},{"id":"how-it-works","left":0,"right":1440,"width":1440},{"id":"compare","left":58,"right":1382,"width":1325},{"id":"sample-report","left":0,"right":1440,"width":1440},{"id":"sample-dashboard","left":58,"right":1382,"width":1325},{"id":"safety","left":58,"right":1382,"width":1325},{"id":"faq","left":0,"right":1440,"width":1440}]
+PASS  [1440-dark] header/pinned breakpoint at 1440px (desktop) — {"desktopNavVisible":true,"mobileMenuButtonVisible":false,"bottomBarVisible":false,"pinnedVisible":true,"staticCardsVisible":0}
+PASS  [1440-dark] compare table mode at 1440px — {"compareTableVisible":true,"compareMobileCardsVisible":0}
+PASS  [1440-dark] desktop guest header shows logo/nav/theme/palette/Log in/Get started only — MockAIInterview Studio | Features | How it works | Sample report | FAQ | Switch to light theme | Open command palette | Log in | Get started free
+PASS  [1440-dark] zero console errors — []
+PASS  [1440-dark] zero uncaught page errors — []
+PASS  [1440-dark] only GET /api/auth/me API requests — ["GET /api/auth/me"]
+PASS  [1440-light] theme class applied (light) — light
+PASS  [1440-light] no horizontal page overflow at 1440px — {"innerWidth":1440,"scrollWidth":1440,"bodyScrollWidth":1440}
+PASS  [1440-light] all main sections fit inside 1440px viewport — [{"id":"feature-guide","left":58,"right":1382,"width":1325},{"id":"how-it-works","left":0,"right":1440,"width":1440},{"id":"compare","left":58,"right":1382,"width":1325},{"id":"sample-report","left":0,"right":1440,"width":1440},{"id":"sample-dashboard","left":58,"right":1382,"width":1325},{"id":"safety","left":58,"right":1382,"width":1325},{"id":"faq","left":0,"right":1440,"width":1440}]
+PASS  [1440-light] header/pinned breakpoint at 1440px (desktop) — {"desktopNavVisible":true,"mobileMenuButtonVisible":false,"bottomBarVisible":false,"pinnedVisible":true,"staticCardsVisible":0}
+PASS  [1440-light] compare table mode at 1440px — {"compareTableVisible":true,"compareMobileCardsVisible":0}
+PASS  [1440-light] desktop guest header shows logo/nav/theme/palette/Log in/Get started only — MockAIInterview Studio | Features | How it works | Sample report | FAQ | Switch to dark theme | Open command palette | Log in | Get started free
+PASS  [1440-light] zero console errors — []
+PASS  [1440-light] zero uncaught page errors — []
+PASS  [1440-light] only GET /api/auth/me API requests — ["GET /api/auth/me"]
+
+SUMMARY 92/92 passed, 0 failed

@@ -1,0 +1,26 @@
+[
+  {
+    "page": "practice",
+    "route": "/practice",
+    "device": "1440x900",
+    "group": "desktop",
+    "theme": "dark",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 1440,
+      "vw": 1440,
+      "sh": 1086,
+      "cls": 0.0087
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/practice-1440x900-dark.png"
+  }
+]

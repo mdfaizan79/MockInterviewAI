@@ -1,6 +1,6 @@
 {
   "base": "http://localhost:4173",
-  "startedAt": "2026-12-17T18:35:50.556Z",
+  "startedAt": "2026-12-18T14:27:13.940Z",
   "checks": [
     {
       "name": "guest title is Feature Guide",
@@ -736,13 +736,13 @@
         "h1": [
           "HR Round"
         ],
-        "bodyStart": "Skip to content MockAI INTERVIEW STUDIO Dashboard Interviews Practice History Profile Search ⌘ K 50 of 50 AI actions left today 1 🧑‍💻 QA HR interview practice HR Round Practice common HR answers, ge"
+        "bodyStart": "Skip to content MockAI INTERVIEW STUDIO Dashboard Interviews Practice History Profile Search ⌘ K 50 of 50 AI actions left today 50 of 50 AI actions left today 1 🐙 QA HR interview practice HR Round Pr"
       }
     },
     {
       "name": "HR Round page renders its own content",
       "ok": true,
-      "detail": "Skip to content MockAI INTERVIEW STUDIO Dashboard Interviews Practice History Profile Search ⌘ K 50 of 50 AI actions left today 1 🧑‍💻 QA HR interview practice HR Round Practice common HR answers, ge"
+      "detail": "Skip to content MockAI INTERVIEW STUDIO Dashboard Interviews Practice History Profile Search ⌘ K 50 of 50 AI actions left today 50 of 50 AI actions left today 1 🐙 QA HR interview practice HR Round Pr"
     },
     {
       "name": "hero Get started free opens generic login modal",
@@ -767,7 +767,7 @@
     {
       "name": "generic login mounts signed-in Dashboard (not guest guide)",
       "ok": true,
-      "detail": "Skip to content MockAI INTERVIEW STUDIO Dashboard Interviews Practice History Profile Search ⌘ K 50 of 50 AI actions left today 1 ⚡ QA Pull to refresh Dashboard 2026-12-18 IST Updated just now Refresh YOUR STUDIO START A STREAK TODAY Still "
+      "detail": "Skip to content MockAI INTERVIEW STUDIO Dashboard Interviews Practice History Profile Search ⌘ K 50 of 50 AI actions left today 50 of 50 AI actions left today 1 🦉 QA Pull to refresh Dashboard 2026-12-18 IST Updated just now Refresh YOUR ST"
     },
     {
       "name": "signed-in Dashboard applies its own title",
@@ -877,7 +877,7 @@
     "guest-webgl-off.png",
     "guest-reduced-motion.png"
   ],
-  "finishedAt": "2026-12-17T18:36:45.644Z",
+  "finishedAt": "2026-12-18T14:28:08.482Z",
   "summary": {
     "total": 130,
     "passed": 130,

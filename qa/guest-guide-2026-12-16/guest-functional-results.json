@@ -1,6 +1,6 @@
 {
   "base": "http://localhost:4173",
-  "startedAt": "2026-12-17T00:44:10.538Z",
+  "startedAt": "2026-12-18T13:11:14.819Z",
   "checks": [
     {
       "name": "guest title is Feature Guide",
@@ -111,8 +111,8 @@
       "ok": true,
       "detail": {
         "hash": "#how-it-works",
-        "top": 187.609375,
-        "scrollY": 1790
+        "top": 188.03125,
+        "scrollY": 1801
       }
     },
     {
@@ -120,8 +120,8 @@
       "ok": true,
       "detail": {
         "hash": "#sample-report",
-        "top": 188.234375,
-        "scrollY": 5519
+        "top": 187.875,
+        "scrollY": 5530
       }
     },
     {
@@ -129,8 +129,8 @@
       "ok": true,
       "detail": {
         "hash": "#faq",
-        "top": 187.796875,
-        "scrollY": 7947
+        "top": 188.359375,
+        "scrollY": 7942
       }
     },
     {
@@ -231,8 +231,8 @@
       "name": "repeat finder click scrolls recommendation back into view",
       "ok": true,
       "detail": {
-        "top": 431.859375,
-        "bottom": 772.609375,
+        "top": 427.734375,
+        "bottom": 777.03125,
         "vh": 1000
       }
     },
@@ -736,13 +736,13 @@
         "h1": [
           "HR Round"
         ],
-        "bodyStart": "Skip to content MockAI INTERVIEW STUDIO Dashboard Interviews Practice History Profile Search ⌘ K 50 of 50 AI actions left today 1 ⚡ QA HR interview practice HR Round Practice common HR answers, get st"
+        "bodyStart": "Skip to content MockAI INTERVIEW STUDIO Dashboard Interviews Practice History Profile Search ⌘ K 50 of 50 AI actions left today 1 🦉 QA HR interview practice HR Round Practice common HR answers, get s"
       }
     },
     {
       "name": "HR Round page renders its own content",
       "ok": true,
-      "detail": "Skip to content MockAI INTERVIEW STUDIO Dashboard Interviews Practice History Profile Search ⌘ K 50 of 50 AI actions left today 1 ⚡ QA HR interview practice HR Round Practice common HR answers, get st"
+      "detail": "Skip to content MockAI INTERVIEW STUDIO Dashboard Interviews Practice History Profile Search ⌘ K 50 of 50 AI actions left today 1 🦉 QA HR interview practice HR Round Practice common HR answers, get s"
     },
     {
       "name": "hero Get started free opens generic login modal",
@@ -767,7 +767,7 @@
     {
       "name": "generic login mounts signed-in Dashboard (not guest guide)",
       "ok": true,
-      "detail": "Skip to content MockAI INTERVIEW STUDIO Dashboard Interviews Practice History Profile Search ⌘ K 50 of 50 AI actions left today 1 🐼 QA Pull to refresh Dashboard 2026-12-17 IST Updated just now Refresh YOUR STUDIO START A STREAK TODAY Good "
+      "detail": "Skip to content MockAI INTERVIEW STUDIO Dashboard Interviews Practice History Profile Search ⌘ K 50 of 50 AI actions left today 1 🐙 QA Pull to refresh Dashboard 2026-12-18 IST Updated just now Refresh YOUR STUDIO START A STREAK TODAY Good "
     },
     {
       "name": "signed-in Dashboard applies its own title",
@@ -877,7 +877,7 @@
     "guest-webgl-off.png",
     "guest-reduced-motion.png"
   ],
-  "finishedAt": "2026-12-17T00:45:07.125Z",
+  "finishedAt": "2026-12-18T13:12:09.184Z",
   "summary": {
     "total": 130,
     "passed": 130,

@@ -1,0 +1,26 @@
+[
+  {
+    "page": "profile",
+    "route": "/profile",
+    "device": "1920x1080",
+    "group": "desktop",
+    "theme": "dark",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 1920,
+      "vw": 1920,
+      "sh": 3486,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/profile-1920x1080-dark.png"
+  }
+]

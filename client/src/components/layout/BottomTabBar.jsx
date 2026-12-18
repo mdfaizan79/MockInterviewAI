@@ -51,15 +51,15 @@ export default function BottomTabBar() {
     <>
       <nav
         aria-label="Mobile navigation"
-        className="fixed inset-x-0 bottom-0 z-40 border-t border-[var(--glass-border)] bg-[color:var(--glass-bg-strong)] pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 h-[calc(var(--tab-bar-height)+env(safe-area-inset-bottom))] border-t border-[var(--glass-border)] bg-[color:var(--glass-bg-strong)] pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden"
       >
-        <ul className="mx-auto flex max-w-lg items-stretch justify-around px-1">
+        <ul className="mx-auto flex h-full max-w-lg items-stretch justify-around px-1">
           {BOTTOM_TABS.map(tab => {
             const Icon = tab.icon
             const active = isActive(tab)
             const badge = tab.badgeKey === 'practice' && due > 0 ? due : null
             const className = cx(
-              'relative flex min-h-[3.5rem] min-w-11 flex-1 flex-col items-center justify-center gap-1 rounded-xl px-1 py-1.5 text-[10px] font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--violet)]',
+              'relative flex h-full min-w-11 flex-1 flex-col items-center justify-center gap-1 rounded-xl px-1 py-0.5 text-[10px] font-semibold leading-none transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--violet)]',
               active ? 'text-ink' : 'text-ink-muted',
             )
             const inner = (

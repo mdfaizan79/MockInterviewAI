@@ -29,7 +29,7 @@ export default function ProfileMenu({ className = '', compact = false }) {
     }
   }, [open])
 
-  if (loading) return <span className="skeleton block h-11 w-11 rounded-xl" aria-label="Loading account" />
+  if (loading) return <span role="status" className="skeleton block h-11 w-11 rounded-xl"><span className="sr-only">Loading account</span></span>
   if (!user) {
     return (
       <Link to="/login" className="btn-secondary inline-flex min-h-11 items-center gap-2 px-3.5 py-2 text-xs">

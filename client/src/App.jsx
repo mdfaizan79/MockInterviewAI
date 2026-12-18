@@ -1,9 +1,9 @@
-import { lazy, Suspense, useEffect } from 'react'
+import { lazy, Suspense } from 'react'
 import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import { motion, useReducedMotion } from 'framer-motion'
 import ErrorBoundary from './components/ErrorBoundary'
 import ProtectedRoute from './components/ProtectedRoute'
-import { AuthProvider, useAuth } from './context/AuthContext'
+import { AuthProvider } from './context/AuthContext'
 import { ToastProvider } from './components/ui/Toast'
 import { RouteSkeleton } from './components/ui/Skeleton'
 import AppShell from './components/layout/AppShell'
@@ -30,41 +30,6 @@ const NotFound = lazy(() => import('./pages/NotFound'))
 const DesignSystem = lazy(() => import('./pages/DesignSystem'))
 const Maintenance = lazy(() => import('./pages/Maintenance'))
 
-/** Warm the most common authenticated routes once the browser is idle. */
-const prefetchRoutes = {
-  dashboard: () => import('./pages/Dashboard'),
-  upload: () => import('./pages/Upload'),
-  history: () => import('./pages/History'),
-  followup: () => import('./pages/FollowUpInterview'),
-}
-
-function useRoutePrefetch(enabled) {
-  useEffect(() => {
-    if (!enabled) return undefined
-    let cancelled = false
-    const run = () => {
-      if (cancelled) return
-      prefetchRoutes.dashboard().catch(() => {})
-      prefetchRoutes.upload().catch(() => {})
-      prefetchRoutes.history().catch(() => {})
-      prefetchRoutes.followup().catch(() => {})
-    }
-    if (typeof window !== 'undefined' && typeof window.requestIdleCallback === 'function') {
-      const id = window.requestIdleCallback(run, { timeout: 3000 })
-      return () => {
-        cancelled = true
-        if (typeof window.cancelIdleCallback === 'function') window.cancelIdleCallback(id)
-      }
-    }
-    if (typeof window === 'undefined') return undefined
-    const id = window.setTimeout(run, 1800)
-    return () => {
-      cancelled = true
-      window.clearTimeout(id)
-    }
-  }, [enabled])
-}
-
 function HomeRoute() {
   const location = useLocation()
   const match = location.hash.match(/^#feature-([a-z0-9-]+)$/)
@@ -84,9 +49,7 @@ function DashboardRoute() {
 function AnimatedRoutes() {
   const location = useLocation()
   const reduceMotion = useReducedMotion()
-  const { user, loading } = useAuth()
   const isTest = location.pathname.startsWith('/test/')
-  useRoutePrefetch(!loading && Boolean(user))
 
   return (
     <motion.div

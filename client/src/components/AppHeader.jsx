@@ -32,7 +32,7 @@ export default function AppHeader({ minimal = false }) {
     <header className="sticky top-0 z-40 w-full pt-2 sm:pt-4">
       <div className="page-shell">
         <div className="flex min-h-[var(--nav-height)] min-w-0 items-center gap-2 rounded-2xl border border-white/[0.06] bg-[color:var(--glass-bg)] px-2.5 backdrop-blur-md sm:gap-3 sm:px-4">
-          <Link to="/" className="inline-flex min-h-11 shrink-0 items-center rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--violet)]" aria-label="MockAI home">
+          <Link to="/" className="inline-flex min-h-11 shrink-0 items-center rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--violet)]">
             <Logo size="sm" />
           </Link>
 

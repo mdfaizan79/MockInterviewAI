@@ -43,7 +43,7 @@ export default function QuestionView({
   return (
     <motion.article
       key={question.id}
-      initial={reduce ? false : { opacity: 0, y: 12 }}
+      initial={false}
       animate={{ opacity: 1, y: 0 }}
       exit={reduce ? undefined : { opacity: 0, y: -10 }}
       transition={{ duration: 0.22, ease: 'easeOut' }}

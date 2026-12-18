@@ -152,7 +152,7 @@ export default function FeatureCard({
                 'inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border px-3 py-2 text-xs font-semibold transition',
                 'border-violet-400/30 bg-violet-400/10 text-violet-100 hover:border-violet-400/50 hover:bg-violet-400/15',
               )}>
-                Start <ArrowRight className="h-3.5 w-3.5" aria-hidden />
+                Start<span className="sr-only"> {feature.name}</span> <ArrowRight className="h-3.5 w-3.5" aria-hidden />
               </span>
             </Link>
           ) : (

@@ -1,5 +1,4 @@
 import { lazy, Suspense } from 'react'
-import { motion, useReducedMotion } from 'framer-motion'
 import {
   ArrowUpRight, CheckCircle2, Clock, Download, RotateCcw, Share2,
   ShieldCheck, Sparkles, Target, Trophy, Zap,
@@ -38,7 +37,6 @@ export default function ScoreHero({
   onPractice,
   className = '',
 }) {
-  const reduce = useReducedMotion()
   const { allowed: canRender3D } = useCanRender3D()
   const percentage = Math.max(0, Math.min(100, Number(results?.percentage) || 0))
   const totalScore = Number(results?.totalScore) || 0
@@ -49,10 +47,7 @@ export default function ScoreHero({
   const stacks = (session?.selectedStacks || []).slice(0, 4)
 
   return (
-    <motion.section
-      initial={reduce ? false : { opacity: 0, y: 18 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+    <section
       className={cx('card relative min-w-0 overflow-hidden p-4 xs:p-5 sm:p-7 lg:p-8', className)}
       aria-labelledby="results-title"
     >
@@ -93,7 +88,7 @@ export default function ScoreHero({
             <Stat icon={Zap} label="XP earned" value={`+${xp}`} sub="this round" />
           </div>
 
-          <div className="mt-5 flex min-w-0 flex-col gap-2 xs:flex-row xs:flex-wrap">
+          <div className="mt-5 flex min-w-0 flex-col gap-2 print:hidden xs:flex-row xs:flex-wrap">
             <Button onClick={onDownload} loading={downloading} disabled={downloading} className="w-full whitespace-normal xs:w-auto">
               {!downloading && <Download className="h-4 w-4 shrink-0" aria-hidden />}
               {downloading ? 'Preparing PDF…' : 'Download report'}
@@ -138,6 +133,6 @@ export default function ScoreHero({
           </div>
         </div>
       </div>
-    </motion.section>
+    </section>
   )
 }

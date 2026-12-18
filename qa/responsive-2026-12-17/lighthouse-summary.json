@@ -1,0 +1,686 @@
+{
+  "landing-mobile-dark": {
+    "page": "landing",
+    "route": "/",
+    "finalUrl": "http://localhost:4173/",
+    "form": "mobile",
+    "theme": "dark",
+    "auth": false,
+    "scores": {
+      "performance": 93,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100
+    },
+    "metrics": {
+      "fcp": "2.3 s",
+      "lcp": "2.7 s",
+      "tbt": "0 ms",
+      "cls": "0",
+      "si": "2.3 s",
+      "tti": "2.7 s",
+      "bootup": "0.2 s",
+      "mainthread": "0.8 s"
+    },
+    "loaded3DChunks": false,
+    "failedA11y": [],
+    "failedBestPractices": [],
+    "failedSeo": [],
+    "failedPerf": [
+      {
+        "id": "first-contentful-paint",
+        "title": "First Contentful Paint",
+        "score": 0.75,
+        "displayValue": "2.3 s"
+      },
+      {
+        "id": "largest-contentful-paint",
+        "title": "Largest Contentful Paint",
+        "score": 0.84,
+        "displayValue": "2.7 s"
+      },
+      {
+        "id": "speed-index",
+        "title": "Speed Index",
+        "score": 0.99,
+        "displayValue": "2.3 s"
+      }
+    ]
+  },
+  "landing-mobile-light": {
+    "page": "landing",
+    "route": "/",
+    "finalUrl": "http://localhost:4173/",
+    "form": "mobile",
+    "theme": "light",
+    "auth": false,
+    "scores": {
+      "performance": 93,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100
+    },
+    "metrics": {
+      "fcp": "2.3 s",
+      "lcp": "2.9 s",
+      "tbt": "0 ms",
+      "cls": "0",
+      "si": "2.3 s",
+      "tti": "2.9 s",
+      "bootup": "0.2 s",
+      "mainthread": "0.8 s"
+    },
+    "loaded3DChunks": false,
+    "failedA11y": [],
+    "failedBestPractices": [],
+    "failedSeo": [],
+    "failedPerf": [
+      {
+        "id": "first-contentful-paint",
+        "title": "First Contentful Paint",
+        "score": 0.75,
+        "displayValue": "2.3 s"
+      },
+      {
+        "id": "largest-contentful-paint",
+        "title": "Largest Contentful Paint",
+        "score": 0.81,
+        "displayValue": "2.9 s"
+      },
+      {
+        "id": "speed-index",
+        "title": "Speed Index",
+        "score": 0.99,
+        "displayValue": "2.3 s"
+      }
+    ]
+  },
+  "landing-desktop-dark": {
+    "page": "landing",
+    "route": "/",
+    "finalUrl": "http://localhost:4173/",
+    "form": "desktop",
+    "theme": "dark",
+    "auth": false,
+    "scores": {
+      "performance": 99,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100
+    },
+    "metrics": {
+      "fcp": "0.5 s",
+      "lcp": "0.9 s",
+      "tbt": "0 ms",
+      "cls": "0.001",
+      "si": "0.5 s",
+      "tti": "0.9 s",
+      "bootup": "0.0 s",
+      "mainthread": "0.2 s"
+    },
+    "loaded3DChunks": false,
+    "failedA11y": [],
+    "failedBestPractices": [],
+    "failedSeo": [],
+    "failedPerf": [
+      {
+        "id": "largest-contentful-paint",
+        "title": "Largest Contentful Paint",
+        "score": 0.97,
+        "displayValue": "0.9 s"
+      }
+    ]
+  },
+  "landing-desktop-light": {
+    "page": "landing",
+    "route": "/",
+    "finalUrl": "http://localhost:4173/",
+    "form": "desktop",
+    "theme": "light",
+    "auth": false,
+    "scores": {
+      "performance": 100,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100
+    },
+    "metrics": {
+      "fcp": "0.5 s",
+      "lcp": "0.8 s",
+      "tbt": "0 ms",
+      "cls": "0.001",
+      "si": "0.5 s",
+      "tti": "0.8 s",
+      "bootup": "0.0 s",
+      "mainthread": "0.2 s"
+    },
+    "loaded3DChunks": false,
+    "failedA11y": [],
+    "failedBestPractices": [],
+    "failedSeo": [],
+    "failedPerf": [
+      {
+        "id": "largest-contentful-paint",
+        "title": "Largest Contentful Paint",
+        "score": 0.98,
+        "displayValue": "0.8 s"
+      }
+    ]
+  },
+  "guest-dashboard-mobile-dark": {
+    "page": "guest-dashboard",
+    "route": "/dashboard",
+    "finalUrl": "http://localhost:4173/dashboard",
+    "form": "mobile",
+    "theme": "dark",
+    "auth": false,
+    "scores": {
+      "performance": 89,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100
+    },
+    "metrics": {
+      "fcp": "1.8 s",
+      "lcp": "3.6 s",
+      "tbt": "10 ms",
+      "cls": "0",
+      "si": "1.8 s",
+      "tti": "3.6 s",
+      "bootup": "0.3 s",
+      "mainthread": "1.1 s"
+    },
+    "loaded3DChunks": false,
+    "failedA11y": [],
+    "failedBestPractices": [],
+    "failedSeo": [],
+    "failedPerf": [
+      {
+        "id": "first-contentful-paint",
+        "title": "First Contentful Paint",
+        "score": 0.89,
+        "displayValue": "1.8 s"
+      },
+      {
+        "id": "largest-contentful-paint",
+        "title": "Largest Contentful Paint",
+        "score": 0.6,
+        "displayValue": "3.6 s"
+      }
+    ]
+  },
+  "guest-dashboard-mobile-light": {
+    "page": "guest-dashboard",
+    "route": "/dashboard",
+    "finalUrl": "http://localhost:4173/dashboard",
+    "form": "mobile",
+    "theme": "light",
+    "auth": false,
+    "scores": {
+      "performance": 90,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100
+    },
+    "metrics": {
+      "fcp": "2.2 s",
+      "lcp": "3.3 s",
+      "tbt": "0 ms",
+      "cls": "0",
+      "si": "2.2 s",
+      "tti": "3.3 s",
+      "bootup": "0.2 s",
+      "mainthread": "0.9 s"
+    },
+    "loaded3DChunks": false,
+    "failedA11y": [],
+    "failedBestPractices": [],
+    "failedSeo": [],
+    "failedPerf": [
+      {
+        "id": "first-contentful-paint",
+        "title": "First Contentful Paint",
+        "score": 0.78,
+        "displayValue": "2.2 s"
+      },
+      {
+        "id": "largest-contentful-paint",
+        "title": "Largest Contentful Paint",
+        "score": 0.69,
+        "displayValue": "3.3 s"
+      },
+      {
+        "id": "speed-index",
+        "title": "Speed Index",
+        "score": 0.99,
+        "displayValue": "2.2 s"
+      }
+    ]
+  },
+  "guest-dashboard-desktop-dark": {
+    "page": "guest-dashboard",
+    "route": "/dashboard",
+    "finalUrl": "http://localhost:4173/dashboard",
+    "form": "desktop",
+    "theme": "dark",
+    "auth": false,
+    "scores": {
+      "performance": 90,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100
+    },
+    "metrics": {
+      "fcp": "0.6 s",
+      "lcp": "0.9 s",
+      "tbt": "0 ms",
+      "cls": "0.19",
+      "si": "0.6 s",
+      "tti": "0.9 s",
+      "bootup": "0.0 s",
+      "mainthread": "0.2 s"
+    },
+    "loaded3DChunks": false,
+    "failedA11y": [],
+    "failedBestPractices": [],
+    "failedSeo": [],
+    "failedPerf": [
+      {
+        "id": "first-contentful-paint",
+        "title": "First Contentful Paint",
+        "score": 0.99,
+        "displayValue": "0.6 s"
+      },
+      {
+        "id": "largest-contentful-paint",
+        "title": "Largest Contentful Paint",
+        "score": 0.96,
+        "displayValue": "0.9 s"
+      },
+      {
+        "id": "cumulative-layout-shift",
+        "title": "Cumulative Layout Shift",
+        "score": 0.64,
+        "displayValue": "0.19"
+      }
+    ]
+  },
+  "guest-dashboard-desktop-light": {
+    "page": "guest-dashboard",
+    "route": "/dashboard",
+    "finalUrl": "http://localhost:4173/dashboard",
+    "form": "desktop",
+    "theme": "light",
+    "auth": false,
+    "scores": {
+      "performance": 99,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100
+    },
+    "metrics": {
+      "fcp": "0.6 s",
+      "lcp": "0.8 s",
+      "tbt": "0 ms",
+      "cls": "0",
+      "si": "0.6 s",
+      "tti": "0.8 s",
+      "bootup": "0.0 s",
+      "mainthread": "0.2 s"
+    },
+    "loaded3DChunks": false,
+    "failedA11y": [],
+    "failedBestPractices": [],
+    "failedSeo": [],
+    "failedPerf": [
+      {
+        "id": "first-contentful-paint",
+        "title": "First Contentful Paint",
+        "score": 0.99,
+        "displayValue": "0.6 s"
+      },
+      {
+        "id": "largest-contentful-paint",
+        "title": "Largest Contentful Paint",
+        "score": 0.97,
+        "displayValue": "0.8 s"
+      }
+    ]
+  },
+  "dashboard-mobile-dark": {
+    "page": "dashboard",
+    "route": "/dashboard",
+    "finalUrl": "http://localhost:4173/dashboard",
+    "form": "mobile",
+    "theme": "dark",
+    "auth": true,
+    "scores": {
+      "performance": 83,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100
+    },
+    "metrics": {
+      "fcp": "2.1 s",
+      "lcp": "4.3 s",
+      "tbt": "0 ms",
+      "cls": "0",
+      "si": "2.1 s",
+      "tti": "4.3 s",
+      "bootup": "0.3 s",
+      "mainthread": "1.1 s"
+    },
+    "loaded3DChunks": false,
+    "failedA11y": [],
+    "failedBestPractices": [],
+    "failedSeo": [],
+    "failedPerf": [
+      {
+        "id": "first-contentful-paint",
+        "title": "First Contentful Paint",
+        "score": 0.8,
+        "displayValue": "2.1 s"
+      },
+      {
+        "id": "largest-contentful-paint",
+        "title": "Largest Contentful Paint",
+        "score": 0.42,
+        "displayValue": "4.3 s"
+      },
+      {
+        "id": "speed-index",
+        "title": "Speed Index",
+        "score": 0.99,
+        "displayValue": "2.1 s"
+      }
+    ]
+  },
+  "dashboard-mobile-light": {
+    "page": "dashboard",
+    "route": "/dashboard",
+    "finalUrl": "http://localhost:4173/dashboard",
+    "form": "mobile",
+    "theme": "light",
+    "auth": true,
+    "scores": {
+      "performance": 83,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100
+    },
+    "metrics": {
+      "fcp": "2.1 s",
+      "lcp": "4.3 s",
+      "tbt": "0 ms",
+      "cls": "0",
+      "si": "2.1 s",
+      "tti": "4.3 s",
+      "bootup": "0.3 s",
+      "mainthread": "1.2 s"
+    },
+    "loaded3DChunks": false,
+    "failedA11y": [],
+    "failedBestPractices": [],
+    "failedSeo": [],
+    "failedPerf": [
+      {
+        "id": "first-contentful-paint",
+        "title": "First Contentful Paint",
+        "score": 0.8,
+        "displayValue": "2.1 s"
+      },
+      {
+        "id": "largest-contentful-paint",
+        "title": "Largest Contentful Paint",
+        "score": 0.41,
+        "displayValue": "4.3 s"
+      },
+      {
+        "id": "speed-index",
+        "title": "Speed Index",
+        "score": 0.99,
+        "displayValue": "2.1 s"
+      }
+    ]
+  },
+  "upload-mobile-dark": {
+    "page": "upload",
+    "route": "/upload",
+    "finalUrl": "http://localhost:4173/upload",
+    "form": "mobile",
+    "theme": "dark",
+    "auth": true,
+    "scores": {
+      "performance": 91,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100
+    },
+    "metrics": {
+      "fcp": "2.4 s",
+      "lcp": "2.9 s",
+      "tbt": "0 ms",
+      "cls": "0.068",
+      "si": "2.4 s",
+      "tti": "2.9 s",
+      "bootup": "0.2 s",
+      "mainthread": "0.6 s"
+    },
+    "loaded3DChunks": false,
+    "failedA11y": [],
+    "failedBestPractices": [],
+    "failedSeo": [],
+    "failedPerf": [
+      {
+        "id": "first-contentful-paint",
+        "title": "First Contentful Paint",
+        "score": 0.72,
+        "displayValue": "2.4 s"
+      },
+      {
+        "id": "largest-contentful-paint",
+        "title": "Largest Contentful Paint",
+        "score": 0.81,
+        "displayValue": "2.9 s"
+      },
+      {
+        "id": "cumulative-layout-shift",
+        "title": "Cumulative Layout Shift",
+        "score": 0.96,
+        "displayValue": "0.068"
+      },
+      {
+        "id": "speed-index",
+        "title": "Speed Index",
+        "score": 0.98,
+        "displayValue": "2.4 s"
+      }
+    ]
+  },
+  "test-mobile-dark": {
+    "page": "test",
+    "route": "/test/6b25585e673ba3edb6eedf99",
+    "finalUrl": "http://localhost:4173/test/6b25585e673ba3edb6eedf99",
+    "form": "mobile",
+    "theme": "dark",
+    "auth": true,
+    "scores": {
+      "performance": 95,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100
+    },
+    "metrics": {
+      "fcp": "2.2 s",
+      "lcp": "2.6 s",
+      "tbt": "0 ms",
+      "cls": "0",
+      "si": "2.2 s",
+      "tti": "2.6 s",
+      "bootup": "0.2 s",
+      "mainthread": "0.5 s"
+    },
+    "loaded3DChunks": false,
+    "failedA11y": [],
+    "failedBestPractices": [],
+    "failedSeo": [],
+    "failedPerf": [
+      {
+        "id": "first-contentful-paint",
+        "title": "First Contentful Paint",
+        "score": 0.78,
+        "displayValue": "2.2 s"
+      },
+      {
+        "id": "largest-contentful-paint",
+        "title": "Largest Contentful Paint",
+        "score": 0.88,
+        "displayValue": "2.6 s"
+      },
+      {
+        "id": "speed-index",
+        "title": "Speed Index",
+        "score": 0.99,
+        "displayValue": "2.2 s"
+      }
+    ]
+  },
+  "chat-mobile-dark": {
+    "page": "chat",
+    "route": "/followup/6b25585e673ba3edb6eedfbf",
+    "finalUrl": "http://localhost:4173/followup/6b25585e673ba3edb6eedfbf",
+    "form": "mobile",
+    "theme": "dark",
+    "auth": true,
+    "scores": {
+      "performance": 96,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100
+    },
+    "metrics": {
+      "fcp": "2.1 s",
+      "lcp": "2.4 s",
+      "tbt": "0 ms",
+      "cls": "0",
+      "si": "2.1 s",
+      "tti": "2.4 s",
+      "bootup": "0.1 s",
+      "mainthread": "0.4 s"
+    },
+    "loaded3DChunks": false,
+    "failedA11y": [],
+    "failedBestPractices": [],
+    "failedSeo": [],
+    "failedPerf": [
+      {
+        "id": "first-contentful-paint",
+        "title": "First Contentful Paint",
+        "score": 0.81,
+        "displayValue": "2.1 s"
+      },
+      {
+        "id": "largest-contentful-paint",
+        "title": "Largest Contentful Paint",
+        "score": 0.91,
+        "displayValue": "2.4 s"
+      },
+      {
+        "id": "speed-index",
+        "title": "Speed Index",
+        "score": 0.99,
+        "displayValue": "2.1 s"
+      }
+    ]
+  },
+  "results-mobile-dark": {
+    "page": "results",
+    "route": "/results/6b25585e673ba3edb6eedfa7",
+    "finalUrl": "http://localhost:4173/results/6b25585e673ba3edb6eedfa7",
+    "form": "mobile",
+    "theme": "dark",
+    "auth": true,
+    "scores": {
+      "performance": 91,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100
+    },
+    "metrics": {
+      "fcp": "1.8 s",
+      "lcp": "3.3 s",
+      "tbt": "0 ms",
+      "cls": "0",
+      "si": "1.8 s",
+      "tti": "3.3 s",
+      "bootup": "0.2 s",
+      "mainthread": "0.6 s"
+    },
+    "loaded3DChunks": false,
+    "failedA11y": [],
+    "failedBestPractices": [],
+    "failedSeo": [],
+    "failedPerf": [
+      {
+        "id": "first-contentful-paint",
+        "title": "First Contentful Paint",
+        "score": 0.89,
+        "displayValue": "1.8 s"
+      },
+      {
+        "id": "largest-contentful-paint",
+        "title": "Largest Contentful Paint",
+        "score": 0.69,
+        "displayValue": "3.3 s"
+      }
+    ]
+  },
+  "results-mobile-light": {
+    "page": "results",
+    "route": "/results/6b25585e673ba3edb6eedfa7",
+    "finalUrl": "http://localhost:4173/results/6b25585e673ba3edb6eedfa7",
+    "form": "mobile",
+    "theme": "light",
+    "auth": true,
+    "scores": {
+      "performance": 90,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100
+    },
+    "metrics": {
+      "fcp": "2.2 s",
+      "lcp": "3.4 s",
+      "tbt": "0 ms",
+      "cls": "0",
+      "si": "2.2 s",
+      "tti": "3.4 s",
+      "bootup": "0.2 s",
+      "mainthread": "0.7 s"
+    },
+    "loaded3DChunks": false,
+    "failedA11y": [],
+    "failedBestPractices": [],
+    "failedSeo": [],
+    "failedPerf": [
+      {
+        "id": "first-contentful-paint",
+        "title": "First Contentful Paint",
+        "score": 0.77,
+        "displayValue": "2.2 s"
+      },
+      {
+        "id": "largest-contentful-paint",
+        "title": "Largest Contentful Paint",
+        "score": 0.68,
+        "displayValue": "3.4 s"
+      },
+      {
+        "id": "speed-index",
+        "title": "Speed Index",
+        "score": 0.99,
+        "displayValue": "2.2 s"
+      }
+    ]
+  }
+}

@@ -34,7 +34,7 @@ export default function Avatar({ avatar = '🧑‍💻', name = 'Candidate', siz
         )}
       </div>
       {online && (
-        <span className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border-2 border-[#070A12] bg-lime-400" aria-label="Online" />
+        <span className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border-2 border-[#070A12] bg-lime-400" role="img" aria-label="Online" />
       )}
     </div>
   )

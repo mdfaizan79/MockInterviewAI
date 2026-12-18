@@ -1,0 +1,35 @@
+PASS  signed-in /api/dashboard API request succeeds — 200
+PASS  signed-in /dashboard keeps Dashboard route
+PASS  signed-in title is Dashboard — MockAI
+PASS  signed-in description meta is Dashboard copy — Track your interview practice, scores, due reviews and recommended next steps in MockAI.
+PASS  signed-in view renders Dashboard, not guest guide — Skip to content MockAI INTERVIEW STUDIO Dashboard Interviews Practice History Profile Search ⌘ K 50 of 50 AI actions left today 5 🦊 Asha Pull to refresh Dashboard 2026-12-18 IST Updated just now Refresh YOUR STUDIO 1-DAY STREAK Best 5 days Good morning, Asha. Let us turn a weak 
+PASS  signed-in hub renders 8 feature cards with detail controls — 8
+PASS  signed-in Dashboard removes guest FAQ JSON-LD
+PASS  signed-in header includes Help menu trigger
+PASS  Help menu includes Feature guide item
+PASS  Help → Feature guide opens shared guide drawer
+PASS  logged-in guide drawer lists all 8 hub topics
+PASS  guide drawer opens on first feature by default
+PASS  guide drawer shows Technical Test guide content
+PASS  clicking HR Round topic keeps selection and shows HR guide (no reset) — {"selected":["HR Round"],"hrWhat":"What it isA behavioural practice round for the questions that shape culture fit and motivation. Choose fresher or experienced and a target role, answer realistic HR questions, get scores on structure, relevance, clarity and length plus STAR notes on experience prompts, and review an AI-suggested improved answer. Retry to compare attempts on the page during your session.","techWhat":false,"openHref":"Open HR Round"}
+PASS  logged-in guide drawer links to the selected feature route — Open HR Round
+PASS  second topic switch to Voice Interview sticks — {"selected":["Voice Interview"],"voiceWhat":"What it isA spoken interview round where you listen to a question, record your answer and review the transcript before submitting. It gives feedback on accuracy, depth, clarity, speaking pace and filler words."}
+PASS  logged-in guide drawer traps Tab focus inside
+PASS  logged-in guide drawer closes with Escape
+PASS  Profile menu includes Feature guide item
+PASS  Profile menu Feature guide opens shared drawer
+PASS  logged-in palette includes all 10 configured features
+PASS  logged-in palette includes Help → Open feature guide command — ["Navigate","Features","Recent reports","Preferences","Actions","Help"]
+PASS  logged-in palette search surfaces feature guide command — ["command-feature-guide"]
+PASS  logged-in palette command opens shared Feature guide drawer
+PASS  logged-in /dashboard#feature-hr-round opens guide drawer
+PASS  logged-in deep link selects HR Round topic and content — {"selected":["HR Round"],"hrWhat":"What it isA behavioural practice round for the questions that shape culture fit and motivation. Choose fresher or experienced and a target role, answer realistic HR questions, get scores on structure, relevance, clarity and length plus STAR notes on experience prompts, and review an AI-suggested improved answer. Retry to compare attempts on the page during your session.","openHref":"Open HR Round"}
+PASS  logged-in deep link keeps hash while drawer open
+PASS  closing logged-in deep-link drawer clears hash and stays on Dashboard — {"hash":"","href":"http://localhost:4173/dashboard","path":"/dashboard","drawer":false,"guestHero":false,"hasDashboardBadge":true}
+PASS  logged-in /#feature-ai-followup redirects to /dashboard
+PASS  logged-in root deep link opens AI Follow-up guide topic — {"selected":["AI Follow-up Interview"],"hasGuide":true}
+PASS  signed-in Dashboard does not contain guest guide sections or guest-only CTA copy
+PASS  signed-in session produced zero console errors — []
+PASS  signed-in session produced zero uncaught page errors — []
+
+SUMMARY 33/33 passed, 0 failed

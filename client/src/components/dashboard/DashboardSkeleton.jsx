@@ -7,7 +7,7 @@ const Block = ({ className = '' }) => (
 /** Shape-matched loading state so the dashboard does not jump on hydration. */
 export default function DashboardSkeleton() {
   return (
-    <div className="space-y-6" aria-busy="true" aria-label="Loading your dashboard">
+    <div className="space-y-6" role="status" aria-busy="true"><span className="sr-only">Loading your dashboard</span>
       <div className="grid gap-4 lg:grid-cols-[1.55fr_1fr]">
         <div className="card space-y-4 p-5 sm:p-6">
           <Block className="h-4 w-24" />

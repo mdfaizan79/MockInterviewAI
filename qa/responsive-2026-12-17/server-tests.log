@@ -1,0 +1,222 @@
+npm notice run mock-interview-server@1.0.0 test
+npm notice run node --test tests/*.test.js
+TAP version 13
+# Subtest: requireAuth rejects guests with 401 and lets authenticated users through
+ok 1 - requireAuth rejects guests with 401 and lets authenticated users through
+  ---
+  duration_ms: 0.396625
+  type: 'test'
+  ...
+# Subtest: ownsSession never accepts a guest or a different user
+ok 2 - ownsSession never accepts a guest or a different user
+  ---
+  duration_ms: 0.064417
+  type: 'test'
+  ...
+# Subtest: every technical-test, results and resume-parse route requires auth
+ok 3 - every technical-test, results and resume-parse route requires auth
+  ---
+  duration_ms: 0.305834
+  type: 'test'
+  ...
+# Subtest: ownerQuery scopes every dashboard query to the authenticated user
+ok 4 - ownerQuery scopes every dashboard query to the authenticated user
+  ---
+  duration_ms: 1.058875
+  type: 'test'
+  ...
+# Subtest: aggregate stats, practice, proof and feature scores are correct
+ok 5 - aggregate stats, practice, proof and feature scores are correct
+  ---
+  duration_ms: 11.337417
+  type: 'test'
+  ...
+# Subtest: IST streak treats 23:59 and 00:01 as different days
+ok 6 - IST streak treats 23:59 and 00:01 as different days
+  ---
+  duration_ms: 0.314333
+  type: 'test'
+  ...
+# Subtest: weekly goal counts only the current IST Monday-to-today window
+ok 7 - weekly goal counts only the current IST Monday-to-today window
+  ---
+  duration_ms: 0.136875
+  type: 'test'
+  ...
+# Subtest: a failed section returns null and flags the error while the rest renders
+ok 8 - a failed section returns null and flags the error while the rest renders
+  ---
+  duration_ms: 0.786125
+  type: 'test'
+  ...
+# Subtest: the dashboard cache expires and can be invalidated per user
+ok 9 - the dashboard cache expires and can be invalidated per user
+  ---
+  duration_ms: 0.0845
+  type: 'test'
+  ...
+# Subtest: smart CTA priority is active interview, then due reviews, then resume, then recommendation
+ok 10 - smart CTA priority is active interview, then due reviews, then resume, then recommendation
+  ---
+  duration_ms: 0.146667
+  type: 'test'
+  ...
+# Subtest: recommendations prefer a weak skill, then due reviews, then an untried feature
+ok 11 - recommendations prefer a weak skill, then due reviews, then an untried feature
+  ---
+  duration_ms: 0.10725
+  type: 'test'
+  ...
+# Subtest: active items expose progress, resume URL and remaining server time
+ok 12 - active items expose progress, resume URL and remaining server time
+  ---
+  duration_ms: 0.271208
+  type: 'test'
+  ...
+# Subtest: XP and level are derived from real sessions
+ok 13 - XP and level are derived from real sessions
+  ---
+  duration_ms: 0.272542
+  type: 'test'
+  ...
+# Subtest: the payload never contains correct answers or hidden tests
+ok 14 - the payload never contains correct answers or hidden tests
+  ---
+  duration_ms: 0.759875
+  type: 'test'
+  ...
+# Subtest: deleteAccount removes every user-owned collection, pending OTPs and clears the auth cookie
+ok 15 - deleteAccount removes every user-owned collection, pending OTPs and clears the auth cookie
+  ---
+  duration_ms: 0.803041
+  type: 'test'
+  ...
+# Subtest: deleteAccount skips OTP cleanup when the user record is already gone
+ok 16 - deleteAccount skips OTP cleanup when the user record is already gone
+  ---
+  duration_ms: 0.139208
+  type: 'test'
+  ...
+# Subtest: publicUser exposes normalized saved resume project items
+ok 17 - publicUser exposes normalized saved resume project items
+  ---
+  duration_ms: 0.607125
+  type: 'test'
+  ...
+# Subtest: publicUser omits savedResume when none exists
+ok 18 - publicUser omits savedResume when none exists
+  ---
+  duration_ms: 0.063791
+  type: 'test'
+  ...
+# Subtest: validatePayload requires a project name
+ok 19 - validatePayload requires a project name
+  ---
+  duration_ms: 0.2205
+  type: 'test'
+  ...
+# Subtest: validatePayload requires all 6 areas with at least 10 characters
+ok 20 - validatePayload requires all 6 areas with at least 10 characters
+  ---
+  duration_ms: 0.119583
+  type: 'test'
+  ...
+# Subtest: validatePayload accepts complete answers and normalizes project fields
+ok 21 - validatePayload accepts complete answers and normalizes project fields
+  ---
+  duration_ms: 0.087416
+  type: 'test'
+  ...
+# Subtest: fallbackReport returns 6 grounded area reports without invented facts
+ok 22 - fallbackReport returns 6 grounded area reports without invented facts
+  ---
+  duration_ms: 0.281292
+  type: 'test'
+  ...
+# Subtest: typed answers keep only mode and edited
+ok 23 - typed answers keep only mode and edited
+  ---
+  duration_ms: 1.04325
+  type: 'test'
+  ...
+# Subtest: unknown modes fall back to typed
+ok 24 - unknown modes fall back to typed
+  ---
+  duration_ms: 0.126458
+  type: 'test'
+  ...
+# Subtest: valid voice metrics survive
+ok 25 - valid voice metrics survive
+  ---
+  duration_ms: 0.722291
+  type: 'test'
+  ...
+# Subtest: out-of-range voice metrics are clamped
+ok 26 - out-of-range voice metrics are clamped
+  ---
+  duration_ms: 0.376458
+  type: 'test'
+  ...
+# Subtest: invalid filler entries are dropped
+ok 27 - invalid filler entries are dropped
+  ---
+  duration_ms: 0.089
+  type: 'test'
+  ...
+# Subtest: filler count is never smaller than the breakdown total
+ok 28 - filler count is never smaller than the breakdown total
+  ---
+  duration_ms: 0.067458
+  type: 'test'
+  ...
+# Subtest: voice answers with unusable duration or wpm keep the mode but drop pace stats
+ok 29 - voice answers with unusable duration or wpm keep the mode but drop pace stats
+  ---
+  duration_ms: 0.109
+  type: 'test'
+  ...
+# Subtest: zero values are accepted for short recordings
+ok 30 - zero values are accepted for short recordings
+  ---
+  duration_ms: 0.042041
+  type: 'test'
+  ...
+# Subtest: rejects a request without audio
+ok 31 - rejects a request without audio
+  ---
+  duration_ms: 0.950708
+  type: 'test'
+  ...
+# Subtest: rejects oversized recordings before calling the model
+ok 32 - rejects oversized recordings before calling the model
+  ---
+  duration_ms: 0.12825
+  type: 'test'
+  ...
+# Subtest: rejects non-audio uploads
+ok 33 - rejects non-audio uploads
+  ---
+  duration_ms: 0.080834
+  type: 'test'
+  ...
+# Subtest: normalizeAudioType strips codec parameters and rejects non-audio
+ok 34 - normalizeAudioType strips codec parameters and rejects non-audio
+  ---
+  duration_ms: 0.05075
+  type: 'test'
+  ...
+# Subtest: modelCandidates prefers the dedicated transcription model and de-duplicates
+ok 35 - modelCandidates prefers the dedicated transcription model and de-duplicates
+  ---
+  duration_ms: 0.4535
+  type: 'test'
+  ...
+1..35
+# tests 35
+# suites 0
+# pass 35
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 258.555

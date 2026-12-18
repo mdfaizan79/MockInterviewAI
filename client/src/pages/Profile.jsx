@@ -672,7 +672,7 @@ export default function Profile() {
         </main>
       )}
 
-      <Footer />
+      {!loading && <Footer />}
 
       <AnimatePresence>
         {editing && (

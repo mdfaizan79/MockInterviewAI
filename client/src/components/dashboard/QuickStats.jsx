@@ -2,7 +2,7 @@ import { useMemo } from 'react'
 import {
   Award, BookOpenCheck, CalendarCheck2, Flame, Gauge, TrendingDown, TrendingUp,
 } from 'lucide-react'
-import { Sparkline } from '../charts/ProgressLine'
+import Sparkline from '../charts/Sparkline'
 import { cx } from '../ui/cx'
 
 const deltaLabel = (value, suffix = '') => {

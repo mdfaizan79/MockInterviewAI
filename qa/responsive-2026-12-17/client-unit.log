@@ -1,0 +1,162 @@
+npm notice run mock-interview-client@1.0.0 test:unit
+npm notice run node --test src/lib/speaking.test.js src/lib/features.test.js
+TAP version 13
+# Subtest: every feature has the metadata the UI needs, including a complete guide
+ok 1 - every feature has the metadata the UI needs, including a complete guide
+  ---
+  duration_ms: 0.720666
+  type: 'test'
+  ...
+# Subtest: feature ids and routes are unique and guide copy has no placeholders
+ok 2 - feature ids and routes are unique and guide copy has no placeholders
+  ---
+  duration_ms: 0.239459
+  type: 'test'
+  ...
+# Subtest: the dashboard hub has exactly the eight requested cards
+ok 3 - the dashboard hub has exactly the eight requested cards
+  ---
+  duration_ms: 0.235667
+  type: 'test'
+  ...
+# Subtest: unbuilt features are disabled, keep a readable guide, and never link to a missing route
+ok 4 - unbuilt features are disabled, keep a readable guide, and never link to a missing route
+  ---
+  duration_ms: 0.224583
+  type: 'test'
+  ...
+# Subtest: header menus, dashboard, compare, command palette and bottom bar share one config
+ok 5 - header menus, dashboard, compare, command palette and bottom bar share one config
+  ---
+  duration_ms: 0.303125
+  type: 'test'
+  ...
+# Subtest: guide filters, finder options and shared FAQs are complete
+ok 6 - guide filters, finder options and shared FAQs are complete
+  ---
+  duration_ms: 0.112459
+  type: 'test'
+  ...
+# Subtest: the finder recommendation matrix is config-only and fully mapped
+ok 7 - the finder recommendation matrix is config-only and fully mapped
+  ---
+  duration_ms: 0.141541
+  type: 'test'
+  ...
+# Subtest: bottom tabs and desktop nav describe the same destinations
+ok 8 - bottom tabs and desktop nav describe the same destinations
+  ---
+  duration_ms: 0.094042
+  type: 'test'
+  ...
+# Subtest: featureTo adds prefill settings without breaking the route
+ok 9 - featureTo adds prefill settings without breaking the route
+  ---
+  duration_ms: 0.264541
+  type: 'test'
+  ...
+# Subtest: sanitizeReturnTo preserves safe same-origin destinations
+ok 10 - sanitizeReturnTo preserves safe same-origin destinations
+  ---
+  duration_ms: 0.26575
+  type: 'test'
+  ...
+# Subtest: sanitizeReturnTo rejects external, protocol-relative and executable URLs
+ok 11 - sanitizeReturnTo rejects external, protocol-relative and executable URLs
+  ---
+  duration_ms: 0.127667
+  type: 'test'
+  ...
+# Subtest: sanitized return destinations never change origin
+ok 12 - sanitized return destinations never change origin
+  ---
+  duration_ms: 0.170042
+  type: 'test'
+  ...
+# Subtest: guide copy matches actual product limits and disclaimers
+ok 13 - guide copy matches actual product limits and disclaimers
+  ---
+  duration_ms: 0.327042
+  type: 'test'
+  ...
+# Subtest: public FAQs and SEO describe quota, audio and live coding status accurately
+ok 14 - public FAQs and SEO describe quota, audio and live coding status accurately
+  ---
+  duration_ms: 0.081583
+  type: 'test'
+  ...
+# Subtest: countWords handles empty and whitespace-only input
+ok 15 - countWords handles empty and whitespace-only input
+  ---
+  duration_ms: 0.450791
+  type: 'test'
+  ...
+# Subtest: countWords ignores punctuation and preserves contractions
+ok 16 - countWords ignores punctuation and preserves contractions
+  ---
+  duration_ms: 0.358625
+  type: 'test'
+  ...
+# Subtest: computeWpm returns zero for zero words or zero duration
+ok 17 - computeWpm returns zero for zero words or zero duration
+  ---
+  duration_ms: 0.05725
+  type: 'test'
+  ...
+# Subtest: computeWpm rounds words per minute
+ok 18 - computeWpm rounds words per minute
+  ---
+  duration_ms: 0.058875
+  type: 'test'
+  ...
+# Subtest: countFillers is case-insensitive and punctuation-tolerant
+ok 19 - countFillers is case-insensitive and punctuation-tolerant
+  ---
+  duration_ms: 4.2405
+  type: 'test'
+  ...
+# Subtest: countFillers matches repeated and elongated fillers
+ok 20 - countFillers matches repeated and elongated fillers
+  ---
+  duration_ms: 0.12775
+  type: 'test'
+  ...
+# Subtest: countFillers does not match inside other words
+ok 21 - countFillers does not match inside other words
+  ---
+  duration_ms: 0.039708
+  type: 'test'
+  ...
+# Subtest: countFillers returns a sorted list
+ok 22 - countFillers returns a sorted list
+  ---
+  duration_ms: 0.269334
+  type: 'test'
+  ...
+# Subtest: analyzeTranscript combines words, duration, pace, and fillers
+ok 23 - analyzeTranscript combines words, duration, pace, and fillers
+  ---
+  duration_ms: 0.203958
+  type: 'test'
+  ...
+# Subtest: analyzeTranscript rounds duration and clamps negative duration
+ok 24 - analyzeTranscript rounds duration and clamps negative duration
+  ---
+  duration_ms: 0.2145
+  type: 'test'
+  ...
+# Subtest: wpmStatus labels the comfortable range
+ok 25 - wpmStatus labels the comfortable range
+  ---
+  duration_ms: 0.083083
+  type: 'test'
+  ...
+1..25
+# tests 25
+# suites 0
+# pass 25
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 68.395292

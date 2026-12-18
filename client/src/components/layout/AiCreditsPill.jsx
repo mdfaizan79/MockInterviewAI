@@ -24,10 +24,10 @@ export default function AiCreditsPill({ className = '', compact = false }) {
     return (
       <span
         className={cx('inline-flex h-9 items-center gap-2 rounded-full border border-[var(--glass-border)] bg-white/[0.04] px-3 text-[11px] font-semibold text-ink-muted', className)}
-        aria-label="AI credits loading"
       >
         <Sparkles className="h-3.5 w-3.5" aria-hidden />
         <span className="h-2 w-14 animate-pulse rounded-full bg-white/10" aria-hidden />
+        <span className="sr-only">AI credits loading</span>
       </span>
     )
   }
@@ -52,12 +52,12 @@ export default function AiCreditsPill({ className = '', compact = false }) {
           tone,
           className,
         )}
-        aria-label={text}
       >
         <span className={cx('h-1.5 w-1.5 shrink-0 rounded-full', dot)} aria-hidden />
         <Sparkles className="h-3.5 w-3.5 shrink-0" aria-hidden />
-        <span className={cx(compact ? 'sr-only' : 'hidden whitespace-nowrap xl:inline')}>{text}</span>
-        <span className={cx(compact ? 'inline' : 'inline xl:hidden')} aria-hidden>{remaining}/{limit}</span>
+        <span className="sr-only">{text}</span>
+        {!compact && <span className="hidden whitespace-nowrap xl:inline" aria-hidden>{text}</span>}
+        <span className={cx('inline whitespace-nowrap', !compact && 'xl:hidden')} aria-hidden>{remaining}/{limit}</span>
       </span>
     </Tooltip>
   )

@@ -1,0 +1,26 @@
+[
+  {
+    "page": "upload",
+    "route": "/upload",
+    "device": "375x667",
+    "group": "phone",
+    "theme": "dark",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 375,
+      "vw": 375,
+      "sh": 2830,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/upload-375x667-dark.png"
+  }
+]

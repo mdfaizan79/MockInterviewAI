@@ -1,6 +1,6 @@
 {
   "base": "http://localhost:4173",
-  "startedAt": "2026-12-17T18:40:47.545Z",
+  "startedAt": "2026-12-18T14:28:08.621Z",
   "checks": [
     {
       "name": "delayed guest auth shows RouteSkeleton while session resolves",
@@ -152,7 +152,7 @@
       "name": "slow 3G guest guide renders hero within 30s",
       "ok": true,
       "detail": {
-        "heroMs": 3099
+        "heroMs": 3092
       }
     },
     {
@@ -263,7 +263,7 @@
         "pathname": "/hr-round",
         "marker": "keep-login-page",
         "guestHero": false,
-        "bodyStart": "Skip to content MockAI INTERVIEW STUDIO Dashboard Interviews Practice History Profile Search ⌘ K 50 of 50 AI actions left today 1 🐼 QA HR i"
+        "bodyStart": "Skip to content MockAI INTERVIEW STUDIO Dashboard Interviews Practice History Profile Search ⌘ K 50 of 50 AI actions left today 50 of 50 AI "
       }
     },
     {
@@ -277,7 +277,7 @@
     {
       "name": "/login?next=/hr-round renders the HR Round page",
       "ok": true,
-      "detail": "Skip to content MockAI INTERVIEW STUDIO Dashboard Interviews Practice History Profile Search ⌘ K 50 of 50 AI actions left today 1 🐼 QA HR i"
+      "detail": "Skip to content MockAI INTERVIEW STUDIO Dashboard Interviews Practice History Profile Search ⌘ K 50 of 50 AI actions left today 50 of 50 AI "
     },
     {
       "name": "/login?next= safe same-origin feature path: zero console/page errors",
@@ -304,7 +304,7 @@
         "pathname": "/dashboard",
         "marker": "keep-login-page",
         "guestHero": false,
-        "bodyStart": "Skip to content MockAI INTERVIEW STUDIO Dashboard Interviews Practice History Profile Search ⌘ K 50 of 50 AI actions left today 1 🚀 QA Pull"
+        "bodyStart": "Skip to content MockAI INTERVIEW STUDIO Dashboard Interviews Practice History Profile Search ⌘ K 50 of 50 AI actions left today 50 of 50 AI "
       }
     },
     {
@@ -318,7 +318,7 @@
     {
       "name": "/login?next= external URL fallback renders signed-in Dashboard fallback",
       "ok": true,
-      "detail": "Skip to content MockAI INTERVIEW STUDIO Dashboard Interviews Practice History Profile Search ⌘ K 50 of 50 AI actions left today 1 🚀 QA Pull"
+      "detail": "Skip to content MockAI INTERVIEW STUDIO Dashboard Interviews Practice History Profile Search ⌘ K 50 of 50 AI actions left today 50 of 50 AI "
     },
     {
       "name": "/login?next= external URL fallback: zero console/page errors",
@@ -345,7 +345,7 @@
         "pathname": "/dashboard",
         "marker": "keep-login-page",
         "guestHero": false,
-        "bodyStart": "Skip to content MockAI INTERVIEW STUDIO Dashboard Interviews Practice History Profile Search ⌘ K 50 of 50 AI actions left today 1 🎯 QA Pull"
+        "bodyStart": "Skip to content MockAI INTERVIEW STUDIO Dashboard Interviews Practice History Profile Search ⌘ K 50 of 50 AI actions left today 50 of 50 AI "
       }
     },
     {
@@ -359,7 +359,7 @@
     {
       "name": "/login?next= protocol-relative URL fallback renders signed-in Dashboard fallback",
       "ok": true,
-      "detail": "Skip to content MockAI INTERVIEW STUDIO Dashboard Interviews Practice History Profile Search ⌘ K 50 of 50 AI actions left today 1 🎯 QA Pull"
+      "detail": "Skip to content MockAI INTERVIEW STUDIO Dashboard Interviews Practice History Profile Search ⌘ K 50 of 50 AI actions left today 50 of 50 AI "
     },
     {
       "name": "/login?next= protocol-relative URL fallback: zero console/page errors",
@@ -386,7 +386,7 @@
         "pathname": "/dashboard",
         "marker": "keep-login-page",
         "guestHero": false,
-        "bodyStart": "Skip to content MockAI INTERVIEW STUDIO Dashboard Interviews Practice History Profile Search ⌘ K 50 of 50 AI actions left today 1 🦉 QA Pull"
+        "bodyStart": "Skip to content MockAI INTERVIEW STUDIO Dashboard Interviews Practice History Profile Search ⌘ K 50 of 50 AI actions left today 50 of 50 AI "
       }
     },
     {
@@ -400,7 +400,7 @@
     {
       "name": "/login?next= javascript URL fallback renders signed-in Dashboard fallback",
       "ok": true,
-      "detail": "Skip to content MockAI INTERVIEW STUDIO Dashboard Interviews Practice History Profile Search ⌘ K 50 of 50 AI actions left today 1 🦉 QA Pull"
+      "detail": "Skip to content MockAI INTERVIEW STUDIO Dashboard Interviews Practice History Profile Search ⌘ K 50 of 50 AI actions left today 50 of 50 AI "
     },
     {
       "name": "/login?next= javascript URL fallback: zero console/page errors",
@@ -645,7 +645,7 @@
     "resilience-slow3g-guest.png",
     "resilience-offline-banner.png"
   ],
-  "finishedAt": "2026-12-17T18:41:25.375Z",
+  "finishedAt": "2026-12-18T14:28:46.749Z",
   "summary": {
     "total": 45,
     "passed": 45,

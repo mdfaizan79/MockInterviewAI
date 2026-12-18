@@ -1,0 +1,26 @@
+[
+  {
+    "page": "project-deepdive",
+    "route": "/project-deepdive",
+    "device": "820x1180",
+    "group": "tablet",
+    "theme": "light",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 820,
+      "vw": 820,
+      "sh": 2413,
+      "cls": 0.0001
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/project-deepdive-820x1180-light.png"
+  }
+]

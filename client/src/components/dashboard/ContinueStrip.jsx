@@ -45,7 +45,7 @@ export default function ContinueStrip({ items = [], onDiscard, discardingId = nu
           <motion.div
             key={`${item.kind}-${item.id}`}
             role="listitem"
-            initial={reduce ? false : { opacity: 0, y: 10 }}
+            initial={false}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.3, delay: Math.min(index * 0.04, 0.16) }}
             className="card w-[min(21rem,85vw)] min-w-0 shrink-0 snap-start p-4"

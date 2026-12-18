@@ -1,0 +1,26 @@
+[
+  {
+    "page": "jd-interview",
+    "route": "/jd-interview",
+    "device": "1024x768",
+    "group": "tablet",
+    "theme": "dark",
+    "auth": true,
+    "issues": [],
+    "metrics": {
+      "sw": 1024,
+      "vw": 1024,
+      "sh": 956,
+      "cls": 0
+    },
+    "details": {
+      "offenders": [],
+      "smallInputs": [],
+      "smallTargets": [],
+      "clippedText": [],
+      "errors": [],
+      "apiFails": []
+    },
+    "screenshot": "qa/screenshots/jd-interview-1024x768-dark.png"
+  }
+]

@@ -1,0 +1,16 @@
+[landing mobile dark] Perf 93 A11y 100 BP 100 SEO 100 3D=false CLS=0 TBT=0 ms
+[landing mobile light] Perf 93 A11y 100 BP 100 SEO 100 3D=false CLS=0 TBT=0 ms
+[landing desktop dark] Perf 99 A11y 100 BP 100 SEO 100 3D=false CLS=0.001 TBT=0 ms
+[landing desktop light] Perf 100 A11y 100 BP 100 SEO 100 3D=false CLS=0.001 TBT=0 ms
+[guest-dashboard mobile dark] Perf 89 A11y 100 BP 100 SEO 100 3D=false CLS=0 TBT=10 ms
+[guest-dashboard mobile light] Perf 90 A11y 100 BP 100 SEO 100 3D=false CLS=0 TBT=0 ms
+[guest-dashboard desktop dark] Perf 90 A11y 100 BP 100 SEO 100 3D=false CLS=0.19 TBT=0 ms
+[guest-dashboard desktop light] Perf 99 A11y 100 BP 100 SEO 100 3D=false CLS=0 TBT=0 ms
+[dashboard mobile dark] Perf 83 A11y 100 BP 100 SEO 100 3D=false CLS=0 TBT=0 ms
+[dashboard mobile light] Perf 83 A11y 100 BP 100 SEO 100 3D=false CLS=0 TBT=0 ms
+[upload mobile dark] Perf 91 A11y 100 BP 100 SEO 100 3D=false CLS=0.068 TBT=0 ms
+[test mobile dark] Perf 95 A11y 100 BP 100 SEO 100 3D=false CLS=0 TBT=0 ms
+[chat mobile dark] Perf 96 A11y 100 BP 100 SEO 100 3D=false CLS=0 TBT=0 ms
+[results mobile dark] Perf 91 A11y 100 BP 100 SEO 100 3D=false CLS=0 TBT=0 ms
+[results mobile light] Perf 90 A11y 100 BP 100 SEO 100 3D=false CLS=0 TBT=0 ms
+EXIT:0
