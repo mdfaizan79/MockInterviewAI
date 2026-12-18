@@ -13,10 +13,10 @@ export default function TypeDonut({ data = [], title = 'Question types', subtitl
 
   return (
     <ChartCard title={title} subtitle={subtitle}>
-      <div ref={ref} className="relative h-60 w-full">
+      <div ref={ref} className="relative h-52 w-full min-w-0 xs:h-56 sm:h-60">
         <ResponsiveContainer width="100%" height="100%">
           <PieChart>
-            <Tooltip content={<ChartTooltip />} />
+            <Tooltip content={<ChartTooltip />} wrapperStyle={{ outline: 'none', zIndex: 20 }} />
             <Pie
               data={chartData}
               dataKey="value"
@@ -40,10 +40,10 @@ export default function TypeDonut({ data = [], title = 'Question types', subtitl
           <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-ink-muted">questions</span>
         </div>
       </div>
-      <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2">
+      <div className="mt-3 flex min-w-0 flex-wrap gap-x-3 gap-y-1.5 sm:gap-x-4 sm:gap-y-2">
         {chartData.map((entry, index) => (
-          <span key={entry.name || index} className="inline-flex items-center gap-1.5 text-[11px] text-ink-muted">
-            <span className="h-1.5 w-1.5 rounded-full" style={{ background: COLORS[index % COLORS.length] }} />
+          <span key={entry.name || index} className="inline-flex min-w-0 items-center gap-1.5 break-words-safe text-xs text-ink-muted sm:text-[11px]">
+            <span className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: COLORS[index % COLORS.length] }} />
             {entry.name}
           </span>
         ))}

@@ -92,7 +92,7 @@ export default function SampleReport() {
 
         <div className="card mt-3 p-5 sm:p-6">
           <div className="flex flex-wrap items-start justify-between gap-3">
-            <div className="flex items-start gap-2.5">
+            <div className="flex min-w-0 flex-1 items-start gap-2.5">
               <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-lime-400/25 bg-lime-400/10 text-lime-300">
                 <ShieldCheck className="h-5 w-5" aria-hidden />
               </span>
@@ -102,7 +102,7 @@ export default function SampleReport() {
                   <Tooltip content="Resume Proof estimates how strongly your resume and answers support each selected skill. It is a preparation signal, not an official ATS score or hiring prediction.">
                     <button
                       type="button"
-                      className="inline-flex h-6 w-6 items-center justify-center rounded-full border border-[var(--glass-border)] text-ink-muted transition hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--violet)]"
+                      className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[var(--glass-border)] text-ink-muted transition hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--violet)]"
                       aria-label="What is Resume Proof?"
                     >
                       <Info className="h-3.5 w-3.5" aria-hidden />
@@ -120,8 +120,8 @@ export default function SampleReport() {
           <div className="mt-5 grid gap-4 sm:grid-cols-3">
             {PROOF_ROWS.map(row => (
               <div key={row.skill} className="rounded-2xl border border-[var(--glass-border)] bg-white/[0.02] p-3.5">
-                <div className="flex items-center justify-between gap-2">
-                  <p className="text-xs font-semibold text-ink">{row.skill}</p>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="min-w-0 break-words-safe text-xs font-semibold text-ink">{row.skill}</p>
                   <Badge tone={row.tone}>{row.verdict}</Badge>
                 </div>
                 <ProgressBar className="mt-3" value={row.score} label="Sample strength" showValue tone={row.tone === 'lime' ? 'lime' : row.tone === 'amber' ? 'amber' : 'rose'} size="sm" />

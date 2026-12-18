@@ -1,7 +1,7 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
 import {
-  ArrowRight, Cloud, FileText, Layers, ShieldCheck, Sparkles, Timer, Wand2,
+  ArrowRight, ChevronDown, Cloud, FileText, Layers, ShieldCheck, Sparkles, Timer, Wand2,
 } from 'lucide-react'
 import { INTERVIEW_STYLES, LEVELS, QUESTION_TYPES } from '../../lib/constants'
 import { formatDuration } from '../../lib/formatters'
@@ -37,6 +37,7 @@ export default function StickySummary({
   className = '',
 }) {
   const reduce = useReducedMotion()
+  const [expanded, setExpanded] = useState(false)
   const levelMeta = LEVELS.find(item => item.id === level)
   const styleMeta = INTERVIEW_STYLES.find(item => item.id === tone)
   const typeLabels = useMemo(
@@ -53,7 +54,7 @@ export default function StickySummary({
     <motion.aside
       initial={reduce ? false : { opacity: 0, y: 14 }}
       animate={{ opacity: 1, y: 0 }}
-      className={cx('card overflow-hidden p-5', className)}
+      className={cx('card min-w-0 overflow-hidden p-4 xs:p-5', className)}
       aria-label="Interview summary"
     >
       <div className="flex items-center justify-between gap-3">
@@ -65,13 +66,25 @@ export default function StickySummary({
         </span>
       </div>
 
+      <button
+        type="button"
+        onClick={() => setExpanded(current => !current)}
+        aria-expanded={expanded}
+        aria-controls="upload-summary-details"
+        className="mt-3 inline-flex min-h-11 w-full items-center justify-between gap-2 rounded-xl border border-[var(--glass-border)] bg-white/[0.03] px-3 py-2 text-xs font-semibold text-ink-muted transition hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--violet)] lg:hidden"
+      >
+        <span className="min-w-0 truncate">{expanded ? 'Hide summary' : `Show summary · ${qCount} questions`}</span>
+        <ChevronDown className={cx('h-4 w-4 shrink-0 transition-transform', expanded && 'rotate-180')} aria-hidden />
+      </button>
+
+      <div id="upload-summary-details" className={cx('lg:block', expanded ? 'block' : 'hidden')}>
       <div className="mt-4 flex items-center gap-3 rounded-2xl border border-[var(--glass-border)] bg-white/[0.03] p-3">
-        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-violet-400/10 text-violet-200">
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-violet-400/10 text-violet-200">
           <FileText className="h-4 w-4" aria-hidden />
         </span>
-        <div className="min-w-0">
-          <p className="truncate text-xs font-semibold text-ink">{resumeData?.name || 'No resume yet'}</p>
-          <p className="truncate text-[10px] text-ink-muted">{fileName || (resumeData ? 'Saved resume' : 'Upload a PDF or DOCX')}</p>
+        <div className="min-w-0 flex-1">
+          <p className="break-words-safe text-xs font-semibold text-ink">{resumeData?.name || 'No resume yet'}</p>
+          <p className="break-words-safe text-[10px] text-ink-muted">{fileName || (resumeData ? 'Saved resume' : 'Upload a PDF or DOCX')}</p>
         </div>
       </div>
 
@@ -98,8 +111,9 @@ export default function StickySummary({
           {proofSkills.length ? `${proofSkills.length} skill${proofSkills.length === 1 ? '' : 's'} · ${slots} slot${slots === 1 ? '' : 's'}` : 'General questions only'}
         </Line>
       </div>
+      </div>
 
-      <div className="mt-4">
+      <div className="mt-4 hidden lg:block">
         {proofSkills.length > 0 && (
           <div className="mb-3 flex flex-wrap gap-1">
             {proofSkills.slice(0, 4).map(skill => (
@@ -120,7 +134,7 @@ export default function StickySummary({
           {!generating && (isFinal ? <Sparkles className="h-4 w-4" /> : <ArrowRight className="h-4 w-4" />)}
           {isFinal ? (generating ? 'Crafting your round…' : 'Generate interview') : 'Review & start'}
         </Button>
-        <p className="mt-2 text-center text-[10px] leading-relaxed text-ink-muted">
+        <p className="mt-2 hidden break-words-safe text-center text-[10px] leading-relaxed text-ink-muted lg:block">
           {canGenerate
             ? 'Questions are generated fresh for your resume — usually under a minute.'
             : 'Add a resume and pick at least one stack to continue.'}

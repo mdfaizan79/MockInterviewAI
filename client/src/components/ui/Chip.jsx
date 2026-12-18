@@ -24,35 +24,35 @@ export default function Chip({
     gold: 'border-gold-400/30 bg-gold-400/10 text-gold-200',
   }
   return (
-    <span className={cx('inline-flex items-center', className)}>
+    <span className={cx('inline-flex max-w-full min-w-0 items-stretch', className)}>
       <Tag
         type={onClick ? 'button' : undefined}
         onClick={onClick}
         aria-pressed={onClick ? selected : undefined}
         className={cx(
-          'inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold transition',
+          'inline-flex min-h-11 max-w-full items-center gap-1.5 rounded-full border px-3.5 py-2 text-sm font-semibold transition sm:text-xs',
           'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--violet)]',
           tones[tone] || tones.neutral,
           selected && 'border-violet-400/60 bg-violet-400/15 text-violet-100 ring-1 ring-violet-400/40',
           onClick && 'cursor-pointer hover:border-violet-400/40 hover:text-ink',
-          onRemove && 'rounded-r-none border-r-0 pr-2',
+          onRemove && 'rounded-r-none border-r-0 pr-3',
         )}
       >
-        {Icon && <Icon className="h-3 w-3" aria-hidden />}
-        {children}
+        {Icon && <Icon className="h-4 w-4 shrink-0" aria-hidden />}
+        <span className="min-w-0 break-words">{children}</span>
       </Tag>
       {onRemove && (
         <button
           type="button"
           onClick={onRemove}
           className={cx(
-            'inline-flex items-center rounded-r-full border border-l-0 py-1 pl-1 pr-2 transition hover:text-rose-300',
+            'inline-flex min-h-11 min-w-11 items-center justify-center rounded-r-full border border-l-0 px-2.5 transition hover:text-rose-300',
             'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--violet)]',
             tones[tone] || tones.neutral,
           )}
           aria-label={removeLabel}
         >
-          <svg viewBox="0 0 12 12" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden>
+          <svg viewBox="0 0 12 12" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden>
             <path d="M2.5 2.5l7 7M9.5 2.5l-7 7" strokeLinecap="round" />
           </svg>
         </button>

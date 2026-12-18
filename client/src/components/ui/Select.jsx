@@ -16,9 +16,9 @@ export default function Select({
   const autoId = useId()
   const fieldId = id || autoId
   return (
-    <div className="w-full">
+    <div className="w-full min-w-0">
       {label && (
-        <label htmlFor={fieldId} className="mb-1.5 block text-sm font-semibold text-ink">
+        <label htmlFor={fieldId} className="mb-1.5 block break-words-safe text-sm font-semibold text-ink">
           {label}{required && <span className="ml-0.5 text-rose-400">*</span>}
         </label>
       )}
@@ -27,6 +27,7 @@ export default function Select({
           id={fieldId}
           required={required}
           aria-invalid={error ? true : undefined}
+          aria-describedby={error ? `${fieldId}-error` : hint ? `${fieldId}-hint` : undefined}
           className={cx(
             'input appearance-none pr-10',
             !props.value && 'text-ink-muted',
@@ -45,9 +46,9 @@ export default function Select({
         <ChevronDown className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted" aria-hidden />
       </div>
       {error ? (
-        <span className="mt-1.5 flex items-center gap-1.5 text-xs text-rose-300"><AlertCircle className="h-3.5 w-3.5" /> {error}</span>
+        <span id={`${fieldId}-error`} role="alert" className="mt-1.5 flex items-start gap-1.5 break-words-safe text-xs text-rose-300"><AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" /> <span className="min-w-0">{error}</span></span>
       ) : hint ? (
-        <span className="mt-1.5 block text-xs text-ink-muted">{hint}</span>
+        <span id={`${fieldId}-hint`} className="mt-1.5 block break-words-safe text-xs text-ink-muted">{hint}</span>
       ) : null}
     </div>
   )

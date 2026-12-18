@@ -51,7 +51,7 @@ export default function TestConfig({
               aria-pressed={qCount === count}
               onClick={() => onQCount(count)}
               className={cx(
-                'rounded-2xl border px-3 py-3 text-center transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--violet)]',
+                'min-h-11 min-w-0 rounded-2xl border px-2 py-3 text-center transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--violet)]',
                 qCount === count
                   ? 'border-violet-400/60 bg-violet-400/12 text-ink shadow-[0_14px_34px_-20px_rgba(124,92,255,.9)]'
                   : 'border-white/10 bg-white/[0.03] text-ink-muted hover:border-violet-400/30 hover:text-ink',
@@ -79,7 +79,7 @@ export default function TestConfig({
                 title={lastOne ? 'At least one format must stay selected' : type.sub}
                 onClick={() => onToggleType(type.id)}
                 className={cx(
-                  'inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--violet)]',
+                  'inline-flex min-h-11 max-w-full items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--violet)]',
                   active
                     ? 'border-violet-400/50 bg-violet-400/15 text-violet-100'
                     : 'border-white/10 bg-white/[0.03] text-ink-muted hover:border-violet-400/30 hover:text-ink',
@@ -95,7 +95,7 @@ export default function TestConfig({
       </Section>
 
       <Section icon={Gauge} title="Difficulty mix" hint="Tune how hard the round should feel.">
-        <div className="grid grid-cols-3 gap-2">
+        <div className="grid grid-cols-1 gap-2 xs:grid-cols-3">
           {DIFFICULTY_PRESETS.map(preset => {
             const active = presetActive(preset)
             return (
@@ -105,7 +105,7 @@ export default function TestConfig({
                 aria-pressed={active}
                 onClick={() => onDifficulty(preset.value)}
                 className={cx(
-                  'rounded-2xl border px-2 py-2.5 text-center transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--violet)]',
+                  'min-h-11 min-w-0 rounded-2xl border px-2 py-2.5 text-center transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--violet)]',
                   active
                     ? 'border-cyan-400/50 bg-cyan-400/10 text-ink'
                     : 'border-white/10 bg-white/[0.03] text-ink-muted hover:border-cyan-400/30 hover:text-ink',
@@ -159,7 +159,7 @@ export default function TestConfig({
         />
         {timed && (
           <div className="mt-4 border-t border-white/[0.06] pt-4">
-            <div className="mb-2 flex items-center justify-between gap-3">
+            <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
               <p className="flex items-center gap-1.5 text-xs font-semibold text-ink-muted">
                 <Timer className="h-3.5 w-3.5 text-cyan-300" aria-hidden /> Time per question
               </p>
@@ -176,7 +176,7 @@ export default function TestConfig({
                   aria-checked={timePerQ === option.value}
                   onClick={() => onTimePerQ(option.value)}
                   className={cx(
-                    'rounded-xl border py-2 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--violet)]',
+                    'min-h-11 min-w-0 rounded-xl border py-2 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--violet)]',
                     timePerQ === option.value
                       ? 'border-cyan-400/50 bg-cyan-400/10 text-cyan-100'
                       : 'border-white/10 bg-white/[0.02] text-ink-muted hover:text-ink',
@@ -186,7 +186,7 @@ export default function TestConfig({
                 </button>
               ))}
             </div>
-            <p className="mt-2 flex items-center gap-1.5 text-[11px] text-ink-muted">
+            <p className="mt-2 flex flex-wrap items-center gap-1.5 text-[11px] text-ink-muted">
               <Clock className="h-3 w-3" aria-hidden /> {qCount} × {timePerQ}s = {formatDuration(totalSeconds)} of focused practice
             </p>
           </div>

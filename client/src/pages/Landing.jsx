@@ -18,7 +18,10 @@ import Kbd from '../components/ui/Kbd'
 import Chip from '../components/ui/Chip'
 import { RadarScoreChart, DifficultyChart } from '../components/charts'
 import NeuralFallback from '../components/three/NeuralFallback'
+import { useCanRender3D } from '../components/visuals/useCanRender3D'
+import { useInView } from '../hooks/useInView'
 import { useAuth } from '../context/AuthContext'
+import { useMediaQuery } from '../hooks/useMediaQuery'
 import { applyLandingSeo } from '../lib/seo'
 
 const HeroScene = lazy(() => import('../components/three/HeroScene'))
@@ -118,6 +121,9 @@ function SectionHeading({ eyebrow, title, description, align = 'center' }) {
 function Hero() {
   const typed = useTypewriter(PHRASES)
   const { user } = useAuth()
+  const { allowed } = useCanRender3D()
+  const [artRef, artInView] = useInView({ threshold: 0.05 })
+  const showScene = allowed && artInView
 
   return (
     <section className="relative overflow-hidden pb-16 pt-8 sm:pb-24 sm:pt-12">
@@ -125,9 +131,9 @@ function Hero() {
       <div className="page-shell relative grid items-center gap-10 lg:grid-cols-[1.05fr_.95fr] lg:gap-8">
         <div className="relative z-10">
           <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
-            <span className="inline-flex items-center gap-2 rounded-full border border-violet-400/25 bg-violet-400/[0.08] px-3 py-1.5 text-[11px] font-semibold text-violet-200">
+            <span className="inline-flex max-w-full flex-wrap items-center justify-center gap-2 rounded-full border border-violet-400/25 bg-violet-400/[0.08] px-3 py-1.5 text-center text-[11px] font-semibold text-violet-200">
               <span className="relative flex h-1.5 w-1.5">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-lime-400 opacity-70" />
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-lime-400 opacity-70 motion-reduce:animate-none" />
                 <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-lime-400" />
               </span>
               AI interview studio · built around your resume
@@ -161,13 +167,13 @@ function Hero() {
             transition={{ duration: 0.6, delay: 0.18 }}
             className="mt-7 flex flex-wrap items-center gap-3"
           >
-            <Link to={user ? '/upload' : '/login'} className="inline-flex">
-              <Button size="lg" leftIcon={<Sparkles className="h-4 w-4" />} rightIcon={<ArrowRight className="h-4 w-4" />}>
+            <Link to={user ? '/upload' : '/login'} className="inline-flex w-full justify-center xs:w-auto">
+              <Button size="lg" className="w-full xs:w-auto" leftIcon={<Sparkles className="h-4 w-4 shrink-0" />} rightIcon={<ArrowRight className="h-4 w-4 shrink-0" />}>
                 Start free interview
               </Button>
             </Link>
-            <Link to="/#how" className="inline-flex">
-              <Button size="lg" variant="secondary" leftIcon={<Play className="h-4 w-4" />}>
+            <Link to="/#how" className="inline-flex w-full justify-center xs:w-auto">
+              <Button size="lg" variant="secondary" className="w-full xs:w-auto" leftIcon={<Play className="h-4 w-4 shrink-0" />}>
                 See how it works
               </Button>
             </Link>
@@ -189,12 +195,18 @@ function Hero() {
           initial={{ opacity: 0, scale: 0.96 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.8, delay: 0.1 }}
-          className="relative mx-auto h-[380px] w-full max-w-xl sm:h-[460px] lg:h-[540px]"
+          className="relative mx-auto h-[320px] w-full max-w-xl xs:h-[380px] sm:h-[460px] lg:h-[540px]"
         >
-          <Suspense fallback={<NeuralFallback />}>
-            <HeroScene className="h-full w-full" />
-          </Suspense>
-          <div className="pointer-events-none absolute inset-x-4 bottom-2 mx-auto max-w-xs">
+          <div ref={artRef} className="h-full w-full">
+            {showScene ? (
+              <Suspense fallback={<NeuralFallback />}>
+                <HeroScene className="h-full w-full" />
+              </Suspense>
+            ) : (
+              <NeuralFallback />
+            )}
+          </div>
+          <div className="pointer-events-none absolute inset-x-3 bottom-2 mx-auto max-w-xs">
             <div className="glass rounded-2xl px-4 py-3 shadow-2xl">
               <div className="flex items-center justify-between gap-3">
                 <div className="flex items-center gap-2">
@@ -268,8 +280,11 @@ function HowItWorks() {
   const [active, setActive] = useState(0)
   const refs = useRef([])
   const reduce = useReducedMotion()
+  const isDesktop = useMediaQuery('(min-width: 1024px)')
 
   useEffect(() => {
+    if (!isDesktop) return undefined
+    if (typeof IntersectionObserver === 'undefined') return undefined
     const observer = new IntersectionObserver(entries => {
       entries.forEach(entry => {
         if (entry.isIntersecting) setActive(Number(entry.target.dataset.index))
@@ -277,7 +292,7 @@ function HowItWorks() {
     }, { rootMargin: '-40% 0px -45% 0px', threshold: 0.1 })
     refs.current.forEach(node => node && observer.observe(node))
     return () => observer.disconnect()
-  }, [])
+  }, [isDesktop])
 
   return (
     <section id="how" className="section-pad page-shell scroll-mt-24">
@@ -293,7 +308,8 @@ function HowItWorks() {
                   <button
                     type="button"
                     onClick={() => setActive(index)}
-                    className={`w-full rounded-2xl border p-4 text-left transition ${isActive ? 'border-violet-400/35 bg-[rgba(124,92,255,.09)]' : 'border-transparent hover:bg-white/[0.03]'}`}
+                    aria-pressed={isActive}
+                    className={`min-h-11 w-full rounded-2xl border p-4 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--violet)] ${isActive ? 'border-violet-400/35 bg-[rgba(124,92,255,.09)]' : 'border-transparent hover:bg-white/[0.03]'}`}
                   >
                     <div className="flex items-start gap-3">
                       <span className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border ${isActive ? 'border-violet-400/40 bg-violet-400/15 text-violet-200' : 'border-white/10 bg-white/[0.04] text-ink-muted'}`}>
@@ -324,8 +340,8 @@ function HowItWorks() {
           </ol>
         </div>
 
-        <div className="relative min-h-[360px]">
-          <div className="sticky top-28">
+        <div className="relative min-h-0 lg:min-h-[360px]">
+          <div className="lg:sticky lg:top-28">
             <AnimatePresence mode="wait">
               <motion.div
                 key={active}
@@ -337,7 +353,7 @@ function HowItWorks() {
               >
                 <div className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-violet-500/15 blur-3xl" />
                 <span className="eyebrow">Step 0{active + 1} / 05</span>
-                <h3 className="mt-3 font-display text-2xl font-bold">{STEPS[active].title}</h3>
+                <h3 className="mt-3 break-words-safe font-display text-xl font-bold xs:text-2xl">{STEPS[active].title}</h3>
                 <p className="mt-2 max-w-md text-sm leading-relaxed text-ink-muted">{STEPS[active].desc}</p>
                 <div className="mt-6 rounded-2xl border border-[var(--glass-border)] bg-[rgba(4,7,14,.45)] p-4">
                   {active === 0 && (
@@ -380,7 +396,7 @@ function HowItWorks() {
                     </div>
                   )}
                   {active === 4 && (
-                    <div className="flex items-center gap-5">
+                    <div className="flex flex-wrap items-center justify-center gap-5">
                       <div className="relative flex h-28 w-28 shrink-0 items-center justify-center rounded-full border-4 border-lime-400/30">
                         <span className="font-display text-3xl font-bold text-lime-300">86</span>
                       </div>
@@ -597,20 +613,20 @@ function Testimonials() {
               <blockquote className="mt-4 font-display text-lg font-medium leading-relaxed text-ink sm:text-2xl">
                 “{active.quote}”
               </blockquote>
-              <div className="mt-6 flex items-center justify-center gap-3">
+              <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
                 <span className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-violet-500/40 to-cyan-500/30 font-display text-sm font-bold text-white">
                   {active.name.split(' ').map(part => part[0]).join('')}
                 </span>
-                <div className="text-left">
-                  <p className="text-sm font-semibold text-ink">{active.name}</p>
-                  <p className="text-xs text-ink-muted">{active.role}</p>
+                <div className="min-w-0 text-left">
+                  <p className="break-words-safe text-sm font-semibold text-ink">{active.name}</p>
+                  <p className="break-words-safe text-xs text-ink-muted">{active.role}</p>
                 </div>
-                <Badge tone="lime" className="ml-2">Scored {active.score}</Badge>
+                <Badge tone="lime" className="ml-2 shrink-0">Scored {active.score}</Badge>
               </div>
             </Card>
           </motion.div>
         </AnimatePresence>
-        <div className="mt-5 flex justify-center gap-2">
+        <div className="mt-3 flex justify-center gap-0.5">
           {TESTIMONIALS.map((item, i) => (
             <button
               key={item.name}
@@ -618,8 +634,10 @@ function Testimonials() {
               onClick={() => setIndex(i)}
               aria-label={`Show testimonial ${i + 1}`}
               aria-current={i === index}
-              className={`h-1.5 rounded-full transition-all ${i === index ? 'w-7 bg-violet-400' : 'w-1.5 bg-white/20 hover:bg-white/40'}`}
-            />
+              className="inline-flex h-11 w-11 items-center justify-center rounded-full p-0 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--violet)]"
+            >
+              <span className={`block h-1.5 rounded-full transition-all ${i === index ? 'w-7 bg-violet-400' : 'w-1.5 bg-white/20'}`} />
+            </button>
           ))}
         </div>
       </div>
@@ -646,7 +664,7 @@ function Faq() {
                   aria-expanded={expanded}
                   className="flex w-full items-center justify-between gap-4 px-4 py-4 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--violet)]"
                 >
-                  <span className="text-sm font-semibold text-ink">{item.q}</span>
+                  <span className="min-w-0 break-words-safe text-sm font-semibold text-ink">{item.q}</span>
                   <ChevronDown className={`h-4 w-4 shrink-0 text-ink-muted transition-transform ${expanded ? 'rotate-180' : ''}`} aria-hidden />
                 </button>
                 <AnimatePresence initial={false}>
@@ -679,8 +697,8 @@ function FinalCta() {
             One upload, one focused interview, one clear report. Free to start, no credit card, no noise.
           </p>
           <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
-            <Link to="/upload"><Button size="lg" leftIcon={<Target className="h-4 w-4" />} rightIcon={<ArrowRight className="h-4 w-4" />}>Start free interview</Button></Link>
-            <Link to="/login"><Button size="lg" variant="secondary">Log in with a code</Button></Link>
+            <Link to="/upload" className="inline-flex w-full justify-center sm:w-auto"><Button size="lg" className="w-full sm:w-auto" leftIcon={<Target className="h-4 w-4" />} rightIcon={<ArrowRight className="h-4 w-4" />}>Start free interview</Button></Link>
+            <Link to="/login" className="inline-flex w-full justify-center sm:w-auto"><Button size="lg" variant="secondary" className="w-full sm:w-auto">Log in with a code</Button></Link>
           </div>
           <p className="mt-4 text-[11px] text-ink-muted">Tip: press <Kbd>⌘</Kbd> <Kbd>K</Kbd> anywhere to jump around.</p>
         </div>
@@ -693,7 +711,7 @@ export default function Landing() {
   useEffect(() => applyLandingSeo(), [])
 
   return (
-    <div className="min-h-screen">
+    <div className="min-h-dvh">
       <AppHeader />
       <main>
         <Hero />

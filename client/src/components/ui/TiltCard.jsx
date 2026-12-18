@@ -21,7 +21,7 @@ export default function TiltCard({
   const glareY = useMotionValue(50)
   const glareBackground = useMotionTemplate`radial-gradient(340px circle at ${glareX}% ${glareY}%, rgba(255,255,255,.16), transparent 45%)`
 
-  const enabled = !reduce && typeof window !== 'undefined' && window.matchMedia?.('(hover: hover)').matches
+  const enabled = !reduce && typeof window !== 'undefined' && window.matchMedia?.('(hover: hover) and (pointer: fine)').matches
 
   const handleMove = (event) => {
     if (!enabled || !ref.current) return

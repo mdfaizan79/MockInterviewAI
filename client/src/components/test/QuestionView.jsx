@@ -27,6 +27,7 @@ export default function QuestionView({
   onToggleFlag,
   index = 0,
   total = 0,
+  showKeyboardHints = true,
 }) {
   const reduce = useReducedMotion()
   if (!question) return null
@@ -46,7 +47,7 @@ export default function QuestionView({
       animate={{ opacity: 1, y: 0 }}
       exit={reduce ? undefined : { opacity: 0, y: -10 }}
       transition={{ duration: 0.22, ease: 'easeOut' }}
-      className="card relative overflow-hidden p-5 sm:p-7 lg:p-9"
+      className="card relative min-w-0 w-full overflow-hidden p-4 xs:p-5 sm:p-7 lg:p-9"
       aria-labelledby={`question-${question.id}`}
     >
       <div aria-hidden className="pointer-events-none absolute -right-24 -top-24 h-56 w-56 rounded-full bg-violet-500/[0.07] blur-3xl" />
@@ -72,7 +73,7 @@ export default function QuestionView({
             onClick={onToggleFlag}
             aria-pressed={flagged}
             className={cx(
-              'inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-[11px] font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--violet)]',
+              'inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-xl border px-3 py-1.5 text-[11px] font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--violet)]',
               flagged
                 ? 'border-amber-400/50 bg-amber-400/15 text-amber-200'
                 : 'border-white/10 bg-white/[0.03] text-ink-muted hover:border-amber-400/30 hover:text-ink',
@@ -86,7 +87,7 @@ export default function QuestionView({
         <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.2em] text-ink-muted">
           Question {index + 1}{total ? ` of ${total}` : ''}
         </p>
-        <h2 id={`question-${question.id}`} className="font-display text-lg font-semibold leading-relaxed text-ink sm:text-xl lg:text-[1.4rem] lg:leading-[1.55]">
+        <h2 id={`question-${question.id}`} className="break-words-safe font-display text-base font-semibold leading-relaxed text-ink xs:text-lg sm:text-xl lg:text-[1.4rem] lg:leading-[1.55]">
           {questionText}
         </h2>
 
@@ -112,21 +113,21 @@ export default function QuestionView({
                   aria-pressed={selected}
                   onClick={() => onAnswer?.(question.type === 'true_false' ? option : key)}
                   className={cx(
-                    'group flex w-full items-start gap-3 rounded-2xl border px-4 py-3.5 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--violet)]',
+                    'group flex min-h-14 w-full min-w-0 items-start gap-3 rounded-2xl border px-3.5 py-3.5 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--violet)] sm:px-4',
                     selected
                       ? 'border-violet-400/60 bg-violet-400/12 shadow-[0_16px_40px_-24px_rgba(124,92,255,.9)]'
                       : 'border-white/10 bg-white/[0.025] hover:border-violet-400/30 hover:bg-white/[0.045]',
                   )}
                 >
                   <span className={cx(
-                    'flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border text-[11px] font-bold transition',
+                    'flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border text-xs font-bold transition',
                     selected
                       ? 'border-violet-300/50 bg-violet-500 text-white'
                       : 'border-white/10 bg-white/[0.04] text-ink-muted group-hover:text-ink',
                   )}>
                     {badge}
                   </span>
-                  <span className={cx('pt-0.5 text-sm font-medium leading-relaxed', selected ? 'text-ink' : 'text-ink-muted group-hover:text-ink')}>
+                  <span className={cx('min-w-0 flex-1 break-words-safe pt-0.5 text-base font-medium leading-relaxed', selected ? 'text-ink' : 'text-ink-muted group-hover:text-ink')}>
                     {display}
                   </span>
                 </button>
@@ -146,7 +147,8 @@ export default function QuestionView({
               onChange={event => onAnswer?.(event.target.value)}
               placeholder="Type the missing word or phrase…"
               autoComplete="off"
-              className="input text-base font-semibold"
+              enterKeyHint="done"
+              className="input min-h-11 text-base font-semibold"
             />
           </div>
         )}
@@ -161,9 +163,10 @@ export default function QuestionView({
               value={answer}
               onChange={event => onAnswer?.(event.target.value)}
               placeholder="Explain in 2–3 sentences. Be specific about trade-offs and real-world impact."
-              rows={6}
+              rows={5}
               maxLength={500}
-              className="input resize-none text-sm leading-relaxed"
+              enterKeyHint="done"
+              className="input resize-y text-base leading-relaxed"
             />
             <div className="mt-2 flex items-center justify-between gap-3">
               <p className="text-[10px] font-medium uppercase tracking-[0.14em] text-ink-muted">
@@ -176,12 +179,14 @@ export default function QuestionView({
           </div>
         )}
 
-        <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-1.5 border-t border-white/[0.06] pt-3 text-[10px] font-medium text-ink-muted/80">
+        {showKeyboardHints && (
+          <div className="mt-6 hidden flex-wrap items-center gap-x-4 gap-y-1.5 border-t border-white/[0.06] pt-3 text-[10px] font-medium text-ink-muted/80 sm:flex">
           <span className="inline-flex items-center gap-1.5"><kbd className="rounded border border-white/15 bg-white/[0.04] px-1.5 py-0.5 font-mono">J</kbd><kbd className="rounded border border-white/15 bg-white/[0.04] px-1.5 py-0.5 font-mono">K</kbd> move</span>
           <span className="inline-flex items-center gap-1.5"><kbd className="rounded border border-white/15 bg-white/[0.04] px-1.5 py-0.5 font-mono">F</kbd> flag</span>
           {isChoice && <span className="inline-flex items-center gap-1.5"><kbd className="rounded border border-white/15 bg-white/[0.04] px-1.5 py-0.5 font-mono">1–4</kbd> choose</span>}
           <span className="inline-flex items-center gap-1.5"><kbd className="rounded border border-white/15 bg-white/[0.04] px-1.5 py-0.5 font-mono">⌘↵</kbd> submit</span>
-        </div>
+          </div>
+        )}
       </div>
     </motion.article>
   )

@@ -1,25 +1,31 @@
 import { useEffect, useRef } from 'react'
 import { useReducedMotion } from '../../hooks/useReducedMotion'
-import { useIsTouch } from '../../hooks/useMediaQuery'
+import { useIsTouch, useMediaQuery } from '../../hooks/useMediaQuery'
+import { useDeviceCapabilities } from '../../hooks/useDeviceCapabilities'
 
 /**
  * Desktop-only cursor glow. Position is updated on rAF to avoid layout churn.
- * Hidden for touch devices and reduced-motion users.
+ * Hidden for touch devices, coarse/no-hover pointers, low-power devices and
+ * reduced-motion users.
  */
 export default function CursorGlow() {
   const reduce = useReducedMotion()
   const touch = useIsTouch()
+  const fineHover = useMediaQuery('(hover: hover) and (pointer: fine)')
+  const { lowPower } = useDeviceCapabilities()
   const dotRef = useRef(null)
   const haloRef = useRef(null)
+  const enabled = !reduce && !touch && !lowPower && fineHover
 
   useEffect(() => {
-    if (reduce || touch) return undefined
+    if (!enabled) return undefined
     let targetX = window.innerWidth / 2
     let targetY = window.innerHeight / 2
     let haloX = targetX
     let haloY = targetY
     let frame
     let hovering = false
+    let visible = document.visibilityState !== 'hidden'
 
     const onMove = (event) => {
       targetX = event.clientX
@@ -38,6 +44,7 @@ export default function CursorGlow() {
     }
 
     const loop = () => {
+      if (!visible) return
       haloX += (targetX - haloX) * 0.09
       haloY += (targetY - haloY) * 0.09
       if (haloRef.current) {
@@ -47,12 +54,27 @@ export default function CursorGlow() {
       frame = requestAnimationFrame(loop)
     }
 
-    window.addEventListener('pointermove', onMove, { passive: true })
-    frame = requestAnimationFrame(loop)
-    return () => { window.removeEventListener('pointermove', onMove); cancelAnimationFrame(frame) }
-  }, [reduce, touch])
+    const onVisibility = () => {
+      visible = document.visibilityState !== 'hidden'
+      if (visible) {
+        cancelAnimationFrame(frame)
+        frame = requestAnimationFrame(loop)
+      } else {
+        cancelAnimationFrame(frame)
+      }
+    }
 
-  if (reduce || touch) return null
+    window.addEventListener('pointermove', onMove, { passive: true })
+    document.addEventListener('visibilitychange', onVisibility)
+    frame = requestAnimationFrame(loop)
+    return () => {
+      window.removeEventListener('pointermove', onMove)
+      document.removeEventListener('visibilitychange', onVisibility)
+      cancelAnimationFrame(frame)
+    }
+  }, [enabled])
+
+  if (!enabled) return null
 
   return (
     <div aria-hidden className="pointer-events-none fixed inset-0 z-[100] hidden lg:block">

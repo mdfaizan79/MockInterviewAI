@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { BarChart3, CheckCircle2, FileSearch, Layers, ListChecks, PlayCircle, Upload } from 'lucide-react'
 import { cx } from '../ui/cx'
+import { useMediaQuery } from '../../hooks/useMediaQuery'
 
 const STEPS = [
   {
@@ -89,11 +90,13 @@ function StaticSteps() {
  */
 export default function HowItWorksStepper() {
   const reduce = useReducedMotion()
+  const isDesktop = useMediaQuery('(min-width: 1024px)')
   const trackRef = useRef(null)
   const [active, setActive] = useState(0)
+  const staticMode = reduce || !isDesktop
 
   useEffect(() => {
-    if (reduce) return undefined
+    if (staticMode) return undefined
     const update = () => {
       const node = trackRef.current
       if (!node) return
@@ -110,7 +113,7 @@ export default function HowItWorksStepper() {
       window.removeEventListener('scroll', update)
       window.removeEventListener('resize', update)
     }
-  }, [reduce])
+  }, [staticMode])
 
   const jumpToStep = (index) => {
     const node = trackRef.current
@@ -138,12 +141,12 @@ export default function HowItWorksStepper() {
           </p>
         </div>
 
-        {reduce ? (
+        {staticMode ? (
           <StaticSteps />
         ) : (
           <>
             <div ref={trackRef} className="relative hidden h-[260vh] lg:block">
-              <div className="sticky top-[5.5rem] grid h-[calc(100vh-7rem)] min-h-[30rem] grid-cols-[0.9fr_1.1fr] gap-6 py-2">
+              <div className="sticky top-[5.5rem] grid h-[calc(100dvh-7rem)] min-h-[30rem] grid-cols-[0.9fr_1.1fr] gap-6 py-2">
                 <div className="flex min-h-0 flex-col rounded-3xl border border-[var(--glass-border)] bg-white/[0.02] p-5">
                   <p className="mb-4 text-[11px] font-bold uppercase tracking-[0.14em] text-ink-muted">The flow</p>
                   <ol className="relative flex-1 space-y-2">
@@ -200,7 +203,7 @@ export default function HowItWorksStepper() {
                       className="card relative w-full overflow-hidden p-6 sm:p-8"
                     >
                       <span aria-hidden className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full bg-violet-500/15 blur-3xl" />
-                      <div className="relative flex items-center justify-between gap-3">
+                      <div className="relative flex flex-wrap items-center justify-between gap-3">
                         <span className="inline-flex items-center gap-2 rounded-full border border-cyan-400/25 bg-cyan-400/10 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.12em] text-cyan-200">
                           Step {active + 1} of {STEPS.length}
                         </span>
@@ -210,7 +213,7 @@ export default function HowItWorksStepper() {
                         <span className="flex h-12 w-12 items-center justify-center rounded-2xl border border-violet-400/30 bg-violet-400/10 text-violet-200">
                           <current.icon className="h-6 w-6" aria-hidden />
                         </span>
-                        <h3 className="font-display text-2xl font-bold tracking-tight text-ink">{current.title}</h3>
+                        <h3 className="min-w-0 break-words-safe font-display text-xl font-bold tracking-tight text-ink sm:text-2xl">{current.title}</h3>
                       </div>
                       <p className="relative mt-4 text-sm leading-relaxed text-ink-muted sm:text-base">{current.detail}</p>
                       <div className="relative mt-6 rounded-2xl border border-cyan-400/20 bg-cyan-400/[0.05] px-4 py-3">
@@ -230,9 +233,6 @@ export default function HowItWorksStepper() {
               </div>
             </div>
 
-            <div className="lg:hidden">
-              <StaticSteps />
-            </div>
           </>
         )}
       </div>

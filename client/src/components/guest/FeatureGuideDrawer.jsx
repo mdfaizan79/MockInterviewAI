@@ -62,7 +62,7 @@ export function GuideMiniPreview({ feature }) {
                   onClick={() => setSelected(index)}
                   aria-pressed={picked === index}
                   className={cx(
-                    'flex items-center justify-between gap-2 rounded-xl border px-3 py-2 text-left text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--violet)]',
+                    'flex min-h-11 items-center justify-between gap-2 rounded-xl border px-3 py-2 text-left text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--violet)]',
                     correct
                       ? 'border-lime-400/45 bg-lime-400/10 text-lime-200'
                       : wrong
@@ -101,7 +101,7 @@ export function GuideMiniPreview({ feature }) {
                 onClick={() => setSelected(index)}
                 aria-pressed={current === index}
                 className={cx(
-                  'rounded-lg border px-2.5 py-1.5 text-[11px] font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--violet)]',
+                  'inline-flex min-h-11 items-center rounded-lg border px-3 py-1.5 text-[11px] font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--violet)]',
                   current === index
                     ? 'border-lime-400/45 bg-lime-400/10 text-lime-200'
                     : 'border-[var(--glass-border)] text-ink-muted hover:text-ink',
@@ -135,7 +135,7 @@ export function GuideMiniPreview({ feature }) {
                 onClick={() => setSelected(index)}
                 aria-pressed={current === index}
                 className={cx(
-                  'rounded-full border px-3 py-1.5 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--violet)]',
+                  'inline-flex min-h-11 items-center rounded-full border px-3 py-1.5 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--violet)]',
                   current === index ? toneClass[item.tone] || 'border-violet-400/40 bg-violet-400/10 text-violet-200' : 'border-[var(--glass-border)] text-ink-muted hover:text-ink',
                 )}
               >
@@ -164,7 +164,7 @@ export function GuideMiniPreview({ feature }) {
                 onClick={() => setSelected(index)}
                 aria-pressed={current === index}
                 className={cx(
-                  'rounded-lg border px-2.5 py-1.5 text-[11px] font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--violet)]',
+                  'inline-flex min-h-11 items-center rounded-lg border px-3 py-1.5 text-[11px] font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--violet)]',
                   current === index ? 'border-violet-400/45 bg-violet-400/10 text-violet-200' : 'border-[var(--glass-border)] text-ink-muted hover:text-ink',
                 )}
               >
@@ -204,7 +204,7 @@ export function GuideMiniPreview({ feature }) {
             <button
               type="button"
               onClick={() => setSelected(current + 1)}
-              className="mt-2.5 inline-flex items-center gap-1.5 rounded-lg border border-[var(--glass-border)] px-2.5 py-1.5 text-[11px] font-semibold text-ink-muted transition hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--violet)]"
+              className="mt-2.5 inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-[var(--glass-border)] px-3 py-1.5 text-[11px] font-semibold text-ink-muted transition hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--violet)]"
             >
               Show next message <ArrowRight className="h-3 w-3" aria-hidden />
             </button>
@@ -231,7 +231,7 @@ export function GuideMiniPreview({ feature }) {
                 onClick={() => setSelected(index)}
                 aria-pressed={current === index}
                 className={cx(
-                  'rounded-lg border px-2.5 py-1.5 text-[11px] font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--violet)]',
+                  'inline-flex min-h-11 items-center rounded-lg border px-3 py-1.5 text-[11px] font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--violet)]',
                   current === index ? 'border-cyan-400/45 bg-cyan-400/10 text-cyan-200' : 'border-[var(--glass-border)] text-ink-muted hover:text-ink',
                 )}
               >
@@ -255,12 +255,12 @@ export function GuideMiniPreview({ feature }) {
             <button
               type="button"
               onClick={() => setRan(value => !value)}
-              className="rounded-lg border border-lime-400/35 bg-lime-400/10 px-2.5 py-1 text-[10px] font-bold text-lime-200 transition hover:bg-lime-400/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--violet)]"
+              className="inline-flex min-h-11 items-center rounded-lg border border-lime-400/35 bg-lime-400/10 px-3 py-1 text-[10px] font-bold text-lime-200 transition hover:bg-lime-400/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--violet)]"
             >
               {ran ? 'Reset visible tests' : 'Run visible tests'}
             </button>
           </div>
-          <pre className="overflow-x-auto p-3 font-mono text-[11px] leading-relaxed text-cyan-100"><code>{preview.code}</code></pre>
+          <pre className="max-w-full overflow-x-auto overscroll-x-contain p-3 font-mono text-xs leading-relaxed text-cyan-100"><code>{preview.code}</code></pre>
           <div className="border-t border-white/[0.06] px-3 py-2 text-[11px] text-ink-muted" aria-live="polite">
             {ran
               ? preview.tests.map(test => (
@@ -481,7 +481,7 @@ export default function FeatureGuideDrawer({
                 onClick={() => setSelectedId(feature.id)}
                 aria-pressed={active}
                 className={cx(
-                  'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1.5 text-[11px] font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--violet)]',
+                  'inline-flex min-h-11 max-w-full items-center gap-1.5 rounded-full border px-3 py-1.5 text-[11px] font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--violet)]',
                   active ? cx(tone.border, tone.bg, tone.text) : 'border-[var(--glass-border)] text-ink-muted hover:text-ink',
                 )}
               >
@@ -495,7 +495,7 @@ export default function FeatureGuideDrawer({
       {selected && (
         <div className="mt-5 flex flex-wrap gap-2 border-t border-[var(--glass-border)] pt-4">
           {isFeatureAvailable(selected) ? (
-            <Link to={selected.route} onClick={onClose} className="btn-primary inline-flex items-center gap-2 px-4 py-2.5 text-xs">
+            <Link to={selected.route} onClick={onClose} className="btn-primary inline-flex min-h-11 items-center gap-2 px-4 py-2.5 text-xs">
               Open {selected.name} <ArrowRight className="h-3.5 w-3.5" aria-hidden />
             </Link>
           ) : (

@@ -13,24 +13,36 @@
     color-scheme: light;
   }
 
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+
   html {
     scroll-behavior: smooth;
     scroll-padding-top: calc(var(--nav-height) + 1.5rem);
     -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    min-width: 280px;
+    overflow-x: clip;
   }
 
   body {
     @apply bg-canvas text-ink antialiased;
     font-family: var(--font-body);
-    font-size: var(--text-base);
+    font-size: 1rem;
+    line-height: 1.55;
     background-image:
       radial-gradient(ellipse 80% 42% at 50% -12%, rgba(124, 92, 255, 0.15), transparent 65%),
       radial-gradient(ellipse 50% 38% at 100% 18%, rgba(34, 211, 238, 0.08), transparent 60%),
       radial-gradient(ellipse 50% 38% at 0% 72%, rgba(244, 114, 182, 0.055), transparent 60%);
-    background-attachment: fixed;
+    background-attachment: scroll;
     min-height: 100vh;
-    overflow-x: hidden;
+    min-height: 100dvh;
+    overflow-wrap: anywhere;
+    overflow-x: clip;
   }
 
   html.light body {
@@ -43,18 +55,40 @@
   h1, h2, h3, h4, h5, h6 {
     font-family: var(--font-display);
     letter-spacing: -0.025em;
+    overflow-wrap: anywhere;
+  }
+
+  p, li, dd, dt, blockquote, figcaption, label, span, a {
+    overflow-wrap: anywhere;
   }
 
   code, pre, kbd, samp {
     font-family: var(--font-mono);
   }
 
-  button, a, input, textarea, select {
+  img, picture, video, canvas, svg {
+    max-width: 100%;
+  }
+
+  img, video {
+    height: auto;
+  }
+
+  button, a, input, textarea, select, summary {
     -webkit-tap-highlight-color: transparent;
   }
 
-  button, [role="button"], a {
+  button, [role="button"], a, summary, label {
     touch-action: manipulation;
+  }
+
+  button, [role="button"], summary {
+    min-height: 44px;
+    min-width: 44px;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
   }
 
   :focus-visible {
@@ -65,7 +99,7 @@
 
   ::selection {
     background: rgba(124, 92, 255, 0.35);
-    color: var(--ink-rgb);
+    color: rgb(var(--ink-rgb));
   }
 
   * {
@@ -82,17 +116,25 @@
     background-clip: padding-box;
   }
 
-  img, svg, canvas { max-width: 100%; }
+  input[type='checkbox'],
+  input[type='radio'] {
+    width: 1.125rem;
+    height: 1.125rem;
+    accent-color: var(--violet);
+    flex-shrink: 0;
+  }
 }
 
 @layer components {
   .page-shell {
-    @apply relative mx-auto w-full px-4 sm:px-6 lg:px-8;
+    @apply relative mx-auto w-full;
     max-width: var(--page-max);
+    padding-left: max(clamp(1rem, 4vw, 2rem), env(safe-area-inset-left));
+    padding-right: max(clamp(1rem, 4vw, 2rem), env(safe-area-inset-right));
   }
 
   .section-pad {
-    @apply py-16 sm:py-20 lg:py-24;
+    @apply py-14 sm:py-20 lg:py-24;
   }
 
   .eyebrow {
@@ -127,16 +169,16 @@
     background: var(--glass-bg);
     border: 1px solid var(--glass-border);
     box-shadow: var(--glass-inner);
-    backdrop-filter: blur(22px) saturate(135%);
     -webkit-backdrop-filter: blur(22px) saturate(135%);
+    backdrop-filter: blur(22px) saturate(135%);
   }
 
   .glass-strong {
     background: var(--glass-bg-strong);
     border: 1px solid var(--glass-border-strong);
     box-shadow: var(--glass-inner), var(--shadow-lg);
-    backdrop-filter: blur(28px) saturate(140%);
     -webkit-backdrop-filter: blur(28px) saturate(140%);
+    backdrop-filter: blur(28px) saturate(140%);
   }
 
   .gradient-border {
@@ -158,12 +200,12 @@
   }
 
   .card {
-    @apply relative rounded-3xl border p-5 sm:p-6;
+    @apply relative min-w-0 rounded-3xl border p-4 sm:p-6;
     border-color: var(--glass-border);
     background: linear-gradient(155deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.012)), var(--glass-bg);
     box-shadow: var(--glass-inner), var(--shadow-md);
-    backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
   }
 
   html.light .card {
@@ -173,15 +215,11 @@
   .card-hover {
     transition: transform var(--duration-base) var(--ease-out), box-shadow var(--duration-base) var(--ease-out), border-color var(--duration-base) var(--ease-out);
   }
-  .card-hover:hover {
-    transform: translateY(-4px);
-    border-color: rgba(124, 92, 255, 0.34);
-    box-shadow: var(--glass-inner), 0 30px 70px -34px rgba(124, 92, 255, 0.55);
-  }
 
   .input,
   .input-field {
-    @apply w-full rounded-xl border px-4 py-3 text-sm outline-none transition;
+    @apply w-full rounded-xl border px-4 py-3 text-base outline-none transition;
+    min-height: 44px;
     color: rgb(var(--ink-rgb));
     background: rgba(255, 255, 255, 0.035);
     border-color: var(--glass-border);
@@ -196,18 +234,19 @@
   .input-field::placeholder {
     color: rgba(var(--ink-muted-rgb), 0.62);
   }
-  .input:hover,
-  .input-field:hover {
-    border-color: var(--glass-border-strong);
-  }
   .input:focus,
   .input-field:focus {
     border-color: rgba(124, 92, 255, 0.7);
     box-shadow: 0 0 0 3px rgba(124, 92, 255, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.05);
   }
+  .input:disabled,
+  .input-field:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
 
   .btn-primary {
-    @apply relative inline-flex items-center justify-center overflow-hidden rounded-2xl px-6 py-3 text-sm font-semibold text-white transition disabled:cursor-not-allowed disabled:opacity-50;
+    @apply relative inline-flex min-h-11 items-center justify-center overflow-hidden rounded-2xl px-5 py-3 text-sm font-semibold text-white transition disabled:cursor-not-allowed disabled:opacity-50;
     background: linear-gradient(135deg, #6d4dff 0%, #7c5cff 42%, #2d7ff9 100%);
     border: 1px solid rgba(255, 255, 255, 0.2);
     box-shadow: 0 14px 34px -12px rgba(124, 92, 255, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.32);
@@ -221,55 +260,39 @@
     transition: transform 700ms var(--ease-out);
     pointer-events: none;
   }
-  .btn-primary:hover::after { transform: translateX(130%); }
-  .btn-primary:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 20px 44px -14px rgba(124, 92, 255, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.36);
-  }
   .btn-primary:active { transform: translateY(0) scale(0.985); }
 
   .btn-secondary {
-    @apply relative inline-flex items-center justify-center rounded-2xl px-6 py-3 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50;
+    @apply relative inline-flex min-h-11 items-center justify-center rounded-2xl px-5 py-3 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50;
     color: rgb(var(--ink-rgb));
     background: rgba(255, 255, 255, 0.055);
     border: 1px solid var(--glass-border);
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
   }
   html.light .btn-secondary { background: rgba(255, 255, 255, 0.8); box-shadow: inset 0 1px 0 white, var(--shadow-sm); }
-  .btn-secondary:hover {
-    transform: translateY(-2px);
-    border-color: rgba(124, 92, 255, 0.4);
-    background: rgba(124, 92, 255, 0.1);
-  }
   .btn-secondary:active { transform: translateY(0) scale(0.99); }
 
   .btn-ghost {
-    @apply inline-flex items-center justify-center rounded-xl px-4 py-2 text-sm font-medium transition;
+    @apply inline-flex min-h-11 items-center justify-center rounded-xl px-4 py-2 text-sm font-medium transition;
     color: rgba(var(--ink-muted-rgb));
-  }
-  .btn-ghost:hover {
-    color: rgb(var(--ink-rgb));
-    background: rgba(255, 255, 255, 0.06);
   }
 
   .btn-danger {
-    @apply inline-flex items-center justify-center rounded-2xl px-6 py-3 text-sm font-semibold text-white transition;
+    @apply inline-flex min-h-11 items-center justify-center rounded-2xl px-5 py-3 text-sm font-semibold text-white transition;
     background: linear-gradient(180deg, #fb7185, #e11d48);
     border: 1px solid rgba(255, 255, 255, 0.18);
     box-shadow: 0 12px 30px -12px rgba(225, 29, 72, 0.65);
   }
-  .btn-danger:hover { transform: translateY(-2px); box-shadow: 0 18px 38px -12px rgba(225, 29, 72, 0.8); }
 
   .btn-icon {
-    @apply inline-flex h-10 w-10 items-center justify-center rounded-xl transition;
+    @apply inline-flex h-11 w-11 min-h-11 min-w-11 shrink-0 items-center justify-center rounded-xl transition;
     color: rgba(var(--ink-muted-rgb));
     background: rgba(255, 255, 255, 0.045);
     border: 1px solid var(--glass-border);
   }
-  .btn-icon:hover { color: rgb(var(--ink-rgb)); border-color: rgba(124, 92, 255, 0.35); background: rgba(124, 92, 255, 0.1); }
 
   .badge {
-    @apply inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[10px] font-bold;
+    @apply inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold;
   }
   .badge-easy { @apply border border-emerald-400/25 bg-emerald-400/10 text-emerald-300; }
   .badge-medium { @apply border border-amber-400/25 bg-amber-400/10 text-amber-300; }
@@ -296,11 +319,14 @@
   }
 
   .code-block {
-    @apply overflow-x-auto rounded-2xl border p-4 font-mono text-[13px] leading-6;
+    @apply max-w-full overflow-x-auto rounded-2xl border p-4 font-mono text-[13px] leading-6;
     background: #070b14;
     border-color: rgba(148, 163, 184, 0.12);
     color: #dbeafe;
     white-space: pre;
+    overflow-wrap: normal;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
   }
   html.light .code-block {
     background: #0b1020;
@@ -333,7 +359,6 @@
     transition: opacity var(--duration-base);
     pointer-events: none;
   }
-  .spotlight-card:hover::before { opacity: 1; }
 
   .page-enter { animation: pageEnter var(--duration-slow) var(--ease-out); }
 
@@ -369,14 +394,48 @@
   .backface-hidden { backface-visibility: hidden; }
 }
 
+/* --------------------------------------------------------------------------
+   Fluid motion / hover, gated so touch devices never get sticky hover states.
+   -------------------------------------------------------------------------- */
+@media (hover: hover) and (pointer: fine) {
+  .card-hover:hover {
+    transform: translateY(-4px);
+    border-color: rgba(124, 92, 255, 0.34);
+    box-shadow: var(--glass-inner), 0 30px 70px -34px rgba(124, 92, 255, 0.55);
+  }
+  .input:hover,
+  .input-field:hover {
+    border-color: var(--glass-border-strong);
+  }
+  .btn-primary:hover::after { transform: translateX(130%); }
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 20px 44px -14px rgba(124, 92, 255, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.36);
+  }
+  .btn-secondary:hover {
+    transform: translateY(-2px);
+    border-color: rgba(124, 92, 255, 0.4);
+    background: rgba(124, 92, 255, 0.1);
+  }
+  .btn-ghost:hover {
+    color: rgb(var(--ink-rgb));
+    background: rgba(255, 255, 255, 0.06);
+  }
+  .btn-danger:hover { transform: translateY(-2px); box-shadow: 0 18px 38px -12px rgba(225, 29, 72, 0.8); }
+  .btn-icon:hover { color: rgb(var(--ink-rgb)); border-color: rgba(124, 92, 255, 0.35); background: rgba(124, 92, 255, 0.1); }
+  .spotlight-card:hover::before { opacity: 1; }
+}
+
 .range-input {
   outline: none;
+  min-height: 44px;
+  touch-action: pan-y;
 }
 .range-input::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  height: 18px;
-  width: 18px;
+  height: 24px;
+  width: 24px;
   border-radius: 999px;
   background: #ffffff;
   border: 2px solid rgba(124, 92, 255, 0.9);
@@ -384,10 +443,9 @@
   cursor: pointer;
   transition: transform 150ms var(--ease-out);
 }
-.range-input::-webkit-slider-thumb:hover { transform: scale(1.12); }
 .range-input::-moz-range-thumb {
-  height: 18px;
-  width: 18px;
+  height: 24px;
+  width: 24px;
   border-radius: 999px;
   background: #ffffff;
   border: 2px solid rgba(124, 92, 255, 0.9);
@@ -396,6 +454,111 @@
 }
 .range-input:focus-visible {
   box-shadow: 0 0 0 3px rgba(124, 92, 255, 0.28);
+}
+@media (hover: hover) and (pointer: fine) {
+  .range-input::-webkit-slider-thumb:hover { transform: scale(1.12); }
+}
+
+/* --------------------------------------------------------------------------
+   Mobile/input foundations. Unlayered so utility text-xs/sm classes cannot
+   shrink form fields below 16px (which triggers iOS focus zoom).
+   -------------------------------------------------------------------------- */
+input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']),
+select,
+textarea {
+  font-size: 16px;
+  min-height: 44px;
+  max-width: 100%;
+}
+
+input.text-2xl,
+input.text-xl {
+  font-size: 1.5rem;
+}
+
+textarea {
+  line-height: 1.55;
+}
+
+input[type='file'] {
+  max-width: 100%;
+  font-size: 16px;
+}
+
+select {
+  text-overflow: ellipsis;
+}
+
+.min-h-dvh {
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+.h-dvh {
+  height: 100vh;
+  height: 100dvh;
+}
+.max-h-90dvh {
+  max-height: 90vh;
+  max-height: 90dvh;
+}
+
+/* Safe-area helpers */
+.pb-safe { padding-bottom: max(1rem, env(safe-area-inset-bottom)); }
+.pt-safe { padding-top: max(1rem, env(safe-area-inset-top)); }
+.pt-safe-nav { padding-top: max(0.75rem, env(safe-area-inset-top)); }
+.px-safe {
+  padding-left: max(1rem, env(safe-area-inset-left));
+  padding-right: max(1rem, env(safe-area-inset-right));
+}
+.bottom-safe { bottom: max(0px, env(safe-area-inset-bottom)); }
+.mobile-action-bar {
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+  padding-left: max(0.75rem, env(safe-area-inset-left));
+  padding-right: max(0.75rem, env(safe-area-inset-right));
+}
+
+/* Touch adaptation: bigger controls and spacing on coarse pointers. */
+@media (pointer: coarse) {
+  a[href],
+  [role='button'],
+  [role='menuitem'],
+  [role='tab'],
+  label:has(> input[type='checkbox']),
+  label:has(> input[type='radio']) {
+    min-height: 44px;
+  }
+  a[href] {
+    display: inline-flex;
+    align-items: center;
+  }
+  button, [role='button'], a[href], select, summary {
+    min-width: 44px;
+  }
+  .coarse-gap { gap: 0.5rem; }
+  nav a, nav button { margin-inline: 2px; }
+  .input,
+  .input-field {
+    padding-top: 0.75rem;
+    padding-bottom: 0.75rem;
+  }
+}
+
+/* Hide keyboard-only hints on coarse pointers unless explicitly opted in. */
+@media (pointer: coarse) {
+  .keyboard-only { display: none !important; }
+}
+
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
+/* Full-screen mobile overlays & bottom sheets */
+.overlay-sheet {
+  width: 100%;
+  max-height: 90vh;
+  max-height: 90dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
 }
 
 @keyframes pageEnter {
@@ -456,8 +619,11 @@
 .animate-drift { animation: drift 7s ease-in-out infinite; }
 .animate-scan { animation: scan 2.2s ease-in-out infinite; }
 .animate-marquee { animation: marquee 32s linear infinite; }
-.animate-marquee:hover { animation-play-state: paused; }
 .animate-shake { animation: shake 0.4s ease-in-out; }
+
+@media (hover: hover) and (pointer: fine) {
+  .animate-marquee:hover { animation-play-state: paused; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
@@ -466,16 +632,125 @@
     scroll-behavior: auto !important;
     transition-duration: 0.01ms !important;
   }
-  .animate-marquee { animation: none; }
+  .animate-marquee { animation: none !important; }
+  .animate-float,
+  .animate-aurora,
+  .animate-drift,
+  .animate-scan { animation: none !important; }
+}
+
+/* --------------------------------------------------------------------------
+   Low-power device mode (phones, <=4GB memory, <=4 cores, Save-Data, no WebGL,
+   reduced motion). Set on <html data-low-power="true"> by AppShell.
+   -------------------------------------------------------------------------- */
+html[data-low-power] body {
+  background-attachment: scroll;
+}
+html[data-low-power] .glass,
+html[data-low-power] .glass-strong,
+html[data-low-power] .card,
+html[data-low-power] .card-hover,
+html[data-low-power] [class*='backdrop-blur'] {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+html[data-low-power] .glass,
+html[data-low-power] .glass-strong {
+  background: var(--glass-bg-strong);
+}
+html[data-low-power] .animate-aurora,
+html[data-low-power] .animate-float,
+html[data-low-power] .animate-drift,
+html[data-low-power] .animate-scan,
+html[data-low-power] .animate-ping,
+html[data-low-power] .animate-pulse,
+html[data-low-power] .animate-pulse-ring,
+html[data-low-power] .animate-shimmer,
+html[data-low-power] .animate-spin,
+html[data-low-power] .animate-spin-slow,
+html[data-low-power] .animate-soft-pulse {
+  animation: none !important;
+}
+html[data-low-power] .animate-marquee {
+  animation: none !important;
+  flex-wrap: wrap;
+  width: 100%;
+  max-width: 100%;
+}
+html[data-low-power] .ambient-heavy {
+  display: none !important;
+}
+html[data-low-power] .skeleton::after {
+  animation: none !important;
+  display: none;
+}
+html[data-low-power] .text-gradient-aurora {
+  animation: none !important;
+}
+
+/* Long content safety */
+.break-words-safe { overflow-wrap: anywhere; word-break: break-word; }
+.user-content { overflow-wrap: anywhere; word-break: break-word; min-width: 0; }
+
+/* --------------------------------------------------------------------------
+   Print / PDF stylesheet (Results A4 / Letter)
+   -------------------------------------------------------------------------- */
+@media print {
+  @page {
+    margin: 12mm;
+  }
+  html, body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+  }
+  body {
+    background-image: none !important;
+    font-size: 11pt;
+  }
+  header, nav, footer, .no-print, [data-print='hide'],
+  .toast-region, [aria-label='Mobile navigation'] {
+    display: none !important;
+  }
+  #main-content {
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+  .page-shell {
+    max-width: none !important;
+    padding: 0 !important;
+  }
+  .card, .glass, .glass-strong {
+    background: #ffffff !important;
+    box-shadow: none !important;
+    border: 1px solid #cbd5e1 !important;
+    color: #0f172a !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .card *,
+  .glass *,
+  .glass-strong * {
+    color: #0f172a !important;
+  }
+  h1, h2, h3, h4 {
+    color: #0f172a !important;
+  }
+  .page-break-before { break-before: page; page-break-before: always; }
+  .page-break-avoid { break-inside: avoid; page-break-inside: avoid; }
+  .print-expand { max-height: none !important; overflow: visible !important; }
+  button, a[href] {
+    min-height: 0 !important;
+    min-width: 0 !important;
+  }
+  a[href]::after { content: ''; }
 }
 
 /* --------------------------------------------------------------------------
    Light-theme contrast for the accent text utilities.
-
-   Accent copy uses the 100–300 Tailwind shades so it reads on dark glass.
-   Those same shades are far too pale on the light canvas, so the dark-theme
-   value is swapped for a darker shade that still clears WCAG AA. Keeping this
-   in one place means every badge, pill and status label inherits the fix.
    -------------------------------------------------------------------------- */
 html.light .text-violet-100,
 html.light .text-violet-200,

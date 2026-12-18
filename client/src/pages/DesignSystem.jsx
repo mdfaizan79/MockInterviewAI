@@ -61,16 +61,16 @@ export default function DesignSystem() {
   return (
     <div className="min-h-dvh">
       <AppHeader title="Design System" />
-      <main className="page-shell max-w-5xl py-10">
+      <main className="page-shell max-w-5xl pb-[calc(3rem+env(safe-area-inset-bottom))] pt-6 sm:py-10">
         <div className="mb-10">
           <Badge tone="violet">Dev only</Badge>
-          <h1 className="mt-4 font-display text-4xl font-bold tracking-tight">Neural Glass <span className="text-gradient">Design System</span></h1>
+          <h1 className="mt-4 break-words-safe font-display text-3xl font-bold tracking-tight xs:text-4xl">Neural Glass <span className="text-gradient">Design System</span></h1>
           <p className="mt-3 max-w-2xl text-sm leading-relaxed text-ink-muted">
             The living reference for MockAI. Dark-first, accessible, reduced-motion aware, and built from a single token source.
           </p>
           <div className="mt-5 flex flex-wrap items-center gap-2">
             {['Foundations', 'Buttons', 'Inputs', 'Feedback', 'Navigation', 'Data'].map(item => (
-              <a key={item} href={`#${item.toLowerCase()}`} className="chip rounded-full border border-[var(--glass-border)] px-3 py-1 text-xs font-semibold text-ink-muted transition hover:text-ink">{item}</a>
+              <a key={item} href={`#${item.toLowerCase()}`} className="chip inline-flex min-h-11 items-center rounded-full border border-[var(--glass-border)] px-3.5 py-2 text-xs font-semibold text-ink-muted transition hover:text-ink">{item}</a>
             ))}
           </div>
         </div>
@@ -87,11 +87,11 @@ export default function DesignSystem() {
               </div>
             ))}
           </div>
-          <div className="mt-6 rounded-2xl border border-[var(--glass-border)] p-5">
-            <p className="font-display text-4xl font-bold">Display / Sora</p>
+          <div className="mt-6 min-w-0 overflow-hidden rounded-2xl border border-[var(--glass-border)] p-4 xs:p-5">
+            <p className="break-words-safe font-display text-3xl font-bold xs:text-4xl">Display / Sora</p>
             <p className="mt-2 font-display text-xl font-semibold">Headline 2XL — build signal, not noise</p>
             <p className="mt-2 text-base text-ink-muted">Body / Inter — clear, calm, readable at every size from 360px to 4K.</p>
-            <p className="mt-2 font-mono text-sm text-cyan-300">Mono / JetBrains Mono · 02:45 · while (true) {'{'} focus(); {'}'}</p>
+            <p className="mt-2 min-w-0 break-words-safe font-mono text-xs text-cyan-300 sm:text-sm">Mono / JetBrains Mono · 02:45 · while (true) {'{'} focus(); {'}'}</p>
           </div>
         </Section>
 
@@ -171,7 +171,7 @@ export default function DesignSystem() {
         <Section id="navigation" title="Navigation & overlays" description="Tabs, steppers, modals, drawers, tooltips, command hints.">
           <Tabs label="Demo tabs" value={tab} onChange={setTab} tabs={[{ id: 'overview', label: 'Overview' }, { id: 'skills', label: 'Skills', count: 6 }, { id: 'review', label: 'Review', count: 20 }]} />
           <div className="mt-6"><Stepper steps={[{ id: '1', label: 'Upload' }, { id: '2', label: 'Review' }, { id: '3', label: 'Configure' }, { id: '4', label: 'Proof' }]} current={2} /></div>
-          <div className="mt-6 flex flex-wrap items-center gap-3">
+          <div className="mt-6 flex max-w-full flex-wrap items-center gap-3">
             <Button variant="secondary" onClick={() => setModal(true)}>Open modal</Button>
             <Button variant="secondary" onClick={() => setDrawer(true)}>Open drawer</Button>
             <Tooltip content="This is a tooltip"><Button variant="ghost">Hover me</Button></Tooltip>

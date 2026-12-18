@@ -6,6 +6,7 @@ import {
 } from 'lucide-react'
 import { jsPDF } from 'jspdf'
 import AppHeader from '../components/AppHeader'
+import Modal from '../components/ui/Modal'
 import { atsAPI, messageFrom } from '../services/api'
 
 const ACCEPT = ['.pdf', '.docx']
@@ -144,17 +145,17 @@ function exportDocx(text, filename='resume-draft.docx') {
 function ScoreBar({ label, score, max, details }) {
   const pct = max ? Math.round((score / max) * 100) : 0
   return (
-    <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800">
-      <div className="flex items-center justify-between gap-3 mb-2">
-        <p className="text-sm font-bold text-slate-800 dark:text-slate-100">{label}</p>
-        <p className={`text-sm font-black ${scoreColor(score, max)}`}>{score}/{max}</p>
+    <div className="min-w-0 rounded-2xl border border-slate-100 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-800/50">
+      <div className="mb-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+        <p className="break-words-safe text-sm font-bold text-slate-800 dark:text-slate-100">{label}</p>
+        <p className={`shrink-0 text-sm font-black ${scoreColor(score, max)}`}>{score}/{max}</p>
       </div>
-      <div className="h-2.5 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
+      <div className="h-2.5 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700">
         <div className={`h-full rounded-full ${pct >= 80 ? 'bg-emerald-500' : pct >= 60 ? 'bg-amber-500' : 'bg-red-500'}`} style={{ width: `${pct}%` }} />
       </div>
       {details?.length > 0 && (
         <ul className="mt-3 space-y-1.5">
-          {details.slice(0, 4).map((d, i) => <li key={i} className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">• {d}</li>)}
+          {details.slice(0, 4).map((d, i) => <li key={i} className="break-words-safe text-xs leading-relaxed text-slate-500 dark:text-slate-400">• {d}</li>)}
         </ul>
       )}
     </div>
@@ -181,6 +182,9 @@ export default function ATSChecker() {
   const [draftText, setDraftText] = useState('')
   const [confirmedKeywords, setConfirmedKeywords] = useState([])
   const [notice, setNotice] = useState('')
+  const [pendingDelete, setPendingDelete] = useState(null)
+  const [deleting, setDeleting] = useState(false)
+  const [dragOver, setDragOver] = useState(false)
   const inputRef = useRef()
 
   const loadHistory = async () => {
@@ -242,12 +246,14 @@ export default function ATSChecker() {
   }
 
   const removeReport = async (id) => {
-    if (!window.confirm('Delete this ATS report?')) return
+    setDeleting(true)
     try {
       await atsAPI.remove(id)
       if (report?.id === id) setReport(null)
+      setPendingDelete(null)
       await loadHistory()
     } catch (err) { setError(messageFrom(err, 'Could not delete report.')) }
+    finally { setDeleting(false) }
   }
 
   const generateDraft = async () => {
@@ -298,99 +304,101 @@ export default function ATSChecker() {
   const changes = report?.draft?.changes || []
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 transition-colors">
+    <div className="min-h-dvh bg-slate-50 transition-colors dark:bg-slate-950">
       <AppHeader title="ATS Checker" />
-      <div className="max-w-6xl mx-auto px-4 py-8 space-y-6">
-        <div className="card p-6 sm:p-8 border-transparent">
-          <div className="flex flex-col lg:flex-row lg:items-start gap-6">
-            <div className="flex-1">
-              <p className="text-xs font-black uppercase tracking-[0.2em] text-primary-600 dark:text-primary-400 mb-2">ATS Resume Checker</p>
-              <h1 className="text-3xl sm:text-4xl font-black text-slate-900 dark:text-white">See how ATS reads your resume</h1>
-              <p className="text-sm text-slate-500 dark:text-slate-400 mt-3 max-w-2xl">Upload your resume, optionally add a job description, and get a rule-based ATS score with practical fixes. Your report is private to your account.</p>
+      <div className="mx-auto max-w-6xl space-y-6 px-4 pb-[calc(7rem+env(safe-area-inset-bottom))] pt-6 sm:pt-8 lg:pb-12">
+        <div className="card min-w-0 border-transparent p-4 xs:p-5 sm:p-8">
+          <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:gap-6">
+            <div className="min-w-0 flex-1">
+              <p className="mb-2 break-words-safe text-xs font-black uppercase tracking-[0.2em] text-primary-600 dark:text-primary-400">ATS Resume Checker</p>
+              <h1 className="break-words-safe text-2xl font-black text-slate-900 dark:text-white xs:text-3xl sm:text-4xl">See how ATS reads your resume</h1>
+              <p className="mt-3 max-w-2xl break-words-safe text-sm text-slate-500 dark:text-slate-400">Upload your resume, optionally add a job description, and get a rule-based ATS score with practical fixes. Your report is private to your account.</p>
             </div>
-            <div className="flex items-center gap-2 px-4 py-3 rounded-2xl bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-100 dark:border-emerald-900/40 text-emerald-700 dark:text-emerald-300 text-sm font-semibold">
-              <ShieldCheck className="w-4 h-4" /> Logged-in & private
+            <div className="flex max-w-full flex-wrap items-center gap-2 self-start rounded-2xl border border-emerald-100 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-700 dark:border-emerald-900/40 dark:bg-emerald-900/20 dark:text-emerald-300">
+              <ShieldCheck className="h-4 w-4 shrink-0" aria-hidden /> <span className="min-w-0 break-words-safe">Logged-in &amp; private</span>
             </div>
           </div>
 
-          <form onSubmit={submit} className="mt-8 grid lg:grid-cols-2 gap-5">
-            <div>
-              <label className="block text-xs font-black uppercase tracking-widest text-slate-400 mb-2">Resume (PDF or DOCX, max 5MB)</label>
+          <form onSubmit={submit} className="mt-6 grid grid-cols-1 gap-5 sm:mt-8 lg:grid-cols-2">
+            <div className="min-w-0">
+              <label htmlFor="ats-resume-input" className="mb-2 block break-words-safe text-xs font-black uppercase tracking-widest text-slate-400">Resume (PDF or DOCX, max 5MB)</label>
               <div
-                onDragOver={e => { e.preventDefault(); }}
-                onDrop={e => { e.preventDefault(); onPick(e.dataTransfer.files?.[0]) }}
-                className="rounded-2xl border-2 border-dashed border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/30 p-5"
+                onDragEnter={e => { e.preventDefault(); setDragOver(true) }}
+                onDragOver={e => { e.preventDefault(); setDragOver(true) }}
+                onDragLeave={e => { e.preventDefault(); setDragOver(false) }}
+                onDrop={e => { e.preventDefault(); setDragOver(false); onPick(e.dataTransfer.files?.[0]) }}
+                className={`min-w-0 rounded-2xl border-2 border-dashed p-4 transition-colors xs:p-5 ${dragOver ? 'border-primary-400 bg-primary-50/60 dark:border-primary-500 dark:bg-primary-900/20' : 'border-slate-200 bg-slate-50/70 dark:border-slate-700 dark:bg-slate-800/30'}`}
               >
-                <input ref={inputRef} type="file" accept=".pdf,.docx" className="hidden" onChange={e => { onPick(e.target.files?.[0]); e.target.value = '' }} />
-                <div className="flex items-center gap-4">
-                  <div className="w-12 h-12 rounded-2xl bg-primary-50 dark:bg-primary-900/30 flex items-center justify-center flex-shrink-0">
-                    <FileText className="w-6 h-6 text-primary-600 dark:text-primary-400" />
+                <input ref={inputRef} id="ats-resume-input" type="file" accept=".pdf,.docx" className="hidden" onChange={e => { onPick(e.target.files?.[0]); e.target.value = '' }} />
+                <div className="flex flex-col gap-3 xs:flex-row xs:items-center xs:gap-4">
+                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-primary-50 dark:bg-primary-900/30">
+                    <FileText className="h-6 w-6 text-primary-600 dark:text-primary-400" aria-hidden />
                   </div>
                   <div className="min-w-0 flex-1">
-                    <p className="font-bold text-slate-800 dark:text-slate-100 truncate">{file ? file.name : 'Choose a resume file'}</p>
-                    <p className="text-xs text-slate-400 mt-1">{file ? `${(file.size / 1024 / 1024).toFixed(2)} MB` : 'Text-based PDF/DOCX only. Scanned/image-only files are rejected.'}</p>
+                    <p className="break-words-safe font-bold text-slate-800 dark:text-slate-100">{file ? file.name : 'Choose a resume file'}</p>
+                    <p className="mt-1 break-words-safe text-xs text-slate-400">{file ? `${(file.size / 1024 / 1024).toFixed(2)} MB` : 'Text-based PDF/DOCX only or drop it here. Scanned/image-only files are rejected.'}</p>
                   </div>
-                  <button type="button" onClick={() => inputRef.current?.click()} className="btn-secondary text-sm py-2.5 px-4">
-                    <Upload className="w-4 h-4" /> {file ? 'Change' : 'Upload'}
+                  <button type="button" onClick={() => inputRef.current?.click()} className="btn-secondary inline-flex min-h-11 w-full shrink-0 items-center justify-center gap-2 px-4 text-sm xs:w-auto">
+                    <Upload className="h-4 w-4 shrink-0" aria-hidden /> {file ? 'Change file' : 'Choose file'}
                   </button>
                 </div>
               </div>
             </div>
 
-            <div className="space-y-4">
-              <div>
-                <label htmlFor="targetRole" className="block text-xs font-black uppercase tracking-widest text-slate-400 mb-2">Target role (optional)</label>
-                <input id="targetRole" value={targetRole} onChange={e => setTargetRole(e.target.value)} maxLength={80} placeholder="e.g. Frontend Developer" className="input" />
+            <div className="min-w-0 space-y-4">
+              <div className="min-w-0">
+                <label htmlFor="targetRole" className="mb-2 block break-words-safe text-xs font-black uppercase tracking-widest text-slate-400">Target role (optional)</label>
+                <input id="targetRole" value={targetRole} onChange={e => setTargetRole(e.target.value)} maxLength={80} autoComplete="off" enterKeyHint="next" placeholder="e.g. Frontend Developer" className="input text-base" />
               </div>
-              <div>
-                <label htmlFor="jd" className="block text-xs font-black uppercase tracking-widest text-slate-400 mb-2">Job description (optional, best for keyword match)</label>
-                <textarea id="jd" value={jobDescription} onChange={e => setJobDescription(e.target.value)} maxLength={6000} rows={4} placeholder="Paste the job description here..." className="input resize-none" />
+              <div className="min-w-0">
+                <label htmlFor="jd" className="mb-2 block break-words-safe text-xs font-black uppercase tracking-widest text-slate-400">Job description (optional, best for keyword match)</label>
+                <textarea id="jd" value={jobDescription} onChange={e => setJobDescription(e.target.value)} maxLength={6000} rows={4} autoComplete="off" enterKeyHint="done" placeholder="Paste the job description here..." className="input resize-y text-base" />
               </div>
             </div>
 
-            <div className="lg:col-span-2 flex flex-col sm:flex-row items-start sm:items-center gap-3">
-              <button type="submit" disabled={loading} className="btn-primary inline-flex items-center gap-2 disabled:opacity-60">
-                {loading ? <><Loader2 className="w-4 h-4 animate-spin" /> Analyzing resume…</> : <><Sparkles className="w-4 h-4" /> Check ATS score</>}
+            <div className="flex flex-col items-stretch gap-3 xs:flex-row xs:items-center lg:col-span-2">
+              <button type="submit" disabled={loading} className="btn-primary inline-flex min-h-11 w-full items-center justify-center gap-2 px-4 disabled:opacity-60 xs:w-auto">
+                {loading ? <><Loader2 className="h-4 w-4 shrink-0 animate-spin motion-reduce:animate-none" aria-hidden /> Analyzing resume…</> : <><Sparkles className="h-4 w-4 shrink-0" aria-hidden /> Check ATS score</>}
               </button>
-              <p className="text-xs text-slate-400">Rule-based checks are deterministic. AI is used only for content suggestions.</p>
+              <p className="break-words-safe text-xs text-slate-400">Rule-based checks are deterministic. AI is used only for content suggestions.</p>
             </div>
           </form>
 
           {error && (
-            <div className="mt-5 flex items-start gap-3 rounded-2xl bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-900/40 px-4 py-3 text-sm text-red-700 dark:text-red-300">
-              <AlertCircle className="w-5 h-5 flex-shrink-0 mt-0.5" /> <span>{error}</span>
+            <div className="mt-5 flex min-w-0 items-start gap-3 break-words-safe rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-900/40 dark:bg-red-900/20 dark:text-red-300" role="alert">
+              <AlertCircle className="mt-0.5 h-5 w-5 shrink-0" aria-hidden /> <span className="min-w-0 break-words-safe">{error}</span>
             </div>
           )}
           {notice && (
-            <div className="mt-5 flex items-start gap-3 rounded-2xl bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-200 dark:border-emerald-900/40 px-4 py-3 text-sm text-emerald-700 dark:text-emerald-300">
-              <CheckCircle className="w-5 h-5 flex-shrink-0 mt-0.5" /> <span>{notice}</span>
+            <div className="mt-5 flex min-w-0 items-start gap-3 break-words-safe rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700 dark:border-emerald-900/40 dark:bg-emerald-900/20 dark:text-emerald-300" role="status">
+              <CheckCircle className="mt-0.5 h-5 w-5 shrink-0" aria-hidden /> <span className="min-w-0 break-words-safe">{notice}</span>
             </div>
           )}
         </div>
 
         {report && (
           <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="space-y-6">
-            <div className="grid lg:grid-cols-3 gap-6">
-              <div className="card p-6 border-transparent lg:col-span-1">
-                <p className="text-xs font-black uppercase tracking-widest text-slate-400 mb-2">Overall ATS score</p>
-                <div className="flex items-end gap-3">
-                  <p className={`text-5xl font-black ${report.overallScore >= 80 ? 'text-emerald-600 dark:text-emerald-400' : report.overallScore >= 60 ? 'text-amber-600 dark:text-amber-400' : 'text-red-600 dark:text-red-400'}`}>{report.overallScore}</p>
-                  <p className="text-slate-400 font-bold mb-1">/100</p>
+            <div className="grid grid-cols-1 gap-5 sm:gap-6 lg:grid-cols-3">
+              <div className="card min-w-0 border-transparent p-4 xs:p-5 sm:p-6 lg:col-span-1">
+                <p className="mb-2 break-words-safe text-xs font-black uppercase tracking-widest text-slate-400">Overall ATS score</p>
+                <div className="flex flex-wrap items-end gap-x-3 gap-y-1">
+                  <p className={`break-words-safe text-5xl font-black ${report.overallScore >= 80 ? 'text-emerald-600 dark:text-emerald-400' : report.overallScore >= 60 ? 'text-amber-600 dark:text-amber-400' : 'text-red-600 dark:text-red-400'}`}>{report.overallScore}</p>
+                  <p className="mb-1 font-bold text-slate-400">/100</p>
                 </div>
-                <div className={`mt-4 inline-flex px-3 py-2 rounded-xl border text-sm font-black ${verdictStyles[report.verdict] || verdictStyles['Needs Improvement']}`}>{report.verdict}</div>
-                <p className="text-sm text-slate-500 dark:text-slate-400 mt-4 leading-relaxed">{report.verdictNote}</p>
+                <div className={`mt-4 inline-flex max-w-full break-words-safe rounded-xl border px-3 py-2 text-sm font-black ${verdictStyles[report.verdict] || verdictStyles['Needs Improvement']}`}>{report.verdict}</div>
+                <p className="mt-4 break-words-safe text-sm leading-relaxed text-slate-500 dark:text-slate-400">{report.verdictNote}</p>
                 {report.previousScore !== null && report.previousScore !== undefined && (
-                  <div className="mt-4 p-3 rounded-2xl bg-primary-50 dark:bg-primary-900/20 border border-primary-100 dark:border-primary-900/40 text-sm">
-                    <p className="font-black text-primary-700 dark:text-primary-300">Score change</p>
-                    <p className="text-slate-600 dark:text-slate-300 mt-1">Old: <strong>{report.previousScore}</strong> → New: <strong>{report.overallScore}</strong> ({report.overallScore - report.previousScore >= 0 ? '+' : ''}{report.overallScore - report.previousScore})</p>
+                  <div className="mt-4 min-w-0 break-words-safe rounded-2xl border border-primary-100 bg-primary-50 p-3 text-sm dark:border-primary-900/40 dark:bg-primary-900/20">
+                    <p className="break-words-safe font-black text-primary-700 dark:text-primary-300">Score change</p>
+                    <p className="mt-1 break-words-safe text-slate-600 dark:text-slate-300">Old: <strong>{report.previousScore}</strong> → New: <strong>{report.overallScore}</strong> ({report.overallScore - report.previousScore >= 0 ? '+' : ''}{report.overallScore - report.previousScore})</p>
                   </div>
                 )}
-                <p className="text-[11px] text-slate-400 mt-4 leading-relaxed">Estimate only. Different ATS systems parse and rank resumes differently.</p>
+                <p className="mt-4 break-words-safe text-[11px] leading-relaxed text-slate-400">Estimate only. Different ATS systems parse and rank resumes differently.</p>
               </div>
 
-              <div className="card p-6 border-transparent lg:col-span-2">
-                <h2 className="font-black text-slate-900 dark:text-white mb-4">Score breakdown</h2>
-                <div className="grid sm:grid-cols-2 gap-4">
+              <div className="card min-w-0 border-transparent p-4 xs:p-5 sm:p-6 lg:col-span-2">
+                <h2 className="mb-4 break-words-safe font-black text-slate-900 dark:text-white">Score breakdown</h2>
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <ScoreBar label="Parsing & formatting" score={report.scoreBreakdown?.parsing?.score || 0} max={30} details={report.scoreBreakdown?.parsing?.details} />
                   <ScoreBar label="Sections" score={report.scoreBreakdown?.sections?.score || 0} max={20} details={report.scoreBreakdown?.sections?.details} />
                   <ScoreBar label="Keywords" score={report.scoreBreakdown?.keywords?.score || 0} max={25} details={report.scoreBreakdown?.keywords?.details} />
@@ -399,30 +407,30 @@ export default function ATSChecker() {
               </div>
             </div>
 
-            <div className="grid lg:grid-cols-2 gap-6">
-              <div className="card p-6 border-transparent">
-                <h2 className="font-black text-slate-900 dark:text-white mb-4">Issues (priority order)</h2>
+            <div className="grid grid-cols-1 gap-5 sm:gap-6 lg:grid-cols-2">
+              <div className="card min-w-0 border-transparent p-4 xs:p-5 sm:p-6">
+                <h2 className="mb-4 break-words-safe font-black text-slate-900 dark:text-white">Issues (priority order)</h2>
                 <div className="space-y-3">
-                  {(report.issues || []).length === 0 && <p className="text-sm text-slate-500">No major issues detected.</p>}
+                  {(report.issues || []).length === 0 && <p className="break-words-safe text-sm text-slate-500">No major issues detected.</p>}
                   {(report.issues || []).map((issue) => (
-                    <div key={issue.id} className="p-4 rounded-2xl border border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/30">
-                      <div className="flex items-center gap-2 flex-wrap mb-2">
-                        <span className={`px-2 py-0.5 rounded-full text-[10px] font-black uppercase ${issue.priority === 'high' ? 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300' : issue.priority === 'medium' ? 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300' : 'bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-200'}`}>{issue.priority}</span>
-                        <span className="text-xs font-bold text-slate-400">{issue.category}</span>
+                    <div key={issue.id} className="min-w-0 rounded-2xl border border-slate-100 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-800/30">
+                      <div className="mb-2 flex flex-wrap items-center gap-2">
+                        <span className={`rounded-full px-2 py-0.5 text-[10px] font-black uppercase ${issue.priority === 'high' ? 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300' : issue.priority === 'medium' ? 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300' : 'bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-200'}`}>{issue.priority}</span>
+                        <span className="break-words-safe text-xs font-bold text-slate-400">{issue.category}</span>
                       </div>
-                      <p className="text-sm font-bold text-slate-800 dark:text-slate-100">{issue.title}</p>
-                      <p className="text-xs text-slate-500 dark:text-slate-400 mt-2"><strong className="text-slate-600 dark:text-slate-300">What:</strong> {issue.what}</p>
-                      <p className="text-xs text-slate-500 dark:text-slate-400 mt-1"><strong className="text-slate-600 dark:text-slate-300">Why it matters:</strong> {issue.why}</p>
-                      <p className="text-xs text-slate-500 dark:text-slate-400 mt-1"><strong className="text-slate-600 dark:text-slate-300">Fix:</strong> {issue.fix}</p>
+                      <p className="break-words-safe text-sm font-bold text-slate-800 dark:text-slate-100">{issue.title}</p>
+                      <p className="mt-2 break-words-safe text-xs text-slate-500 dark:text-slate-400"><strong className="text-slate-600 dark:text-slate-300">What:</strong> {issue.what}</p>
+                      <p className="mt-1 break-words-safe text-xs text-slate-500 dark:text-slate-400"><strong className="text-slate-600 dark:text-slate-300">Why it matters:</strong> {issue.why}</p>
+                      <p className="mt-1 break-words-safe text-xs text-slate-500 dark:text-slate-400"><strong className="text-slate-600 dark:text-slate-300">Fix:</strong> {issue.fix}</p>
                     </div>
                   ))}
                 </div>
               </div>
 
-              <div className="space-y-6">
-                <div className="card p-6 border-transparent">
-                  <h2 className="font-black text-slate-900 dark:text-white mb-2">Keywords</h2>
-                  <p className="text-xs text-slate-400 mb-4">
+              <div className="min-w-0 space-y-5 sm:space-y-6">
+                <div className="card min-w-0 border-transparent p-4 xs:p-5 sm:p-6">
+                  <h2 className="mb-2 break-words-safe font-black text-slate-900 dark:text-white">Keywords</h2>
+                  <p className="mb-4 break-words-safe text-xs text-slate-400">
                     {report.scoreBreakdown?.keywords?.skipped
                       ? 'No job description/target role provided — keyword check skipped and score rescaled.'
                       : report.scoreBreakdown?.keywords?.mode === 'target_role'
@@ -431,32 +439,32 @@ export default function ATSChecker() {
                   </p>
                   {!report.scoreBreakdown?.keywords?.skipped && (
                     <>
-                      <p className="text-xs font-black uppercase tracking-widest text-emerald-600 dark:text-emerald-400 mb-2">Matched ({matchedKeywords.length})</p>
-                      <div className="flex flex-wrap gap-2 mb-4">
-                        {matchedKeywords.length ? matchedKeywords.map(k => <span key={k} className="px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-300 text-xs font-semibold">{k}</span>) : <span className="text-xs text-slate-400">None detected.</span>}
+                      <p className="mb-2 break-words-safe text-xs font-black uppercase tracking-widest text-emerald-600 dark:text-emerald-400">Matched ({matchedKeywords.length})</p>
+                      <div className="mb-4 flex flex-wrap gap-2">
+                        {matchedKeywords.length ? matchedKeywords.map(k => <span key={k} className="inline-flex min-h-9 max-w-full items-center break-words-safe rounded-lg bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700 dark:bg-emerald-900/20 dark:text-emerald-300">{k}</span>) : <span className="break-words-safe text-xs text-slate-400">None detected.</span>}
                       </div>
-                      <p className="text-xs font-black uppercase tracking-widest text-red-600 dark:text-red-400 mb-2">Missing ({missingKeywords.length})</p>
+                      <p className="mb-2 break-words-safe text-xs font-black uppercase tracking-widest text-red-600 dark:text-red-400">Missing ({missingKeywords.length})</p>
                       <div className="flex flex-wrap gap-2">
-                        {missingKeywords.length ? missingKeywords.map(k => <span key={k} className="px-2.5 py-1 rounded-lg bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-300 text-xs font-semibold">{k}</span>) : <span className="text-xs text-slate-400">No major missing keywords detected.</span>}
+                        {missingKeywords.length ? missingKeywords.map(k => <span key={k} className="inline-flex min-h-9 max-w-full items-center break-words-safe rounded-lg bg-red-50 px-2.5 py-1 text-xs font-semibold text-red-700 dark:bg-red-900/20 dark:text-red-300">{k}</span>) : <span className="break-words-safe text-xs text-slate-400">No major missing keywords detected.</span>}
                       </div>
                     </>
                   )}
                 </div>
 
-                <div className="card p-6 border-transparent">
-                  <h2 className="font-black text-slate-900 dark:text-white mb-4">Before / after examples</h2>
+                <div className="card min-w-0 border-transparent p-4 xs:p-5 sm:p-6">
+                  <h2 className="mb-4 break-words-safe font-black text-slate-900 dark:text-white">Before / after examples</h2>
                   <div className="space-y-4">
-                    {(report.beforeAfterExamples || []).length === 0 && <p className="text-sm text-slate-500">No examples generated.</p>}
+                    {(report.beforeAfterExamples || []).length === 0 && <p className="break-words-safe text-sm text-slate-500">No examples generated.</p>}
                     {(report.beforeAfterExamples || []).map((ex, i) => (
-                      <div key={i} className="rounded-2xl border border-slate-100 dark:border-slate-800 overflow-hidden">
-                        <div className="p-3 bg-red-50/60 dark:bg-red-900/10 border-b border-slate-100 dark:border-slate-800">
-                          <p className="text-[10px] font-black uppercase tracking-widest text-red-500 mb-1">Before</p>
-                          <p className="text-xs text-slate-700 dark:text-slate-300">{ex.before}</p>
+                      <div key={i} className="min-w-0 overflow-hidden rounded-2xl border border-slate-100 dark:border-slate-800">
+                        <div className="border-b border-slate-100 bg-red-50/60 p-3 dark:border-slate-800 dark:bg-red-900/10">
+                          <p className="mb-1 break-words-safe text-[10px] font-black uppercase tracking-widest text-red-500">Before</p>
+                          <p className="break-words-safe text-xs text-slate-700 dark:text-slate-300">{ex.before}</p>
                         </div>
-                        <div className="p-3 bg-emerald-50/60 dark:bg-emerald-900/10">
-                          <p className="text-[10px] font-black uppercase tracking-widest text-emerald-600 mb-1">After</p>
-                          <p className="text-xs text-slate-700 dark:text-slate-300">{ex.after}</p>
-                          {ex.note && <p className="text-[11px] text-slate-400 mt-2">{ex.note}</p>}
+                        <div className="bg-emerald-50/60 p-3 dark:bg-emerald-900/10">
+                          <p className="mb-1 break-words-safe text-[10px] font-black uppercase tracking-widest text-emerald-600">After</p>
+                          <p className="break-words-safe text-xs text-slate-700 dark:text-slate-300">{ex.after}</p>
+                          {ex.note && <p className="mt-2 break-words-safe text-[11px] text-slate-400">{ex.note}</p>}
                         </div>
                       </div>
                     ))}
@@ -465,28 +473,28 @@ export default function ATSChecker() {
               </div>
             </div>
 
-            <div className="card p-6 sm:p-8 border-transparent">
-              <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4 mb-5">
-                <div>
-                  <h2 className="text-xl font-black text-slate-900 dark:text-white">Improve my resume</h2>
-                  <p className="text-sm text-slate-500 dark:text-slate-400 mt-2 max-w-3xl">Generates an editable, clean single-column draft. It will <strong>not</strong> invent jobs, skills, dates, or numbers. Missing metrics become placeholders like <code>[add result]</code>.</p>
+            <div className="card min-w-0 border-transparent p-4 xs:p-5 sm:p-8">
+              <div className="mb-5 flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+                <div className="min-w-0">
+                  <h2 className="break-words-safe text-xl font-black text-slate-900 dark:text-white">Improve my resume</h2>
+                  <p className="mt-2 max-w-3xl break-words-safe text-sm text-slate-500 dark:text-slate-400">Generates an editable, clean single-column draft. It will <strong>not</strong> invent jobs, skills, dates, or numbers. Missing metrics become placeholders like <code>[add result]</code>.</p>
                 </div>
-                <button onClick={generateDraft} disabled={draftLoading} className="btn-primary inline-flex items-center gap-2 disabled:opacity-60">
-                  {draftLoading ? <><Loader2 className="w-4 h-4 animate-spin" /> Generating draft…</> : <><Sparkles className="w-4 h-4" /> {report.draft?.text ? 'Regenerate draft' : 'Generate improved draft'}</>}
+                <button onClick={generateDraft} disabled={draftLoading} className="btn-primary inline-flex min-h-11 w-full shrink-0 items-center justify-center gap-2 px-4 disabled:opacity-60 lg:w-auto">
+                  {draftLoading ? <><Loader2 className="h-4 w-4 shrink-0 animate-spin motion-reduce:animate-none" aria-hidden /> Generating draft…</> : <><Sparkles className="h-4 w-4 shrink-0" aria-hidden /> {report.draft?.text ? 'Regenerate draft' : 'Generate improved draft'}</>}
                 </button>
               </div>
 
               {missingKeywords.length > 0 && (
-                <div className="mb-5 p-4 rounded-2xl bg-amber-50 dark:bg-amber-900/10 border border-amber-200 dark:border-amber-900/40">
-                  <p className="text-sm font-bold text-amber-800 dark:text-amber-300">Confirm missing keywords you actually have (optional)</p>
-                  <p className="text-xs text-amber-700/80 dark:text-amber-400/80 mt-1">Only checked skills may be added to the draft. Leave unchecked if you don't have them.</p>
+                <div className="mb-5 min-w-0 rounded-2xl border border-amber-200 bg-amber-50 p-4 dark:border-amber-900/40 dark:bg-amber-900/10">
+                  <p className="break-words-safe text-sm font-bold text-amber-800 dark:text-amber-300">Confirm missing keywords you actually have (optional)</p>
+                  <p className="mt-1 break-words-safe text-xs text-amber-700/80 dark:text-amber-400/80">Only checked skills may be added to the draft. Leave unchecked if you don't have them.</p>
                   <div className="mt-3 flex flex-wrap gap-2">
                     {missingKeywords.slice(0, 20).map((kw) => {
                       const checked = confirmedKeywords.includes(kw)
                       return (
-                        <label key={kw} className={`inline-flex items-center gap-2 px-3 py-2 rounded-xl border text-xs font-semibold cursor-pointer ${checked ? 'bg-primary-50 border-primary-300 text-primary-700 dark:bg-primary-900/20 dark:border-primary-700 dark:text-primary-300' : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'}`}>
-                          <input type="checkbox" checked={checked} onChange={() => setConfirmedKeywords(prev => checked ? prev.filter(x => x !== kw) : [...prev, kw])} />
-                          {kw}
+                        <label key={kw} className={`inline-flex min-h-11 max-w-full cursor-pointer items-center gap-2 break-words-safe rounded-xl border px-3 py-2 text-left text-xs font-semibold ${checked ? 'border-primary-300 bg-primary-50 text-primary-700 dark:border-primary-700 dark:bg-primary-900/20 dark:text-primary-300' : 'border-slate-200 bg-white text-slate-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300'}`}>
+                          <input type="checkbox" className="h-5 w-5 shrink-0" checked={checked} onChange={() => setConfirmedKeywords(prev => checked ? prev.filter(x => x !== kw) : [...prev, kw])} />
+                          <span className="min-w-0 break-words-safe">{kw}</span>
                         </label>
                       )
                     })}
@@ -495,35 +503,35 @@ export default function ATSChecker() {
               )}
 
               {changes.length > 0 && (
-                <div className="mb-5">
-                  <h3 className="text-sm font-black text-slate-800 dark:text-slate-100 mb-3">Suggested changes (accept/reject)</h3>
+                <div className="mb-5 min-w-0">
+                  <h3 className="mb-3 break-words-safe text-sm font-black text-slate-800 dark:text-slate-100">Suggested changes (accept/reject)</h3>
                   <div className="space-y-3">
                     {changes.map((c) => (
-                      <div key={c.id} className="p-4 rounded-2xl border border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/30">
-                        <div className="flex items-center justify-between gap-3 flex-wrap mb-2">
-                          <div className="flex items-center gap-2">
-                            <span className="text-xs font-black text-slate-400 uppercase">{c.section}</span>
-                            <span className={`px-2 py-0.5 rounded-full text-[10px] font-black uppercase ${c.status === 'accepted' ? 'bg-emerald-100 text-emerald-700' : c.status === 'rejected' ? 'bg-red-100 text-red-700' : 'bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-200'}`}>{c.status}</span>
+                      <div key={c.id} className="min-w-0 rounded-2xl border border-slate-100 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-800/30">
+                        <div className="mb-2 flex flex-col gap-2 xs:flex-row xs:flex-wrap xs:items-center xs:justify-between">
+                          <div className="flex min-w-0 flex-wrap items-center gap-2">
+                            <span className="break-words-safe text-xs font-black uppercase text-slate-400">{c.section}</span>
+                            <span className={`rounded-full px-2 py-0.5 text-[10px] font-black uppercase ${c.status === 'accepted' ? 'bg-emerald-100 text-emerald-700' : c.status === 'rejected' ? 'bg-red-100 text-red-700' : 'bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-200'}`}>{c.status}</span>
                           </div>
-                          <div className="flex gap-2">
-                            <button onClick={() => setChangeStatus(c.id, 'accepted')} className="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:bg-emerald-900/20 dark:text-emerald-300">Accept</button>
-                            <button onClick={() => setChangeStatus(c.id, 'rejected')} className="px-3 py-1.5 rounded-lg text-xs font-bold bg-red-50 text-red-700 hover:bg-red-100 dark:bg-red-900/20 dark:text-red-300">Reject</button>
+                          <div className="flex flex-wrap gap-2">
+                            <button onClick={() => setChangeStatus(c.id, 'accepted')} className="min-h-11 flex-1 rounded-xl bg-emerald-50 px-3.5 py-2 text-xs font-bold text-emerald-700 dark:bg-emerald-900/20 dark:text-emerald-300 xs:flex-none">Accept</button>
+                            <button onClick={() => setChangeStatus(c.id, 'rejected')} className="min-h-11 flex-1 rounded-xl bg-red-50 px-3.5 py-2 text-xs font-bold text-red-700 dark:bg-red-900/20 dark:text-red-300 xs:flex-none">Reject</button>
                           </div>
                         </div>
-                        <p className="text-xs text-slate-500"><strong className="text-slate-600 dark:text-slate-300">Before:</strong> {c.before}</p>
-                        <p className="text-xs text-slate-500 mt-1"><strong className="text-slate-600 dark:text-slate-300">After:</strong> {c.after}</p>
-                        {c.reason && <p className="text-[11px] text-slate-400 mt-2">{c.reason}</p>}
+                        <p className="break-words-safe text-xs text-slate-500"><strong className="text-slate-600 dark:text-slate-300">Before:</strong> {c.before}</p>
+                        <p className="mt-1 break-words-safe text-xs text-slate-500"><strong className="text-slate-600 dark:text-slate-300">After:</strong> {c.after}</p>
+                        {c.reason && <p className="mt-2 break-words-safe text-[11px] text-slate-400">{c.reason}</p>}
                       </div>
                     ))}
                   </div>
                 </div>
               )}
 
-              <div>
-                <div className="flex items-center justify-between gap-3 mb-2">
-                  <label htmlFor="draftText" className="block text-xs font-black uppercase tracking-widest text-slate-400">Editable draft (single-column, ATS-friendly)</label>
-                  <div className="flex gap-2">
-                    <button onClick={saveDraftText} className="text-xs font-bold px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800">Save draft</button>
+              <div className="min-w-0">
+                <div className="mb-2 flex flex-col gap-2 xs:flex-row xs:items-center xs:justify-between">
+                  <label htmlFor="draftText" className="block break-words-safe text-xs font-black uppercase tracking-widest text-slate-400">Editable draft (single-column, ATS-friendly)</label>
+                  <div className="flex shrink-0 gap-2">
+                    <button onClick={saveDraftText} className="min-h-11 rounded-xl border border-slate-200 px-3.5 py-2 text-xs font-bold text-slate-600 dark:border-slate-700 dark:text-slate-300">Save draft</button>
                   </div>
                 </div>
                 <textarea
@@ -531,56 +539,59 @@ export default function ATSChecker() {
                   value={draftText}
                   onChange={e => setDraftText(e.target.value)}
                   rows={18}
+                  autoComplete="off"
+                  spellCheck="true"
+                  enterKeyHint="done"
                   placeholder="Generate a draft, or paste/edit your resume text here..."
-                  className="input resize-y font-mono text-xs leading-6"
+                  className="input resize-y break-words-safe font-mono text-base leading-6"
                 />
-                <p className="text-[11px] text-slate-400 mt-2">Tip: replace placeholders like <code>[add metric]</code> with real results. Don’t add skills you don’t have.</p>
+                <p className="mt-2 break-words-safe text-[11px] text-slate-400">Tip: replace placeholders like <code>[add metric]</code> with real results. Don’t add skills you don’t have.</p>
               </div>
 
-              <div className="mt-5 flex flex-col sm:flex-row flex-wrap gap-3">
-                <button onClick={recheck} disabled={recheckLoading || !draftText.trim()} className="btn-primary inline-flex items-center gap-2 disabled:opacity-60">
-                  {recheckLoading ? <><Loader2 className="w-4 h-4 animate-spin" /> Rechecking…</> : <><RefreshCw className="w-4 h-4" /> Re-check draft & show old/new score</>}
+              <div className="mt-5 flex flex-col gap-3 xs:flex-row xs:flex-wrap">
+                <button onClick={recheck} disabled={recheckLoading || !draftText.trim()} className="btn-primary inline-flex min-h-11 w-full items-center justify-center gap-2 px-4 disabled:opacity-60 xs:w-auto">
+                  {recheckLoading ? <><Loader2 className="h-4 w-4 shrink-0 animate-spin motion-reduce:animate-none" aria-hidden /> Rechecking…</> : <><RefreshCw className="h-4 w-4 shrink-0" aria-hidden /> Re-check draft & show old/new score</>}
                 </button>
-                <button onClick={() => exportPdf(draftText || report.extractedText || '', `resume-draft-${report.id}.pdf`)} disabled={!draftText.trim() && !report.extractedText} className="btn-secondary inline-flex items-center gap-2 disabled:opacity-60">
-                  <Download className="w-4 h-4" /> Export PDF
+                <button onClick={() => exportPdf(draftText || report.extractedText || '', `resume-draft-${report.id}.pdf`)} disabled={!draftText.trim() && !report.extractedText} className="btn-secondary inline-flex min-h-11 w-full items-center justify-center gap-2 px-4 disabled:opacity-60 xs:w-auto">
+                  <Download className="h-4 w-4 shrink-0" aria-hidden /> Export PDF
                 </button>
-                <button onClick={() => exportDocx(draftText || report.extractedText || '', `resume-draft-${report.id}.docx`)} disabled={!draftText.trim() && !report.extractedText} className="btn-secondary inline-flex items-center gap-2 disabled:opacity-60">
-                  <Download className="w-4 h-4" /> Export DOCX
+                <button onClick={() => exportDocx(draftText || report.extractedText || '', `resume-draft-${report.id}.docx`)} disabled={!draftText.trim() && !report.extractedText} className="btn-secondary inline-flex min-h-11 w-full items-center justify-center gap-2 px-4 disabled:opacity-60 xs:w-auto">
+                  <Download className="h-4 w-4 shrink-0" aria-hidden /> Export DOCX
                 </button>
               </div>
             </div>
           </motion.div>
         )}
 
-        <div className="card p-6 border-transparent">
-          <div className="flex items-center justify-between gap-3 mb-4">
-            <div>
-              <h2 className="font-black text-slate-900 dark:text-white">Your ATS reports</h2>
-              <p className="text-xs text-slate-400 mt-1">Only you can see these reports.</p>
+        <div className="card min-w-0 border-transparent p-4 xs:p-5 sm:p-6">
+          <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
+            <div className="min-w-0">
+              <h2 className="break-words-safe font-black text-slate-900 dark:text-white">Your ATS reports</h2>
+              <p className="mt-1 break-words-safe text-xs text-slate-400">Only you can see these reports.</p>
             </div>
-            <button onClick={loadHistory} className="text-xs font-bold px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800">Refresh</button>
+            <button onClick={loadHistory} className="min-h-11 shrink-0 rounded-xl border border-slate-200 px-3.5 py-2 text-xs font-bold text-slate-600 dark:border-slate-700 dark:text-slate-300">Refresh</button>
           </div>
           {historyLoading ? (
-            <div className="text-sm text-slate-400 flex items-center gap-2"><Loader2 className="w-4 h-4 animate-spin" /> Loading reports…</div>
+            <div className="flex items-center gap-2 text-sm text-slate-400"><Loader2 className="h-4 w-4 shrink-0 animate-spin motion-reduce:animate-none" aria-hidden /> Loading reports…</div>
           ) : history.length === 0 ? (
-            <p className="text-sm text-slate-500 dark:text-slate-400">No ATS reports yet. Upload a resume to get your first score.</p>
+            <p className="break-words-safe text-sm text-slate-500 dark:text-slate-400">No ATS reports yet. Upload a resume to get your first score.</p>
           ) : (
             <div className="space-y-3">
               {history.map((item) => (
-                <div key={item.id} className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-2xl border border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/30">
+                <div key={item.id} className="flex min-w-0 flex-col justify-between gap-3 rounded-2xl border border-slate-100 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-800/30 sm:flex-row sm:items-center">
                   <div className="min-w-0">
-                    <p className="font-bold text-slate-800 dark:text-slate-100 truncate">{item.fileName || 'Resume'}</p>
-                    <p className="text-xs text-slate-400 mt-1">{formatDate(item.createdAt)} {item.targetRole ? `· ${item.targetRole}` : ''}</p>
-                    <div className="mt-2 flex items-center gap-2 flex-wrap">
+                    <p className="break-words-safe font-bold text-slate-800 dark:text-slate-100">{item.fileName || 'Resume'}</p>
+                    <p className="mt-1 break-words-safe text-xs text-slate-400">{formatDate(item.createdAt)} {item.targetRole ? `· ${item.targetRole}` : ''}</p>
+                    <div className="mt-2 flex flex-wrap items-center gap-2">
                       <span className={`text-sm font-black ${item.overallScore >= 80 ? 'text-emerald-600' : item.overallScore >= 60 ? 'text-amber-600' : 'text-red-600'}`}>{item.overallScore}/100</span>
-                      <span className="text-xs text-slate-400">{item.verdict}</span>
-                      {item.previousScore !== null && item.previousScore !== undefined && <span className="text-xs text-primary-600 dark:text-primary-400 font-semibold">rechecked from {item.previousScore}</span>}
+                      <span className="break-words-safe text-xs text-slate-400">{item.verdict}</span>
+                      {item.previousScore !== null && item.previousScore !== undefined && <span className="break-words-safe text-xs font-semibold text-primary-600 dark:text-primary-400">rechecked from {item.previousScore}</span>}
                     </div>
                   </div>
-                  <div className="flex gap-2 flex-shrink-0">
-                    <button onClick={() => openReport(item.id)} className="btn-secondary text-sm py-2 px-4">Open</button>
-                    <button onClick={() => removeReport(item.id)} className="px-3 py-2 rounded-xl text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 border border-red-100 dark:border-red-900/30">
-                      <Trash2 className="w-4 h-4" />
+                  <div className="flex flex-wrap gap-2 sm:flex-shrink-0">
+                    <button onClick={() => openReport(item.id)} className="btn-secondary min-h-11 flex-1 px-4 py-2 text-sm xs:flex-none">Open</button>
+                    <button onClick={() => setPendingDelete(item)} aria-label={`Delete report ${item.fileName || 'Resume'}`} className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl border border-red-100 px-3 py-2 text-red-600 dark:border-red-900/30 dark:text-red-400">
+                      <Trash2 className="h-4 w-4" aria-hidden />
                     </button>
                   </div>
                 </div>
@@ -589,6 +600,24 @@ export default function ATSChecker() {
           )}
         </div>
       </div>
+
+      <Modal
+        open={Boolean(pendingDelete)}
+        onClose={() => { if (!deleting) setPendingDelete(null) }}
+        title="Delete ATS report?"
+        description={pendingDelete ? `“${pendingDelete.fileName || 'Resume'}” will be permanently removed.` : ''}
+        size="sm"
+        footer={(
+          <>
+            <button type="button" onClick={() => setPendingDelete(null)} disabled={deleting} className="btn-secondary min-h-11 px-4 text-sm disabled:opacity-60">Cancel</button>
+            <button type="button" onClick={() => removeReport(pendingDelete?.id)} disabled={deleting || !pendingDelete} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-red-600 px-4 text-sm font-bold text-white disabled:opacity-60">
+              {deleting && <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" aria-hidden />} Delete report
+            </button>
+          </>
+        )}
+      >
+        <p className="break-words-safe text-sm text-slate-600 dark:text-slate-400">This cannot be undone.</p>
+      </Modal>
     </div>
   )
 }

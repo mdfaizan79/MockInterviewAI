@@ -15,15 +15,15 @@ export default function ContinueStrip({ items = [], onDiscard, discardingId = nu
   if (!items.length) {
     return (
       <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-dashed border-[var(--glass-border)] px-4 py-4">
-        <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--glass-border)] bg-white/[0.04] text-violet-300">
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[var(--glass-border)] bg-white/[0.04] text-violet-300">
           <PlayCircle className="h-4 w-4" aria-hidden />
         </span>
         <div className="min-w-0 flex-1">
           <p className="text-sm font-semibold text-ink">Nothing left half-finished</p>
           <p className="text-xs text-ink-muted">Start a round whenever you have 10–15 minutes.</p>
         </div>
-        <Link to="/upload">
-          <Button size="sm" variant="secondary" rightIcon={<ArrowRight className="h-3.5 w-3.5" />}>
+        <Link to="/upload" className="inline-flex w-full justify-center xs:w-auto">
+          <Button size="sm" variant="secondary" className="w-full xs:w-auto" rightIcon={<ArrowRight className="h-3.5 w-3.5 shrink-0" />}>
             Start now
           </Button>
         </Link>
@@ -33,7 +33,7 @@ export default function ContinueStrip({ items = [], onDiscard, discardingId = nu
 
   return (
     <div
-      className="-mx-1 flex snap-x snap-mandatory gap-3 overflow-x-auto px-1 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      className="no-scrollbar -mx-1 flex snap-x snap-mandatory gap-3 overflow-x-auto overscroll-x-contain px-1 pb-2"
       role="list"
       aria-label="Unfinished interviews"
     >
@@ -48,15 +48,15 @@ export default function ContinueStrip({ items = [], onDiscard, discardingId = nu
             initial={reduce ? false : { opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.3, delay: Math.min(index * 0.04, 0.16) }}
-            className="card w-[min(21rem,85vw)] shrink-0 snap-start p-4"
+            className="card w-[min(21rem,85vw)] min-w-0 shrink-0 snap-start p-4"
           >
             <div className="flex items-start gap-3">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-cyan-400/25 bg-cyan-400/10 text-cyan-200">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-cyan-400/25 bg-cyan-400/10 text-cyan-200">
                 <Icon className="h-4 w-4" aria-hidden />
               </span>
               <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-semibold text-ink">{item.title}</p>
-                <p className="text-[11px] font-medium uppercase tracking-[0.1em] text-ink-muted">{item.subtitle}</p>
+                <p className="break-words-safe text-sm font-semibold text-ink">{item.title}</p>
+                <p className="break-words-safe text-[11px] font-medium uppercase tracking-[0.1em] text-ink-muted">{item.subtitle}</p>
               </div>
               <button
                 type="button"
@@ -64,7 +64,7 @@ export default function ContinueStrip({ items = [], onDiscard, discardingId = nu
                 onBlur={() => !busy && setConfirmId(current => (current === item.id ? null : current))}
                 disabled={busy}
                 className={cx(
-                  'shrink-0 rounded-lg border px-2 py-1 text-[10px] font-bold uppercase tracking-[0.06em] transition disabled:opacity-50',
+                  'inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-lg border px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.06em] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--violet)] disabled:opacity-50',
                   confirming
                     ? 'border-rose-400/40 bg-rose-400/15 text-rose-200'
                     : 'border-[var(--glass-border)] text-ink-muted hover:border-rose-400/30 hover:text-rose-200',
@@ -89,7 +89,7 @@ export default function ContinueStrip({ items = [], onDiscard, discardingId = nu
             </div>
 
             <Link to={item.resumeUrl} className="mt-3 block">
-              <Button size="sm" variant="secondary" fullWidth rightIcon={<ArrowRight className="h-3.5 w-3.5" />}>
+              <Button size="sm" variant="secondary" fullWidth rightIcon={<ArrowRight className="h-3.5 w-3.5 shrink-0" />}>
                 Resume
               </Button>
             </Link>

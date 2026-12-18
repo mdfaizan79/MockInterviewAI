@@ -28,7 +28,7 @@ export default function Avatar({ avatar = '🧑‍💻', name = 'Candidate', siz
         className={`${sizeMap[size] || sizeMap.md} flex items-center justify-center overflow-hidden border border-white/15 bg-[linear-gradient(135deg,rgba(124,92,255,.35),rgba(34,211,238,.2))] shadow-[0_6px_20px_-10px_rgba(124,92,255,.65)] ${ringMap[size] || ringMap.md} ring-white/10`}
       >
         {isUrl ? (
-          <img src={avatar} alt={name} className="h-full w-full object-cover" loading="lazy" />
+          <img src={avatar} alt={name} width="64" height="64" className="h-full w-full object-cover" loading="lazy" decoding="async" />
         ) : (
           <span aria-hidden="true">{avatar || '🧑‍💻'}</span>
         )}

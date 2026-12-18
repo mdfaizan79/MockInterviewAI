@@ -8,6 +8,7 @@ import BottomTabBar from './BottomTabBar'
 import CommandPalette from '../ui/CommandPalette'
 import { DashboardProvider } from '../../context/DashboardContext'
 import { useAuth } from '../../context/AuthContext'
+import { useDeviceCapabilities } from '../../hooks/useDeviceCapabilities'
 import { hubFeatures } from '../../lib/features'
 
 const FeatureGuideDrawer = lazy(() => import('../guest/FeatureGuideDrawer'))
@@ -25,6 +26,10 @@ export default function AppShell({ children }) {
   const navigate = useNavigate()
   const { user, loading } = useAuth()
   const guestGuide = !loading && !user && location.pathname === '/dashboard'
+
+  // Detects touch/hover/reduced-motion/WebGL/deviceMemory/Save-Data and keeps
+  // <html data-low-power> in sync for the global CSS downgrade rules.
+  useDeviceCapabilities()
 
   useEffect(() => {
     const open = () => setPaletteOpen(true)
@@ -70,7 +75,7 @@ export default function AppShell({ children }) {
 
   return (
     <DashboardProvider>
-      <div className="relative min-h-screen">
+      <div className="relative min-h-dvh overflow-x-clip">
         <a
           href="#main-content"
           className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-xl focus:border focus:border-violet-400/40 focus:bg-[#0b1220] focus:px-4 focus:py-2.5 focus:text-sm focus:font-semibold focus:text-ink focus:shadow-xl focus:outline-none"
@@ -81,7 +86,7 @@ export default function AppShell({ children }) {
         <ScrollProgress />
         <CursorGlow />
         <OfflineBanner guestMode={guestGuide} />
-        <div id="main-content" tabIndex={-1} className="relative z-10 outline-none">{children}</div>
+        <div id="main-content" tabIndex={-1} className="relative z-10 min-w-0 outline-none">{children}</div>
         <BottomTabBar />
         <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} />
         {user && guideOpen && (

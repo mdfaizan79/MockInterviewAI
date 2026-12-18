@@ -1,15 +1,18 @@
-import { useCallback, useEffect, useRef } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { ChevronDown, Clock } from 'lucide-react'
 import Badge from '../ui/Badge'
 import { cx } from '../ui/cx'
-import { featureTo, featureTone, isFeatureAvailable, statusLabel } from '../../lib/features'
+import { featureTone, featureTo, isFeatureAvailable, statusLabel } from '../../lib/features'
 import { prefetchRoute } from '../../lib/routePrefetch'
+import { useMediaQuery } from '../../hooks/useMediaQuery'
 
 /**
  * Desktop mega-menu. Controlled by Navbar so only one menu can be open.
- * Supports hover, Esc, outside click, arrow keys and a Tab focus loop.
+ * Supports pointer hover on fine-pointer devices, tap/click everywhere, Esc,
+ * outside click, arrow keys and a Tab focus loop. Panel position is clamped to
+ * the viewport and scrolls internally on short screens.
  */
 export default function MegaMenu({
   id,
@@ -22,11 +25,12 @@ export default function MegaMenu({
   align = 'center',
 }) {
   const reduce = useReducedMotion()
+  const fineHover = useMediaQuery('(hover: hover) and (pointer: fine)')
   const wrapRef = useRef(null)
   const triggerRef = useRef(null)
-  const panelRef = useRef(null)
   const itemRefs = useRef([])
   const openedByKeyboard = useRef(false)
+  const [panelLeft, setPanelLeft] = useState(null)
 
   const focusItem = useCallback((index) => {
     const nodes = itemRefs.current.filter(Boolean)
@@ -40,6 +44,37 @@ export default function MegaMenu({
     if (restoreFocus) triggerRef.current?.focus()
   }, [onOpenChange])
 
+  const positionPanel = useCallback(() => {
+    const wrap = wrapRef.current
+    if (!wrap) return
+    const trigger = triggerRef.current?.getBoundingClientRect()
+    if (!trigger) return
+    const wrapRect = wrap.getBoundingClientRect()
+    const panel = wrap.querySelector('[role="menu"]')
+    const panelWidth = Math.min(panel?.offsetWidth || (items.length > 4 ? 704 : 320), window.innerWidth - 32)
+    const gap = 16
+    let left
+    if (align === 'right') {
+      left = trigger.right - wrapRect.left - panelWidth
+    } else if (align === 'left') {
+      left = trigger.left - wrapRect.left
+    } else {
+      left = trigger.left - wrapRect.left + trigger.width / 2 - panelWidth / 2
+    }
+    const minLeft = gap - wrapRect.left
+    const maxLeft = window.innerWidth - gap - panelWidth - wrapRect.left
+    left = Math.max(minLeft, Math.min(maxLeft, left))
+    setPanelLeft(Math.round(left))
+  }, [align, items.length])
+
+  useLayoutEffect(() => {
+    if (!open) return undefined
+    positionPanel()
+    const onResize = () => positionPanel()
+    window.addEventListener('resize', onResize)
+    return () => window.removeEventListener('resize', onResize)
+  }, [open, positionPanel])
+
   useEffect(() => {
     if (!open) return undefined
     const onPointer = (event) => {
@@ -51,9 +86,11 @@ export default function MegaMenu({
 
   useEffect(() => {
     if (open && openedByKeyboard.current) {
-      window.setTimeout(() => focusItem(0), 40)
+      const timer = window.setTimeout(() => focusItem(0), 40)
       openedByKeyboard.current = false
+      return () => window.clearTimeout(timer)
     }
+    return undefined
   }, [open, focusItem])
 
   const openMenu = (keyboard = false) => {
@@ -98,7 +135,6 @@ export default function MegaMenu({
       return
     }
     if (event.key === 'Tab' && nodes.length) {
-      // Keep focus inside the menu while it is open.
       const first = nodes[0]
       const last = nodes[nodes.length - 1]
       if (event.shiftKey && document.activeElement === first) {
@@ -117,19 +153,19 @@ export default function MegaMenu({
     <div
       ref={wrapRef}
       className="relative"
-      onMouseEnter={() => onOpenChange(id)}
-      onMouseLeave={() => { if (!wrapRef.current?.contains(document.activeElement)) onOpenChange(null) }}
+      onMouseEnter={fineHover ? () => onOpenChange(id) : undefined}
+      onMouseLeave={fineHover ? () => { if (!wrapRef.current?.contains(document.activeElement)) onOpenChange(null) } : undefined}
     >
       <button
         ref={triggerRef}
         type="button"
-        onClick={() => openMenu(false)}
+        onClick={() => (open ? close() : openMenu(false))}
         onKeyDown={onTriggerKeyDown}
         aria-haspopup="menu"
         aria-expanded={open}
         aria-controls={`mega-${id}`}
         className={cx(
-          'inline-flex h-10 items-center gap-1.5 rounded-xl px-3 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--violet)]',
+          'inline-flex min-h-11 items-center gap-1.5 rounded-xl px-3 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--violet)]',
           open || isActive
             ? 'bg-white/[0.07] text-ink shadow-[inset_0_1px_0_rgba(255,255,255,.08)]'
             : 'text-ink-muted hover:bg-white/[0.05] hover:text-ink',
@@ -143,18 +179,18 @@ export default function MegaMenu({
         {open && (
           <motion.div
             id={`mega-${id}`}
-            ref={panelRef}
             role="menu"
             aria-label={`${label} menu`}
             onKeyDown={onPanelKeyDown}
             initial={reduce ? false : { opacity: 0, y: -8, scale: 0.985 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={reduce ? false : { opacity: 0, y: -6, scale: 0.985 }}
+            exit={reduce ? undefined : { opacity: 0, y: -6, scale: 0.985 }}
             transition={{ duration: reduce ? 0 : 0.18, ease: [0.16, 1, 0.3, 1] }}
+            style={panelLeft != null ? { left: panelLeft } : undefined}
             className={cx(
-              'glass-strong absolute top-full z-[60] mt-3 rounded-3xl p-2.5 shadow-2xl',
-              wide ? 'w-[min(44rem,calc(100vw-2rem))]' : 'w-80',
-              align === 'center' ? 'left-1/2 -translate-x-1/2' : align === 'right' ? 'right-0' : 'left-0',
+              'glass-strong absolute top-full z-[60] mt-3 max-h-[min(72dvh,34rem)] overflow-y-auto overscroll-contain rounded-2xl p-2 shadow-2xl sm:rounded-3xl sm:p-2.5',
+              wide ? 'w-[min(44rem,calc(100vw-2rem))]' : 'w-[min(20rem,calc(100vw-2rem))]',
+              panelLeft == null && 'left-0',
             )}
           >
             <div className={cx('grid gap-1', wide && 'sm:grid-cols-2')}>
@@ -168,12 +204,12 @@ export default function MegaMenu({
 
                 const content = (
                   <>
-                    <span className={cx('mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border', tone.border, tone.bg, tone.text)}>
+                    <span className={cx('mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border sm:h-9 sm:w-9', tone.border, tone.bg, tone.text)}>
                       <Icon className="h-4 w-4" aria-hidden />
                     </span>
                     <span className="min-w-0 flex-1">
-                      <span className="flex items-center gap-2">
-                        <span className="truncate text-sm font-semibold text-ink">{feature.name}</span>
+                      <span className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                        <span className="min-w-0 truncate text-sm font-semibold text-ink">{feature.name}</span>
                         {badge && <Badge tone={badgeTone} className="shrink-0">{badge}</Badge>}
                       </span>
                       <span className="mt-0.5 block text-xs leading-snug text-ink-muted">{feature.description}</span>
@@ -182,7 +218,7 @@ export default function MegaMenu({
                 )
 
                 const className = cx(
-                  'flex w-full items-start gap-3 rounded-xl px-3 py-2.5 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--violet)]',
+                  'flex min-h-11 w-full items-start gap-3 rounded-xl px-3 py-2.5 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--violet)]',
                   available ? 'hover:bg-white/[0.06]' : 'cursor-not-allowed opacity-60',
                 )
 

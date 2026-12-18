@@ -1,8 +1,8 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import {
-  AlertCircle, ArrowLeft, Check, ChevronLeft, ChevronRight, Clock, Flag, LogOut,
+  AlertCircle, ArrowLeft, Check, ChevronLeft, ChevronRight, Clock, Flag, Grid3X3, LogOut,
   Send, ShieldCheck, Sparkles, Timer, WifiOff, Zap,
 } from 'lucide-react'
 import Logo from '../components/layout/Logo'
@@ -11,8 +11,8 @@ import Button from '../components/ui/Button'
 import IconButton from '../components/ui/IconButton'
 import Badge from '../components/ui/Badge'
 import { ProgressBar } from '../components/ui/Progress'
+import Drawer from '../components/ui/Drawer'
 import { useToast } from '../components/ui/Toast'
-import { TestAmbientScene } from '../components/three'
 import { EvaluatingScreen, Navigator, QuestionView, SubmitDialog } from '../components/test'
 import { testAPI, messageFrom } from '../services/api'
 import { clearAutoSave, readAutoSave, useAutoSave } from '../hooks/useAutoSave'
@@ -20,20 +20,24 @@ import { useHotkeys } from '../hooks/useHotkeys'
 import { formatClock } from '../lib/formatters'
 import { STORAGE_KEYS } from '../lib/constants'
 import { cx } from '../components/ui/cx'
+import { useCanRender3D } from '../components/visuals/useCanRender3D'
+import { useMediaQuery } from '../hooks/useMediaQuery'
+
+const TestAmbientScene = lazy(() => import('../components/three/TestAmbientScene'))
 
 const optionKey = (option, index) =>
   option?.match?.(/^([A-D])\)/)?.[1] || String.fromCharCode(65 + index)
 
 function FocusLoading() {
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center gap-5 px-6 text-center">
+    <div className="flex min-h-dvh flex-col items-center justify-center gap-5 px-6 pt-safe pb-safe text-center">
       <div className="relative flex h-16 w-16 items-center justify-center rounded-2xl border border-violet-400/30 bg-violet-400/10">
-        <span className="absolute inset-0 animate-ping rounded-2xl border border-violet-400/20" />
+        <span className="absolute inset-0 animate-ping rounded-2xl border border-violet-400/20 motion-reduce:animate-none" />
         <Zap className="h-7 w-7 text-violet-200" aria-hidden />
       </div>
       <div>
-        <p className="font-display text-lg font-semibold text-ink">Preparing your focus room</p>
-        <p className="mt-1 text-xs text-ink-muted">Loading questions and restoring your progress…</p>
+        <p className="break-words-safe font-display text-lg font-semibold text-ink">Preparing your focus room</p>
+        <p className="mt-1 break-words-safe text-xs text-ink-muted">Loading questions and restoring your progress…</p>
       </div>
       <div className="w-48 space-y-2">
         <div className="skeleton h-2.5 w-full" />
@@ -48,6 +52,8 @@ export default function Test() {
   const navigate = useNavigate()
   const reduce = useReducedMotion()
   const toast = useToast()
+  const { allowed: canRender3D } = useCanRender3D()
+  const finePointer = useMediaQuery('(hover: hover) and (pointer: fine)')
 
   const storageKey = useMemo(() => STORAGE_KEYS.test(sessionId), [sessionId])
 
@@ -63,6 +69,7 @@ export default function Test() {
   const [timeLeft, setTimeLeft] = useState(0)
   const [startedAt, setStartedAt] = useState(() => Date.now())
   const [showSubmit, setShowSubmit] = useState(false)
+  const [navigatorOpen, setNavigatorOpen] = useState(false)
   const [phase, setPhase] = useState('active')
   const [submitError, setSubmitError] = useState('')
   const [evalError, setEvalError] = useState('')
@@ -79,6 +86,7 @@ export default function Test() {
   const pollStartRef = useRef(0)
   const pollAttemptRef = useRef(0)
   const submitRef = useRef(null)
+  const swipeRef = useRef({ x: 0, y: 0, active: false })
 
   const timeLimit = Number(session?.timeLimit) || 0
 
@@ -370,7 +378,7 @@ export default function Test() {
     return () => window.removeEventListener('beforeunload', handler)
   }, [loading, phase, questions.length])
 
-  const shortcutsEnabled = phase === 'active' && !showSubmit && questions.length > 0
+  const shortcutsEnabled = phase === 'active' && !showSubmit && !navigatorOpen && questions.length > 0 && finePointer
 
   useHotkeys(['j', 'arrowright'], () => { goTo(currentIdx + 1); return true }, { enabled: shortcutsEnabled })
   useHotkeys(['k', 'arrowleft'], () => { goTo(currentIdx - 1); return true }, { enabled: shortcutsEnabled })
@@ -394,13 +402,13 @@ export default function Test() {
 
   if (!questions.length) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center gap-5 px-6 text-center">
+      <div className="flex min-h-dvh flex-col items-center justify-center gap-5 px-4 pt-safe pb-safe text-center">
         <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-rose-400/25 bg-rose-400/10 text-rose-300">
           <AlertCircle className="h-7 w-7" aria-hidden />
         </div>
-        <div>
-          <h1 className="font-display text-2xl font-semibold text-ink">This session is unavailable</h1>
-          <p className="mx-auto mt-1 max-w-sm text-sm text-ink-muted">
+        <div className="min-w-0">
+          <h1 className="break-words-safe font-display text-xl font-semibold text-ink xs:text-2xl">This session is unavailable</h1>
+          <p className="mx-auto mt-1 max-w-sm break-words-safe text-sm text-ink-muted">
             It may have expired, already been submitted, or belong to another account. Start a fresh round to keep practising.
           </p>
         </div>
@@ -444,21 +452,46 @@ export default function Test() {
         ? 'border-amber-400/35 bg-amber-400/10 text-amber-200'
         : 'border-cyan-400/25 bg-cyan-400/[0.07] text-cyan-200'
 
+  const onSwipeStart = (event) => {
+    if (event.touches.length !== 1) { swipeRef.current.active = false; return }
+    const target = event.target
+    if (target?.closest?.('pre, code, input, textarea, select, [data-no-swipe], [role="tablist"]')) {
+      swipeRef.current.active = false
+      return
+    }
+    swipeRef.current = { x: event.touches[0].clientX, y: event.touches[0].clientY, active: true }
+  }
+  const onSwipeEnd = (event) => {
+    if (!swipeRef.current.active) return
+    swipeRef.current.active = false
+    const touch = event.changedTouches?.[0]
+    if (!touch) return
+    const dx = touch.clientX - swipeRef.current.x
+    const dy = touch.clientY - swipeRef.current.y
+    if (Math.abs(dx) < 64 || Math.abs(dx) < Math.abs(dy) * 1.6) return
+    if (dx < 0 && currentIdx < questions.length - 1) goTo(currentIdx + 1)
+    else if (dx > 0 && currentIdx > 0) goTo(currentIdx - 1)
+  }
+
   return (
-    <div className="relative min-h-screen">
+    <div className="relative min-h-dvh">
       <div aria-hidden className="pointer-events-none fixed inset-0">
-        <TestAmbientScene urgency={urgency} className="absolute inset-0 h-full w-full opacity-[0.22]" />
+        {canRender3D && (
+          <Suspense fallback={null}>
+            <TestAmbientScene urgency={urgency} className="absolute inset-0 h-full w-full opacity-[0.22]" />
+          </Suspense>
+        )}
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_70%_50%_at_50%_-10%,rgba(124,92,255,.12),transparent_60%)]" />
       </div>
 
-      <header className="fixed inset-x-0 top-0 z-40 border-b border-white/[0.06] bg-canvas/75 backdrop-blur-xl">
-        <div className="mx-auto flex h-16 max-w-[1400px] items-center justify-between gap-2 px-3 sm:px-4">
-          <div className="flex min-w-0 items-center gap-2 sm:gap-3">
+      <header className="fixed inset-x-0 top-0 z-40 border-b border-white/[0.06] bg-canvas/80 pt-[env(safe-area-inset-top)] backdrop-blur-xl">
+        <div className="mx-auto flex h-16 max-w-[1400px] items-center justify-between gap-2 pl-[max(0.75rem,env(safe-area-inset-left))] pr-[max(0.75rem,env(safe-area-inset-right))] sm:px-4">
+          <div className="flex min-w-0 items-center gap-1.5 sm:gap-3">
             <IconButton label="Exit focus mode" tone="ghost" size="sm" onClick={() => navigate('/history')}>
               <ArrowLeft className="h-4 w-4" />
             </IconButton>
             <div className="hidden sm:block"><Logo size="sm" /></div>
-            <div className="flex min-w-0 items-center gap-1.5">
+            <div className="hidden min-w-0 items-center gap-1.5 sm:flex">
               {session?.selectedStacks?.slice(0, 2).map(stack => (
                 <Badge key={stack} tone="neutral">{stack}</Badge>
               ))}
@@ -472,8 +505,9 @@ export default function Test() {
             </span>
             <span
               role="timer"
+              aria-label={timed ? `Time remaining ${formatClock(timeLeft)}` : 'Untimed practice'}
               className={cx(
-                'inline-flex items-center gap-1.5 rounded-xl border px-2.5 py-1.5 font-mono text-xs font-bold transition-colors sm:px-3',
+                'inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-xl border px-2 font-mono text-xs font-bold transition-colors sm:px-3',
                 timerTone,
               )}
               title={timed ? 'Time remaining' : 'Untimed practice'}
@@ -500,20 +534,9 @@ export default function Test() {
         </div>
       </header>
 
-      <main className="relative mx-auto max-w-[1400px] px-4 pb-36 pt-24 lg:pb-12">
+      <main className="relative mx-auto max-w-[1400px] pb-[calc(7.5rem_+_env(safe-area-inset-bottom))] pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] pt-[calc(6rem_+_env(safe-area-inset-top))] lg:pb-12">
         <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_17rem]">
-          <div className="min-w-0">
-            <div className="mb-4 lg:hidden">
-              <Navigator
-                variant="bar"
-                questions={questions}
-                currentIdx={currentIdx}
-                answers={answers}
-                flagged={flagged}
-                onSelect={goTo}
-              />
-            </div>
-
+          <div className="min-w-0" onTouchStart={onSwipeStart} onTouchEnd={onSwipeEnd}>
             <AnimatePresence mode="wait" initial={false}>
               <QuestionView
                 key={question?.id}
@@ -524,6 +547,7 @@ export default function Test() {
                 onToggleFlag={toggleFlag}
                 index={currentIdx}
                 total={questions.length}
+                showKeyboardHints={finePointer}
               />
             </AnimatePresence>
 
@@ -589,8 +613,8 @@ export default function Test() {
         </div>
       </main>
 
-      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-white/[0.08] bg-canvas/85 p-3 backdrop-blur-xl lg:hidden">
-        <div className="flex items-center justify-between gap-2">
+      <div className="mobile-action-bar fixed inset-x-0 bottom-0 z-40 border-t border-white/[0.08] bg-canvas/90 pt-3 backdrop-blur-xl lg:hidden">
+        <div className="mx-auto flex max-w-[1400px] items-center justify-between gap-2">
           <IconButton
             label="Previous question"
             onClick={() => goTo(currentIdx - 1)}
@@ -607,21 +631,46 @@ export default function Test() {
             >
               <Flag className={cx('h-4 w-4', flagged.has(question?.id) && 'fill-current')} />
             </IconButton>
-            <span className="font-mono text-xs font-bold text-ink-muted">
-              <span className="text-ink">{currentIdx + 1}</span>/{questions.length}
-            </span>
+            <button
+              type="button"
+              onClick={() => setNavigatorOpen(true)}
+              aria-haspopup="dialog"
+              aria-label={`Open question map, question ${currentIdx + 1} of ${questions.length}`}
+              className="inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-xl border border-[var(--glass-border)] px-2.5 font-mono text-xs font-bold text-ink-muted transition hover:border-violet-400/35 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--violet)]"
+            >
+              <Grid3X3 className="h-3.5 w-3.5 shrink-0" aria-hidden />
+              <span><span className="text-ink">{currentIdx + 1}</span>/{questions.length}</span>
+            </button>
           </div>
           {currentIdx < questions.length - 1 ? (
             <Button onClick={() => goTo(currentIdx + 1)} size="sm">
-              Next <ChevronRight className="h-4 w-4" />
+              Next <ChevronRight className="h-4 w-4 shrink-0" />
             </Button>
           ) : (
             <Button onClick={() => { setSubmitError(''); setShowSubmit(true) }} size="sm">
-              <Send className="h-3.5 w-3.5" /> Submit
+              <Send className="h-3.5 w-3.5 shrink-0" aria-hidden /> Submit
             </Button>
           )}
         </div>
       </div>
+
+      <Drawer
+        open={navigatorOpen}
+        onClose={() => setNavigatorOpen(false)}
+        title={`Question map · ${answeredCount}/${questions.length} answered`}
+      >
+        <Navigator
+          questions={questions}
+          currentIdx={currentIdx}
+          answers={answers}
+          flagged={flagged}
+          onSelect={(index) => { goTo(index); setNavigatorOpen(false) }}
+        />
+        <p className="mt-3 flex items-start gap-2 break-words-safe px-1 text-[11px] leading-relaxed text-ink-muted">
+          <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-lime-300" aria-hidden />
+          Answers autosave on this device. Swipe left or right on the question to move between questions.
+        </p>
+      </Drawer>
 
       <SubmitDialog
         open={showSubmit}

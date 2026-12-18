@@ -47,7 +47,7 @@ export function ToastProvider({ children }) {
     <ToastContext.Provider value={value}>
       {children}
       <div
-        className="pointer-events-none fixed inset-x-0 bottom-0 z-[90] flex flex-col-reverse items-center gap-2 p-4 sm:items-end sm:p-6"
+        className="toast-region pointer-events-none fixed inset-x-0 bottom-[calc(4.25rem+env(safe-area-inset-bottom))] z-[90] flex flex-col-reverse items-center gap-2 px-3 sm:inset-x-auto sm:bottom-auto sm:right-6 sm:top-6 sm:w-full sm:max-w-sm sm:items-end sm:px-0"
         aria-live="polite"
         aria-atomic="false"
       >
@@ -65,19 +65,19 @@ export function ToastProvider({ children }) {
                 exit={reduce ? undefined : { opacity: 0, y: 10, scale: 0.97 }}
                 transition={{ type: 'spring', stiffness: 380, damping: 30 }}
                 className={cx(
-                  'glass-strong pointer-events-auto relative flex w-full max-w-sm items-start gap-3 overflow-hidden rounded-2xl px-4 py-3.5 shadow-2xl',
+                  'glass-strong pointer-events-auto relative flex w-full max-w-sm items-start gap-2.5 overflow-hidden rounded-2xl px-3 py-3 shadow-2xl sm:gap-3 sm:px-4 sm:py-3.5',
                   tone.ring,
                 )}
               >
-                <Icon className={cx('mt-0.5 h-[1.125rem] w-[1.125rem] shrink-0', tone.iconColor)} aria-hidden />
+                <Icon className={cx('mt-0.5 h-5 w-5 shrink-0', tone.iconColor)} aria-hidden />
                 <div className="min-w-0 flex-1">
                   {toast.title && <p className="text-sm font-semibold text-ink">{toast.title}</p>}
-                  <p className={cx('text-sm text-ink-muted', toast.title && 'mt-0.5')}>{toast.message}</p>
+                  <p className={cx('break-words-safe text-sm text-ink-muted', toast.title && 'mt-0.5')}>{toast.message}</p>
                   {toast.action && (
                     <button
                       type="button"
                       onClick={() => { toast.action.onClick?.(); dismiss(toast.id) }}
-                      className="mt-2 text-xs font-bold text-violet-300 underline-offset-2 hover:underline"
+                      className="mt-1 inline-flex min-h-11 items-center text-sm font-bold text-violet-300 underline-offset-2 hover:underline"
                     >
                       {toast.action.label}
                     </button>
@@ -86,7 +86,7 @@ export function ToastProvider({ children }) {
                 <button
                   type="button"
                   onClick={() => dismiss(toast.id)}
-                  className="rounded-lg p-1 text-ink-muted transition hover:bg-white/10 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--violet)]"
+                  className="-mr-1 -mt-1 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-ink-muted transition hover:bg-white/10 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--violet)]"
                   aria-label="Dismiss notification"
                 >
                   <X className="h-4 w-4" />

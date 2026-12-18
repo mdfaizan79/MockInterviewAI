@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import {
@@ -12,7 +12,6 @@ import Badge from '../components/ui/Badge'
 import Stepper from '../components/ui/Stepper'
 import { ProgressBar } from '../components/ui/Progress'
 import { useToast } from '../components/ui/Toast'
-import { UploadScannerScene } from '../components/three'
 import {
   GeneratingOverlay, ProofSelector, ResumeDropzone, ResumeReview, StickySummary, TestConfig,
 } from '../components/upload'
@@ -24,6 +23,10 @@ import {
 } from '../lib/constants'
 import { canonicalSkill, matchProofSkills, proofCapacity, proofDepthCount } from '../utils/skills'
 import { cx } from '../components/ui/cx'
+import { useCanRender3D } from '../components/visuals/useCanRender3D'
+import { useMediaQuery } from '../hooks/useMediaQuery'
+
+const UploadScannerScene = lazy(() => import('../components/three/UploadScannerScene'))
 
 const DRAFT_DEFAULTS = {
   selectedStacks: [],
@@ -55,18 +58,18 @@ function SavedResumeCard({ resume, onUse, busy }) {
     <div className="mb-4 rounded-3xl border border-white/10 bg-white/[0.03] p-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-3">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-violet-400/25 bg-violet-400/10 text-violet-200">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-violet-400/25 bg-violet-400/10 text-violet-200">
             <FileText className="h-4 w-4" aria-hidden />
           </span>
-          <div className="min-w-0">
-            <p className="text-sm font-semibold text-ink">Use your saved resume</p>
-            <p className="truncate text-xs text-ink-muted">
+          <div className="min-w-0 flex-1">
+            <p className="break-words-safe text-sm font-semibold text-ink">Use your saved resume</p>
+            <p className="break-words-safe text-xs text-ink-muted">
               {resume.fileName || 'saved resume'} · {resume.skills?.length || 0} skills
               {resume.uploadedAt ? ` · saved ${new Date(resume.uploadedAt).toLocaleDateString()}` : ''}
             </p>
           </div>
         </div>
-        <Button size="sm" variant="secondary" loading={busy} onClick={onUse}>
+        <Button size="sm" variant="secondary" className="w-full xs:w-auto" loading={busy} onClick={onUse}>
           {!busy && <Zap className="h-3.5 w-3.5" />} Use saved
         </Button>
       </div>
@@ -87,6 +90,9 @@ export default function Upload() {
   const reduce = useReducedMotion()
   const prefersReduced = useReducedMotionPref()
   const toast = useToast()
+  const { allowed: canRender3D } = useCanRender3D()
+  const isDesktop = useMediaQuery('(min-width: 1024px)')
+  const showScanner = canRender3D && isDesktop
 
   const [draft, setDraft] = useLocalStorage(STORAGE_KEYS.wizard, DRAFT_DEFAULTS)
   const config = useMemo(() => ({ ...DRAFT_DEFAULTS, ...(draft || {}) }), [draft])
@@ -295,35 +301,39 @@ export default function Upload() {
   }
 
   return (
-    <div className="min-h-screen">
+    <div className="min-h-dvh">
       <AppHeader />
 
-      <main className="pb-16">
+      <main className="pb-44 lg:pb-16">
         <section className="relative overflow-hidden">
           <div aria-hidden className="pointer-events-none absolute inset-0">
             <div className="absolute -left-24 top-0 h-72 w-72 rounded-full bg-violet-600/15 blur-[110px]" />
             <div className="absolute right-0 top-10 h-64 w-64 rounded-full bg-cyan-500/10 blur-[100px]" />
           </div>
 
-          <div className="relative mx-auto grid max-w-6xl items-center gap-8 px-4 pb-8 pt-12 sm:pt-16 lg:grid-cols-[1.15fr_.85fr] lg:pb-10">
+          <div className="relative mx-auto grid max-w-6xl items-center gap-8 px-4 pb-6 pt-6 sm:pb-8 sm:pt-16 lg:grid-cols-[1.15fr_.85fr] lg:pb-10">
             <div>
               <Badge tone="violet" icon={Sparkles}>Interview studio</Badge>
-              <h1 className="mt-4 font-display text-3xl font-semibold leading-[1.08] tracking-tight text-ink sm:text-4xl lg:text-[2.9rem]">
+              <h1 className="mt-4 break-words-safe font-display text-2xl font-semibold leading-[1.08] tracking-tight text-ink xs:text-3xl sm:text-4xl lg:text-[2.9rem]">
                 Design the round you{' '}
                 <span className="bg-[linear-gradient(100deg,#c4b5fd,#22d3ee_55%,#a3e635)] bg-clip-text text-transparent">actually want</span>.
               </h1>
-              <p className="mt-3 max-w-xl text-sm leading-relaxed text-ink-muted sm:text-base">
+              <p className="mt-3 max-w-xl break-words-safe text-sm leading-relaxed text-ink-muted sm:text-base">
                 Upload your resume, choose the stack, tune the pressure — then prove the skills you claim.
                 Four focused steps. No noise.
               </p>
               <div className="mt-5 flex flex-wrap items-center gap-2 text-[11px] font-semibold text-ink-muted">
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-1"><ShieldCheck className="h-3.5 w-3.5 text-lime-300" aria-hidden /> Proof-scored</span>
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-1"><Wand2 className="h-3.5 w-3.5 text-violet-300" aria-hidden /> Resume-aware</span>
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-1"><Zap className="h-3.5 w-3.5 text-cyan-300" aria-hidden /> ~60s setup</span>
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-1"><ShieldCheck className="h-3.5 w-3.5 shrink-0 text-lime-300" aria-hidden /> Proof-scored</span>
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-1"><Wand2 className="h-3.5 w-3.5 shrink-0 text-violet-300" aria-hidden /> Resume-aware</span>
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-1"><Zap className="h-3.5 w-3.5 shrink-0 text-cyan-300" aria-hidden /> ~60s setup</span>
               </div>
             </div>
             <div className="relative hidden h-52 lg:block">
-              <UploadScannerScene scanning={!resumeData} className="absolute inset-0 h-full w-full" />
+              {showScanner && (
+                <Suspense fallback={null}>
+                  <UploadScannerScene scanning={!resumeData} className="absolute inset-0 h-full w-full" />
+                </Suspense>
+              )}
               <div aria-hidden className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_45%,var(--canvas)_78%)]" />
             </div>
           </div>
@@ -346,7 +356,7 @@ export default function Upload() {
                   <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
                   <div>
                     <p className="font-semibold">Could not start the interview</p>
-                    <p className="mt-0.5 text-xs text-rose-200/80">{genError}</p>
+                    <p className="mt-0.5 break-words-safe text-xs text-rose-200/80">{genError}</p>
                   </div>
                 </div>
               )}
@@ -358,16 +368,16 @@ export default function Upload() {
                   animate={{ opacity: 1, x: 0 }}
                   exit={reduce ? undefined : { opacity: 0, x: -16 }}
                   transition={{ duration: 0.24, ease: 'easeOut' }}
-                  className="card p-5 sm:p-6"
+                  className="card min-w-0 p-4 xs:p-5 sm:p-6"
                   aria-label={`Step ${step + 1}: ${STEPS[step].label}`}
                 >
                   {step === 0 && (
                     <div>
                       <div className="mb-4 flex items-start justify-between gap-3">
-                        <div>
+                        <div className="min-w-0">
                           <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-violet-300">Step 01</p>
-                          <h2 className="mt-1 font-display text-xl font-semibold text-ink">Start from your resume</h2>
-                          <p className="mt-1 text-xs leading-relaxed text-ink-muted">We read your experience and skills so questions feel like they were written for you.</p>
+                          <h2 className="mt-1 break-words-safe font-display text-lg font-semibold text-ink xs:text-xl">Start from your resume</h2>
+                          <p className="mt-1 break-words-safe text-xs leading-relaxed text-ink-muted">We read your experience and skills so questions feel like they were written for you.</p>
                         </div>
                         <span className="hidden h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-violet-400/10 text-violet-200 sm:flex">
                           <FileText className="h-5 w-5" aria-hidden />
@@ -387,13 +397,13 @@ export default function Upload() {
                             <SavedResumeCard resume={savedResume} onUse={useSavedResume} busy={usingSaved} />
                           )}
                           <ResumeDropzone onParsed={handleParsed} />
-                          <ul className="mt-4 grid gap-2 sm:grid-cols-3">
+                          <ul className="mt-4 grid grid-cols-1 gap-2 xs:grid-cols-3">
                             {[
                               ['Experience & seniority', 'Levels the language of the round'],
                               ['Skills & projects', 'Feeds Resume Proof questions'],
                               ['Stack signals', 'Pre-selects what to test'],
                             ].map(([title, copy]) => (
-                              <li key={title} className="rounded-2xl border border-white/[0.06] bg-white/[0.02] p-3">
+                              <li key={title} className="min-w-0 rounded-2xl border border-white/[0.06] bg-white/[0.02] p-3">
                                 <p className="flex items-center gap-1.5 text-[11px] font-semibold text-ink">
                                   <Check className="h-3 w-3 text-lime-300" aria-hidden /> {title}
                                 </p>
@@ -410,12 +420,12 @@ export default function Upload() {
                     <div className="space-y-6">
                       <div>
                         <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-violet-300">Step 02</p>
-                        <h2 className="mt-1 font-display text-xl font-semibold text-ink">Choose your stack & level</h2>
-                        <p className="mt-1 text-xs leading-relaxed text-ink-muted">Pick the technologies the interviewer should grill you on. Highlighted chips come from your resume.</p>
+                        <h2 className="mt-1 break-words-safe font-display text-lg font-semibold text-ink xs:text-xl">Choose your stack & level</h2>
+                        <p className="mt-1 break-words-safe text-xs leading-relaxed text-ink-muted">Pick the technologies the interviewer should grill you on. Highlighted chips come from your resume.</p>
                       </div>
 
                       <div>
-                        <div className="mb-2.5 flex items-center justify-between gap-3">
+                        <div className="mb-2.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
                           <p className="text-xs font-semibold text-ink">Experience level</p>
                           <span className="text-[11px] text-ink-muted">Sets depth & expectations</span>
                         </div>
@@ -429,7 +439,7 @@ export default function Upload() {
                                 aria-pressed={active}
                                 onClick={() => patch({ level: item.id })}
                                 className={cx(
-                                  'flex items-start gap-3 rounded-2xl border p-3 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--violet)]',
+                                  'flex min-h-11 min-w-0 items-start gap-3 rounded-2xl border p-3 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--violet)]',
                                   active
                                     ? 'border-violet-400/50 bg-violet-400/10'
                                     : 'border-white/10 bg-white/[0.03] hover:border-violet-400/30',
@@ -441,7 +451,7 @@ export default function Upload() {
                                     {item.label}
                                     {active && <Check className="h-3.5 w-3.5 text-lime-300" aria-hidden />}
                                   </span>
-                                  <span className="mt-0.5 block text-[11px] leading-snug text-ink-muted">{item.sub} · {item.desc}</span>
+                                  <span className="mt-0.5 block break-words-safe text-[11px] leading-snug text-ink-muted">{item.sub} · {item.desc}</span>
                                 </span>
                               </button>
                             )
@@ -450,7 +460,7 @@ export default function Upload() {
                       </div>
 
                       <div>
-                        <div className="mb-2.5 flex items-center justify-between gap-3">
+                        <div className="mb-2.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
                           <p className="text-xs font-semibold text-ink">Tech stacks</p>
                           <span className="font-mono text-[11px] text-ink-muted">{selectedStacks.length} selected</span>
                         </div>
@@ -479,7 +489,7 @@ export default function Upload() {
                                         aria-pressed={active}
                                         onClick={() => toggleStack(tech)}
                                         className={cx(
-                                          'inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--violet)]',
+                                          'inline-flex min-h-11 max-w-full items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--violet)]',
                                           active
                                             ? 'border-violet-400/60 bg-violet-500/90 text-white shadow-[0_10px_30px_-16px_rgba(124,92,255,.9)]'
                                             : fromResume
@@ -499,7 +509,7 @@ export default function Upload() {
                           })}
                         </div>
                         {!selectedStacks.length && (
-                          <p className="mt-3 rounded-xl border border-amber-400/20 bg-amber-400/[0.07] px-3 py-2 text-[11px] font-medium text-amber-200/90">
+                          <p className="mt-3 rounded-xl border border-amber-400/20 bg-amber-400/[0.07] px-3 py-2 break-words-safe text-[11px] font-medium text-amber-200/90">
                             Select at least one stack to continue. Resume highlights are a good starting point.
                           </p>
                         )}
@@ -511,8 +521,8 @@ export default function Upload() {
                     <div>
                       <div className="mb-5">
                         <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-violet-300">Step 03</p>
-                        <h2 className="mt-1 font-display text-xl font-semibold text-ink">Shape the round</h2>
-                        <p className="mt-1 text-xs leading-relaxed text-ink-muted">Length, formats, difficulty and pressure. Everything is adjustable.</p>
+                        <h2 className="mt-1 break-words-safe font-display text-lg font-semibold text-ink xs:text-xl">Shape the round</h2>
+                        <p className="mt-1 break-words-safe text-xs leading-relaxed text-ink-muted">Length, formats, difficulty and pressure. Everything is adjustable.</p>
                       </div>
                       <TestConfig
                         qCount={qCount}
@@ -535,8 +545,8 @@ export default function Upload() {
                     <div className="space-y-5">
                       <div>
                         <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-violet-300">Step 04</p>
-                        <h2 className="mt-1 font-display text-xl font-semibold text-ink">Prove what you claim</h2>
-                        <p className="mt-1 text-xs leading-relaxed text-ink-muted">Choose which resume skills deserve deep verification — or go straight to general questions.</p>
+                        <h2 className="mt-1 break-words-safe font-display text-lg font-semibold text-ink xs:text-xl">Prove what you claim</h2>
+                        <p className="mt-1 break-words-safe text-xs leading-relaxed text-ink-muted">Choose which resume skills deserve deep verification — or go straight to general questions.</p>
                       </div>
 
                       <ProofSelector
@@ -558,7 +568,7 @@ export default function Upload() {
                             { ok: qTypes.length > 0, label: `${qCount} questions · ${qTypes.length} format${qTypes.length === 1 ? '' : 's'}` },
                             { ok: true, label: timed ? `${timePerQ}s per question · auto-submit on` : 'Untimed · no auto-submit' },
                           ].map(item => (
-                            <li key={item.label} className="flex items-center gap-2 text-xs">
+                            <li key={item.label} className="flex min-w-0 items-center gap-2 break-words-safe text-xs">
                               <span className={cx(
                                 'flex h-4 w-4 items-center justify-center rounded-full',
                                 item.ok ? 'bg-lime-400/15 text-lime-300' : 'bg-white/[0.06] text-ink-muted',
@@ -569,14 +579,9 @@ export default function Upload() {
                             </li>
                           ))}
                         </ul>
-                        <div className="mt-4 sm:hidden">
-                          <Button size="lg" className="w-full" disabled={!canGenerate} loading={generating} onClick={handleGenerate}>
-                            {!generating && <Wand2 className="h-4 w-4" />} Generate interview
-                          </Button>
-                        </div>
                       </div>
 
-                      <p className="flex items-start gap-2 rounded-xl border border-white/[0.06] bg-white/[0.02] px-3 py-2.5 text-[11px] leading-relaxed text-ink-muted">
+                      <p className="flex items-start gap-2 break-words-safe rounded-xl border border-white/[0.06] bg-white/[0.02] px-3 py-2.5 text-[11px] leading-relaxed text-ink-muted">
                         <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-lime-300" aria-hidden />
                         Correct answers never reach your browser before you submit. Proof labels are computed after evaluation.
                       </p>
@@ -585,7 +590,7 @@ export default function Upload() {
                 </motion.section>
               </AnimatePresence>
 
-              <div className="flex items-center justify-between gap-3">
+              <div className="hidden items-center justify-between gap-3 lg:flex">
                 <Button variant="ghost" onClick={handleBack} disabled={step === 0} className={cx(step === 0 && 'invisible')}>
                   <ArrowLeft className="h-4 w-4" /> Back
                 </Button>
@@ -595,7 +600,7 @@ export default function Upload() {
                       Continue <ArrowRight className="h-4 w-4" />
                     </Button>
                   ) : (
-                    <span className="hidden text-[11px] font-medium text-ink-muted sm:block">
+                    <span className="text-[11px] font-medium text-ink-muted">
                       Ready when you are.
                     </span>
                   )}
@@ -628,14 +633,33 @@ export default function Upload() {
             />
           </div>
 
-          <p className="mt-6 flex items-center justify-center gap-1.5 text-center text-[11px] text-ink-muted">
-            <Sparkles className="h-3 w-3 text-violet-300" aria-hidden />
+          <p className="mt-6 hidden flex-wrap items-center justify-center gap-1.5 text-center text-[11px] text-ink-muted sm:flex">
+            <Sparkles className="h-3 w-3 shrink-0 text-violet-300" aria-hidden />
             Tip: press <kbd className="rounded border border-white/15 bg-white/[0.04] px-1.5 py-0.5 font-mono text-[10px]">⌘K</kbd> to jump anywhere in the studio.
           </p>
         </div>
       </main>
 
       <Footer />
+
+      <div className="mobile-action-bar fixed inset-x-0 bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-30 border-t border-[var(--glass-border)] bg-[color:var(--glass-bg-strong)] backdrop-blur-xl lg:hidden">
+        <div className="mx-auto flex max-w-6xl items-center gap-2">
+          <Button variant="ghost" size="sm" onClick={handleBack} disabled={step === 0} className={cx('shrink-0', step === 0 && 'invisible')}>
+            <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden /> Back
+          </Button>
+          <span className="min-w-0 flex-1 truncate text-center text-[11px] font-semibold text-ink-muted">Step {step + 1} of 4</span>
+          {step < 3 ? (
+            <Button size="sm" onClick={handleNext} disabled={!stepValid} className="shrink-0">
+              Continue <ArrowRight className="h-4 w-4 shrink-0" aria-hidden />
+            </Button>
+          ) : (
+            <Button size="sm" onClick={handleGenerate} disabled={!canGenerate} loading={generating} className="shrink-0">
+              {!generating && <Wand2 className="h-4 w-4 shrink-0" aria-hidden />} Generate
+            </Button>
+          )}
+        </div>
+      </div>
+
       <GeneratingOverlay
         open={generating}
         name={resumeData?.name}

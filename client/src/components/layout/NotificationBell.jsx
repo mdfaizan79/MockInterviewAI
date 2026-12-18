@@ -93,7 +93,7 @@ export default function NotificationBell({ className = '' }) {
   }
 
   return (
-    <div className={cx('relative', className)} ref={wrapRef}>
+    <div className={cx('relative shrink-0', className)} ref={wrapRef}>
       <button
         type="button"
         onClick={() => setOpen(value => !value)}
@@ -101,7 +101,7 @@ export default function NotificationBell({ className = '' }) {
         aria-haspopup="menu"
         aria-expanded={open}
         className={cx(
-          'relative inline-flex h-10 w-10 items-center justify-center rounded-xl border text-ink-muted transition hover:border-violet-400/40 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--violet)]',
+          'relative inline-flex h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-xl border text-ink-muted transition hover:border-violet-400/40 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--violet)]',
           open ? 'border-violet-400/40 bg-violet-400/10 text-ink' : 'border-[var(--glass-border)] bg-white/[0.04]',
         )}
       >
@@ -119,17 +119,17 @@ export default function NotificationBell({ className = '' }) {
             initial={reduce ? false : { opacity: 0, y: -6, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={reduce ? undefined : { opacity: 0, y: -4, scale: 0.98 }}
-            transition={{ duration: 0.16 }}
+            transition={{ duration: reduce ? 0 : 0.16 }}
             role="menu"
-            className="glass-strong absolute right-0 top-full z-[60] mt-2 w-[min(22rem,calc(100vw-2rem))] overflow-hidden rounded-2xl shadow-2xl"
+            className="glass-strong absolute right-0 top-full z-[60] mt-2 max-h-[min(80dvh,30rem)] w-[min(22rem,calc(100vw-1.5rem))] overflow-hidden rounded-2xl shadow-2xl"
           >
-            <div className="flex items-center justify-between gap-3 border-b border-[var(--glass-border)] px-4 py-3">
+            <div className="flex items-center justify-between gap-3 border-b border-[var(--glass-border)] px-4 py-2.5">
               <p className="font-display text-sm font-semibold text-ink">Notifications</p>
-              <button type="button" onClick={() => setOpen(false)} className="rounded-lg p-1 text-ink-muted hover:text-ink" aria-label="Close notifications">
-                <X className="h-3.5 w-3.5" />
+              <button type="button" onClick={() => setOpen(false)} className="inline-flex h-11 w-11 items-center justify-center rounded-lg text-ink-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--violet)]" aria-label="Close notifications">
+                <X className="h-4 w-4" />
               </button>
             </div>
-            <div className="max-h-[min(60vh,24rem)] overflow-y-auto p-2">
+            <div className="max-h-[min(60dvh,24rem)] overflow-y-auto overscroll-contain p-2">
               {notifications.length === 0 && (
                 <div className="px-3 py-10 text-center">
                   <CheckCircle2 className="mx-auto h-8 w-8 text-lime-400/70" aria-hidden />
@@ -145,9 +145,9 @@ export default function NotificationBell({ className = '' }) {
                     to={item.href}
                     onClick={() => setOpen(false)}
                     role="menuitem"
-                    className="flex items-start gap-3 rounded-xl px-3 py-2.5 transition hover:bg-white/[0.06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--violet)]"
+                    className="flex min-h-11 items-start gap-3 rounded-xl px-3 py-2.5 transition hover:bg-white/[0.06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--violet)]"
                   >
-                    <span className={cx('mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border', toneClass[item.tone] || toneClass.violet)}>
+                    <span className={cx('mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border', toneClass[item.tone] || toneClass.violet)}>
                       <Icon className="h-4 w-4" aria-hidden />
                     </span>
                     <span className="min-w-0">

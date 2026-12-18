@@ -29,14 +29,14 @@ export default function FinalCta({ onLogin }) {
               Read the guide for free. When you are ready to upload a resume, take a round and save a report, sign in with a one-time code.
             </p>
             <div className="mt-7 flex flex-col justify-center gap-3 sm:flex-row">
-              <Button size="lg" onClick={onLogin} leftIcon={<Sparkles className="h-4 w-4" aria-hidden />} rightIcon={<ArrowRight className="h-4 w-4" aria-hidden />}>
+              <Button size="lg" onClick={onLogin} className="w-full sm:w-auto" leftIcon={<Sparkles className="h-4 w-4 shrink-0" aria-hidden />} rightIcon={<ArrowRight className="h-4 w-4 shrink-0" aria-hidden />}>
                 Get started free
               </Button>
-              <a href="#feature-guide" onClick={explore} className="inline-flex">
-                <Button size="lg" variant="secondary">Explore features</Button>
+              <a href="#feature-guide" onClick={explore} className="inline-flex w-full justify-center sm:w-auto">
+                <Button size="lg" variant="secondary" className="w-full sm:w-auto">Explore features</Button>
               </a>
             </div>
-            <ul className="mt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[11px] text-ink-muted">
+            <ul className="mt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-ink-muted">
               <li className="inline-flex items-center gap-1.5"><Check className="h-3.5 w-3.5 text-lime-300" aria-hidden /> No credit card required</li>
               <li className="inline-flex items-center gap-1.5"><Check className="h-3.5 w-3.5 text-lime-300" aria-hidden /> Sign in with email or mobile</li>
               <li className="inline-flex items-center gap-1.5"><Check className="h-3.5 w-3.5 text-lime-300" aria-hidden /> Reading the guide needs no account</li>

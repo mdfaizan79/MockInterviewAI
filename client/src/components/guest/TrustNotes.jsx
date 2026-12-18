@@ -53,8 +53,8 @@ export default function TrustNotes() {
                 </span>
                 <Badge tone="neutral">{card.tag}</Badge>
               </div>
-              <h3 className="mt-4 font-display text-base font-semibold text-ink">{card.title}</h3>
-              <p className="mt-2 text-xs leading-relaxed text-ink-muted">{card.body}</p>
+              <h3 className="mt-4 break-words-safe font-display text-base font-semibold text-ink">{card.title}</h3>
+              <p className="mt-2 break-words-safe text-xs leading-relaxed text-ink-muted">{card.body}</p>
             </article>
           )
         })}
@@ -65,7 +65,7 @@ export default function TrustNotes() {
           <Clock className="mt-0.5 h-3.5 w-3.5 shrink-0 text-cyan-300" aria-hidden />
           The daily AI quota applies to AI Follow-up Interview and Voice transcription requests and resets at midnight India Standard Time (Asia/Kolkata). The remaining quota is shown once you sign in.
         </span>
-        <span className="inline-flex shrink-0 items-center gap-1.5 font-semibold text-ink">
+        <span className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap font-semibold text-ink">
           <ShieldCheck className="h-3.5 w-3.5 text-lime-300" aria-hidden /> Safety notes
         </span>
       </div>

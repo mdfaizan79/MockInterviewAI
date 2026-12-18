@@ -130,9 +130,9 @@ export default function Dashboard() {
 
   if (!dashboard) {
     return (
-      <div className="min-h-screen">
+      <div className="min-h-dvh">
         <AppHeader />
-        <main className="page-shell pb-24 pt-6">
+        <main className="page-shell pb-24 pt-6 sm:pt-7">
           <DashboardSkeleton />
         </main>
       </div>
@@ -141,9 +141,9 @@ export default function Dashboard() {
 
   if (!data && loading) {
     return (
-      <div className="min-h-screen">
+      <div className="min-h-dvh">
         <AppHeader />
-        <main className="page-shell pb-24 pt-6">
+        <main className="page-shell pb-24 pt-6 sm:pt-7">
           <DashboardSkeleton />
         </main>
       </div>
@@ -152,7 +152,7 @@ export default function Dashboard() {
 
   if (!data) {
     return (
-      <div className="min-h-screen">
+      <div className="min-h-dvh">
         <AppHeader />
         <main className="page-shell pb-24 pt-8">
           <EmptyState
@@ -172,7 +172,7 @@ export default function Dashboard() {
   const due = (data.practice?.dueToday || 0) + (data.practice?.overdue || 0)
 
   return (
-    <div className="min-h-screen" onTouchStart={onTouchStart} onTouchMove={onTouchMove} onTouchEnd={onTouchEnd}>
+    <div className="min-h-dvh" onTouchStart={onTouchStart} onTouchMove={onTouchMove} onTouchEnd={onTouchEnd}>
       <AppHeader />
 
       <motion.div
@@ -208,32 +208,32 @@ export default function Dashboard() {
             <button
               type="button"
               onClick={() => setShortcutsOpen(true)}
-              className="hidden rounded-xl border border-[var(--glass-border)] p-2 text-ink-muted transition hover:border-violet-400/35 hover:text-ink sm:inline-flex"
+              className="keyboard-only hidden h-11 w-11 items-center justify-center rounded-xl border border-[var(--glass-border)] text-ink-muted transition hover:border-violet-400/35 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--violet)] sm:inline-flex"
               aria-label="Keyboard shortcuts"
             >
-              <Keyboard className="h-4 w-4" />
+              <Keyboard className="h-4 w-4" aria-hidden />
             </button>
             <button
               type="button"
               onClick={refresh}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--glass-border)] px-3 py-2 text-xs font-semibold text-ink-muted transition hover:border-violet-400/35 hover:text-ink"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-[var(--glass-border)] px-3 py-2 text-xs font-semibold text-ink-muted transition hover:border-violet-400/35 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--violet)]"
               aria-label="Refresh dashboard"
             >
-              <RefreshCw className={cx('h-3.5 w-3.5', loading && 'animate-spin')} aria-hidden />
+              <RefreshCw className={cx('h-3.5 w-3.5 shrink-0', loading && 'animate-spin motion-reduce:animate-none')} aria-hidden />
               Refresh
             </button>
           </div>
         </div>
 
         {dashboard.offline && (
-          <div className="mb-4 flex flex-wrap items-center gap-2 rounded-xl border border-amber-400/25 bg-amber-400/[0.06] px-3.5 py-2.5 text-xs text-amber-100" role="status">
-            <WifiOff className="h-3.5 w-3.5" aria-hidden />
+          <div className="mb-4 flex flex-wrap items-center gap-2 break-words-safe rounded-xl border border-amber-400/25 bg-amber-400/[0.06] px-3.5 py-2.5 text-xs text-amber-100" role="status">
+            <WifiOff className="h-3.5 w-3.5 shrink-0" aria-hidden />
             You are offline. Showing the dashboard saved on this device.
           </div>
         )}
         {errors.length > 0 && (
-          <div className="mb-4 flex flex-wrap items-center gap-2 rounded-xl border border-amber-400/25 bg-amber-400/[0.06] px-3.5 py-2.5 text-xs text-amber-100" role="status">
-            <Sparkles className="h-3.5 w-3.5" aria-hidden />
+          <div className="mb-4 flex flex-wrap items-center gap-2 break-words-safe rounded-xl border border-amber-400/25 bg-amber-400/[0.06] px-3.5 py-2.5 text-xs text-amber-100" role="status">
+            <Sparkles className="h-3.5 w-3.5 shrink-0" aria-hidden />
             {errors.length} section{errors.length === 1 ? '' : 's'} could not load: {errors.map(error => error.section).join(', ')}. Everything else is current.
           </div>
         )}
@@ -340,10 +340,10 @@ export default function Dashboard() {
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--glass-border)] bg-white/[0.02] px-4 py-3">
-            <p className="text-xs text-ink-muted">Ready for a full round? Your saved resume keeps setup short.</p>
-            <div className="flex gap-2">
-              <Link to="/practice"><Button size="sm" variant="secondary" leftIcon={<Brain className="h-3.5 w-3.5" />}>Practice due{due ? ` (${due})` : ''}</Button></Link>
-              <Link to="/upload"><Button size="sm" leftIcon={<Sparkles className="h-3.5 w-3.5" />}>Start interview</Button></Link>
+            <p className="min-w-0 flex-1 break-words-safe text-xs text-ink-muted">Ready for a full round? Your saved resume keeps setup short.</p>
+            <div className="flex w-full flex-wrap gap-2 xs:w-auto">
+              <Link to="/practice" className="inline-flex flex-1 justify-center xs:flex-none"><Button size="sm" variant="secondary" className="w-full xs:w-auto" leftIcon={<Brain className="h-3.5 w-3.5 shrink-0" />}>Practice due{due ? ` (${due})` : ''}</Button></Link>
+              <Link to="/upload" className="inline-flex flex-1 justify-center xs:flex-none"><Button size="sm" className="w-full xs:w-auto" leftIcon={<Sparkles className="h-3.5 w-3.5 shrink-0" />}>Start interview</Button></Link>
             </div>
           </div>
         </div>
@@ -378,7 +378,7 @@ export default function Dashboard() {
             { keys: ['?'], label: 'Show this help' },
             { keys: ['Esc'], label: 'Close a drawer, menu or dialog' },
           ].map(row => (
-            <li key={row.label} className="flex items-center justify-between gap-3 py-2.5">
+            <li key={row.label} className="flex min-h-11 flex-wrap items-center justify-between gap-3 py-2.5">
               <span className="text-ink-muted">{row.label}</span>
               <span className="flex gap-1">{row.keys.map(key => <Kbd key={key}>{key}</Kbd>)}</span>
             </li>

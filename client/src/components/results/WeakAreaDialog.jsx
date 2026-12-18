@@ -78,17 +78,17 @@ export default function WeakAreaDialog({ open, onClose, categoryScores = {}, ses
       size="md"
       footer={(
         <>
-          <Button variant="ghost" onClick={onClose}>Cancel</Button>
-          <Button onClick={start} disabled={!selected.length && !defaultStacks.length}>
-            <Sparkles className="h-4 w-4" /> Build my round
+          <Button variant="ghost" onClick={onClose} className="w-full xs:w-auto">Cancel</Button>
+          <Button onClick={start} disabled={!selected.length && !defaultStacks.length} className="w-full whitespace-normal xs:w-auto">
+            <Sparkles className="h-4 w-4 shrink-0" aria-hidden /> Build my round
           </Button>
         </>
       )}
     >
-      <div className="space-y-5">
-        <div>
-          <p className="mb-2 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-ink-muted">
-            <TrendingUp className="h-3.5 w-3.5 text-violet-300" aria-hidden /> Where you lost points
+      <div className="min-w-0 space-y-5">
+        <div className="min-w-0">
+          <p className="mb-2 flex min-w-0 items-start gap-1.5 break-words-safe text-[11px] font-bold uppercase tracking-[0.14em] text-ink-muted">
+            <TrendingUp className="mt-0.5 h-3.5 w-3.5 shrink-0 text-violet-300" aria-hidden /> <span className="min-w-0 break-words-safe">Where you lost points</span>
           </p>
           {weak.length ? (
             <div className="space-y-1.5">
@@ -101,15 +101,15 @@ export default function WeakAreaDialog({ open, onClose, categoryScores = {}, ses
                     onClick={() => toggle(item.name)}
                     aria-pressed={active}
                     className={cx(
-                      'flex w-full items-center justify-between gap-3 rounded-xl border px-3 py-2 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--violet)]',
+                      'flex min-h-11 w-full min-w-0 items-center justify-between gap-3 rounded-xl border px-3 py-2.5 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--violet)]',
                       active
                         ? 'border-violet-400/50 bg-violet-400/10'
                         : 'border-white/[0.07] bg-white/[0.02] hover:border-violet-400/30',
                     )}
                   >
-                    <span className="flex min-w-0 items-center gap-2">
-                      <span className={cx('h-2 w-2 shrink-0 rounded-full', active ? 'bg-violet-400' : 'bg-white/20')} aria-hidden />
-                      <span className="truncate text-sm font-medium text-ink">{item.name}</span>
+                    <span className="flex min-w-0 flex-1 items-start gap-2">
+                      <span className={cx('mt-1.5 h-2 w-2 shrink-0 rounded-full', active ? 'bg-violet-400' : 'bg-white/20')} aria-hidden />
+                      <span className="min-w-0 break-words-safe text-left text-sm font-medium text-ink">{item.name}</span>
                     </span>
                     <span className={cx('shrink-0 font-mono text-xs font-bold', scoreTone(item.pct) === 'lime' ? 'text-lime-300' : scoreTone(item.pct) === 'cyan' ? 'text-cyan-300' : scoreTone(item.pct) === 'amber' ? 'text-amber-300' : 'text-rose-300')}>
                       {item.pct}%
@@ -119,17 +119,17 @@ export default function WeakAreaDialog({ open, onClose, categoryScores = {}, ses
               })}
             </div>
           ) : (
-            <p className="rounded-xl border border-white/[0.07] bg-white/[0.02] px-3 py-2 text-xs text-ink-muted">
+            <p className="break-words-safe rounded-xl border border-white/[0.07] bg-white/[0.02] px-3 py-2 text-xs text-ink-muted">
               No category breakdown was recorded, so we&apos;ll reuse this round&apos;s stacks.
             </p>
           )}
         </div>
 
-        <div>
-          <p className="mb-2 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-ink-muted">
-            <Target className="h-3.5 w-3.5 text-cyan-300" aria-hidden /> Difficulty level
+        <div className="min-w-0">
+          <p className="mb-2 flex min-w-0 items-start gap-1.5 break-words-safe text-[11px] font-bold uppercase tracking-[0.14em] text-ink-muted">
+            <Target className="mt-0.5 h-3.5 w-3.5 shrink-0 text-cyan-300" aria-hidden /> <span className="min-w-0 break-words-safe">Difficulty level</span>
           </p>
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid grid-cols-1 gap-2 xs:grid-cols-2">
             {LEVELS.map(item => {
               const active = level === item.id
               return (
@@ -139,7 +139,7 @@ export default function WeakAreaDialog({ open, onClose, categoryScores = {}, ses
                   onClick={() => setLevel(item.id)}
                   aria-pressed={active}
                   className={cx(
-                    'rounded-xl border px-3 py-2 text-left text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--violet)]',
+                    'min-h-11 rounded-xl border px-3 py-2.5 text-left text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--violet)]',
                     active ? 'border-cyan-400/50 bg-cyan-400/10 text-cyan-100' : 'border-white/[0.07] bg-white/[0.02] text-ink-muted hover:text-ink',
                   )}
                 >
@@ -150,9 +150,9 @@ export default function WeakAreaDialog({ open, onClose, categoryScores = {}, ses
           </div>
         </div>
 
-        <p className="flex items-start gap-2 rounded-xl border border-violet-400/15 bg-violet-400/[0.05] px-3 py-2.5 text-[11px] leading-relaxed text-ink-muted">
+        <p className="flex min-w-0 items-start gap-2 break-words-safe rounded-xl border border-violet-400/15 bg-violet-400/[0.05] px-3 py-2.5 text-[11px] leading-relaxed text-ink-muted">
           <ArrowRight className="mt-0.5 h-3.5 w-3.5 shrink-0 text-violet-300" aria-hidden />
-          This creates a fresh 10-question round. You can still change length, formats and timing in the wizard.
+          <span className="min-w-0 break-words-safe">This creates a fresh 10-question round. You can still change length, formats and timing in the wizard.</span>
         </p>
       </div>
     </Modal>

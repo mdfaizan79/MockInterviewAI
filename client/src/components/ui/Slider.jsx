@@ -1,3 +1,4 @@
+import { useId } from 'react'
 import { cx } from './cx'
 
 export default function Slider({
@@ -13,17 +14,19 @@ export default function Slider({
   className = '',
   id,
 }) {
+  const autoId = useId()
+  const fieldId = id || autoId
   const pct = max === min ? 0 : ((value - min) / (max - min)) * 100
   return (
     <div className={cx('w-full', className)}>
       {(label || hint) && (
         <div className="mb-2 flex items-baseline justify-between gap-3">
-          {label && <label htmlFor={id} className="text-sm font-semibold text-ink">{label}</label>}
+          {label && <label htmlFor={fieldId} className="min-w-0 break-words-safe text-sm font-semibold text-ink">{label}</label>}
           <span className="font-mono text-xs font-medium text-violet-300">{formatValue(value)}</span>
         </div>
       )}
       <input
-        id={id}
+        id={fieldId}
         type="range"
         min={min}
         max={max}

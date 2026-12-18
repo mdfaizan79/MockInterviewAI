@@ -40,7 +40,7 @@ export default function Tabs({
       aria-label={label}
       onKeyDown={onKeyDown}
       className={cx(
-        'scrollbar-none flex gap-1 overflow-x-auto',
+        'scrollbar-none flex max-w-full gap-1.5 overflow-x-auto overscroll-x-contain pb-px sm:gap-1',
         variant === 'pill' && 'rounded-2xl border border-[var(--glass-border)] bg-white/[0.03] p-1',
         variant === 'underline' && 'border-b border-[var(--glass-border)]',
         className,
@@ -62,9 +62,9 @@ export default function Tabs({
             disabled={tab.disabled}
             onClick={() => onChange(tab.id)}
             className={cx(
-              'relative flex shrink-0 items-center gap-2 whitespace-nowrap font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--violet)] disabled:opacity-40',
-              variant === 'pill' && (size === 'sm' ? 'rounded-xl px-3 py-1.5 text-xs' : 'rounded-xl px-4 py-2 text-sm'),
-              variant === 'underline' && 'border-b-2 border-transparent px-3 py-3 text-sm',
+              'relative flex min-h-11 min-w-11 shrink-0 items-center gap-2 whitespace-nowrap px-3.5 font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--violet)] disabled:opacity-40 sm:px-4',
+              variant === 'pill' && (size === 'sm' ? 'rounded-xl py-2 text-xs' : 'rounded-xl py-2 text-sm'),
+              variant === 'underline' && 'border-b-2 border-transparent py-3 text-sm',
               selected ? 'text-white' : 'text-ink-muted hover:text-ink',
             )}
           >
@@ -85,10 +85,10 @@ export default function Tabs({
               />
             )}
             <span className="relative z-10 inline-flex items-center gap-2">
-              {Icon && <Icon className="h-4 w-4" aria-hidden />}
+              {Icon && <Icon className="h-4 w-4 shrink-0" aria-hidden />}
               {tab.label}
               {tab.count != null && (
-                <span className={cx('rounded-full px-1.5 py-0.5 font-mono text-[10px]', selected ? 'bg-white/20 text-white' : 'bg-white/[0.07] text-ink-muted')}>
+                <span className={cx('rounded-full px-1.5 py-0.5 font-mono text-[11px]', selected ? 'bg-white/20 text-white' : 'bg-white/[0.07] text-ink-muted')}>
                   {tab.count}
                 </span>
               )}

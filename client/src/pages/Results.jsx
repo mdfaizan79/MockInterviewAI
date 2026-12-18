@@ -55,23 +55,23 @@ function CategoryBreakdown({ categories = [] }) {
     )
   }
   return (
-    <div className="card p-5">
-      <div className="mb-4 flex items-start justify-between gap-3">
-        <div>
-          <h3 className="font-display text-sm font-semibold text-ink">Stack breakdown</h3>
-          <p className="mt-0.5 text-xs text-ink-muted">Where you were strongest and weakest.</p>
+    <div className="card min-w-0 p-4 xs:p-5">
+      <div className="mb-4 flex min-w-0 flex-wrap items-start justify-between gap-2">
+        <div className="min-w-0 flex-1">
+          <h3 className="break-words-safe font-display text-sm font-semibold text-ink">Stack breakdown</h3>
+          <p className="mt-0.5 break-words-safe text-xs text-ink-muted">Where you were strongest and weakest.</p>
         </div>
-        <Badge tone="neutral">by topic</Badge>
+        <Badge tone="neutral" className="shrink-0">by topic</Badge>
       </div>
-      <div className="space-y-3">
+      <div className="min-w-0 space-y-3">
         {categories.map(item => {
           const tone = scoreTone(item.score)
           return (
-            <div key={item.name}>
-              <div className="mb-1 flex items-center justify-between gap-3 text-xs">
-                <span className="flex min-w-0 items-center gap-1.5 font-medium text-ink">
-                  <span className="truncate">{item.name}</span>
-                  {item.score >= 80 && <Sparkles className="h-3 w-3 shrink-0 text-lime-300" aria-hidden />}
+            <div key={item.name} className="min-w-0">
+              <div className="mb-1 flex min-w-0 items-start justify-between gap-3 text-xs">
+                <span className="flex min-w-0 flex-1 items-start gap-1.5 font-medium text-ink">
+                  <span className="min-w-0 break-words-safe">{item.name}</span>
+                  {item.score >= 80 && <Sparkles className="mt-0.5 h-3 w-3 shrink-0 text-lime-300" aria-hidden />}
                 </span>
                 <span className="shrink-0 font-mono text-ink-muted">
                   {item.correct}/{item.total} · {item.score}%
@@ -88,27 +88,27 @@ function CategoryBreakdown({ categories = [] }) {
 
 function NextStepsCard({ onWeakAreas, onPractice, onNew }) {
   return (
-    <div className="card relative overflow-hidden p-5">
+    <div className="card relative min-w-0 overflow-hidden p-4 xs:p-5">
       <div aria-hidden className="pointer-events-none absolute -right-16 -top-16 h-40 w-40 rounded-full bg-violet-500/15 blur-3xl" />
-      <div className="relative">
-        <p className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-violet-300">
-          <TrendingUp className="h-3.5 w-3.5" aria-hidden /> Keep the momentum
+      <div className="relative min-w-0">
+        <p className="flex min-w-0 flex-wrap items-center gap-1.5 break-words-safe text-[10px] font-bold uppercase tracking-[0.16em] text-violet-300">
+          <TrendingUp className="h-3.5 w-3.5 shrink-0" aria-hidden /> <span className="min-w-0 break-words-safe">Keep the momentum</span>
         </p>
-        <h3 className="mt-1 font-display text-sm font-semibold text-ink">Turn this debrief into reps</h3>
-        <ul className="mt-3 space-y-2 text-xs leading-relaxed text-ink-muted">
-          <li className="flex items-start gap-1.5"><span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-violet-300" aria-hidden /> Rebuild a short round around your weakest stack.</li>
-          <li className="flex items-start gap-1.5"><span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-cyan-300" aria-hidden /> Revisit missed questions before they fade.</li>
-          <li className="flex items-start gap-1.5"><span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-lime-300" aria-hidden /> One focused session beats three rushed ones.</li>
+        <h3 className="mt-1 break-words-safe font-display text-sm font-semibold text-ink">Turn this debrief into reps</h3>
+        <ul className="mt-3 min-w-0 space-y-2 text-xs leading-relaxed text-ink-muted">
+          <li className="flex min-w-0 items-start gap-1.5 break-words-safe"><span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-violet-300" aria-hidden /> <span className="min-w-0 break-words-safe">Rebuild a short round around your weakest stack.</span></li>
+          <li className="flex min-w-0 items-start gap-1.5 break-words-safe"><span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-cyan-300" aria-hidden /> <span className="min-w-0 break-words-safe">Revisit missed questions before they fade.</span></li>
+          <li className="flex min-w-0 items-start gap-1.5 break-words-safe"><span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-lime-300" aria-hidden /> <span className="min-w-0 break-words-safe">One focused session beats three rushed ones.</span></li>
         </ul>
-        <div className="mt-4 flex flex-wrap gap-2">
-          <Button size="sm" onClick={onWeakAreas}>
-            <Target className="h-3.5 w-3.5" /> Weak-area round
+        <div className="mt-4 flex min-w-0 flex-col gap-2 xs:flex-row xs:flex-wrap print:hidden">
+          <Button size="sm" onClick={onWeakAreas} className="w-full whitespace-normal xs:w-auto">
+            <Target className="h-3.5 w-3.5 shrink-0" aria-hidden /> Weak-area round
           </Button>
-          <Button size="sm" variant="secondary" onClick={onPractice}>
-            <RefreshCw className="h-3.5 w-3.5" /> Practice mistakes
+          <Button size="sm" variant="secondary" onClick={onPractice} className="w-full whitespace-normal xs:w-auto">
+            <RefreshCw className="h-3.5 w-3.5 shrink-0" aria-hidden /> Practice mistakes
           </Button>
-          <Button size="sm" variant="ghost" onClick={onNew}>
-            <Sparkles className="h-3.5 w-3.5" /> New interview
+          <Button size="sm" variant="ghost" onClick={onNew} className="w-full whitespace-normal xs:w-auto">
+            <Sparkles className="h-3.5 w-3.5 shrink-0" aria-hidden /> New interview
           </Button>
         </div>
       </div>
@@ -206,9 +206,9 @@ export default function Results() {
   const handleDownload = () => {
     if (!data || downloading) return
     setDownloading(true)
-    window.setTimeout(() => {
+    window.setTimeout(async () => {
       try {
-        downloadReport({
+        await downloadReport({
           session,
           results,
           questions,
@@ -244,7 +244,7 @@ export default function Results() {
 
   if (!data) {
     return (
-      <div className="min-h-screen">
+      <div className="min-h-dvh">
         <AppHeader />
         <EvaluatingScreen
           phase="evaluating"
@@ -276,28 +276,28 @@ export default function Results() {
   )
 
   return (
-    <div className="min-h-screen">
-      <AppHeader />
+    <div className="min-h-dvh">
+      <div className="print:hidden"><AppHeader /></div>
 
-      <main className="mx-auto max-w-6xl px-4 pb-16 pt-8 sm:pt-10">
-        <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+      <main className="mx-auto max-w-6xl px-4 pb-[calc(7rem+env(safe-area-inset-bottom))] pt-6 sm:pt-8 lg:pb-16">
+        <div className="mb-5 flex min-w-0 flex-wrap items-center justify-between gap-3 print:hidden">
           <button
             type="button"
             onClick={() => navigate('/history')}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-ink-muted transition hover:text-ink"
+            className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-xl text-xs font-semibold text-ink-muted transition hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--violet)]"
           >
-            <ArrowLeft className="h-3.5 w-3.5" aria-hidden /> History
+            <ArrowLeft className="h-3.5 w-3.5 shrink-0" aria-hidden /> History
           </button>
-          <div className="flex items-center gap-1.5">
-            <Badge tone="neutral" icon={Zap}>+{xp} XP</Badge>
-            <Badge tone="violet">{session?.level || 'mid'} level</Badge>
+          <div className="flex min-w-0 flex-wrap items-center gap-1.5">
+            <Badge tone="neutral" icon={Zap} className="max-w-full break-words-safe">+{xp} XP</Badge>
+            <Badge tone="violet" className="max-w-full break-words-safe">{session?.level || 'mid'} level</Badge>
             {results?.timeTaken > 0 && (
-              <Badge tone="neutral">{formatDuration(results.timeTaken)}</Badge>
+              <Badge tone="neutral" className="max-w-full break-words-safe">{formatDuration(results.timeTaken)}</Badge>
             )}
           </div>
         </div>
 
-        <div className="mb-4">{tabsBar}</div>
+        <div className="mb-4 min-w-0 print:hidden">{tabsBar}</div>
 
         <AnimatePresence mode="wait" initial={false}>
           <motion.div
@@ -327,13 +327,13 @@ export default function Results() {
                   onPractice={() => navigate('/practice')}
                 />
 
-                <div className="grid gap-4 lg:grid-cols-2 xl:grid-cols-3">
+                <div className="grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-2 xl:grid-cols-3">
                   <RadarScoreChart data={radarData} title="Performance radar" subtitle="Score across your strongest topics" />
                   <DifficultyChart data={difficulty} title="Score by difficulty" subtitle="Easy vs medium vs hard" />
                   <TypeDonut data={questionTypes} title="Question formats" subtitle="How this round was built" />
                 </div>
 
-                <div className="grid gap-4 lg:grid-cols-[1.15fr_.85fr]">
+                <div className="grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-[1.15fr_.85fr]">
                   <CategoryBreakdown categories={categories} />
                   <NextStepsCard
                     onWeakAreas={() => setWeakOpen(true)}
@@ -356,11 +356,11 @@ export default function Results() {
 
             {tab === 'skills' && (
               <div className="space-y-4">
-                <div className="grid gap-4 lg:grid-cols-2">
+                <div className="grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-2">
                   <RadarScoreChart data={radarData} title="Performance radar" subtitle="Score across your strongest topics" />
                   <CategoryBreakdown categories={categories} />
                 </div>
-                <div className="grid gap-4 lg:grid-cols-2">
+                <div className="grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-2">
                   <DifficultyChart data={difficulty} title="Score by difficulty" subtitle="Easy vs medium vs hard" />
                   <TypeDonut data={questionTypes} title="Question formats" subtitle="How this round was built" />
                 </div>
@@ -373,9 +373,9 @@ export default function Results() {
             )}
 
             {tab === 'questions' && (
-              <div className="space-y-4">
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div className="flex flex-wrap gap-1.5">
+              <div className="min-w-0 space-y-4">
+                <div className="flex min-w-0 flex-col gap-3 print:hidden xs:flex-row xs:flex-wrap xs:items-center xs:justify-between">
+                  <div className="flex min-w-0 flex-wrap gap-1.5">
                     {FILTERS.map(item => (
                       <button
                         key={item.id}
@@ -383,7 +383,7 @@ export default function Results() {
                         onClick={() => setFilter(item.id)}
                         aria-pressed={filter === item.id}
                         className={cx(
-                          'inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--violet)]',
+                          'inline-flex min-h-11 items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--violet)]',
                           filter === item.id
                             ? 'border-violet-400/50 bg-violet-400/12 text-ink'
                             : 'border-white/10 bg-white/[0.03] text-ink-muted hover:text-ink',
@@ -396,7 +396,7 @@ export default function Results() {
                       </button>
                     ))}
                   </div>
-                  <p className="text-[11px] font-medium text-ink-muted">
+                  <p className="break-words-safe text-[11px] font-medium text-ink-muted">
                     Correct answers and explanations unlock after submission.
                   </p>
                 </div>
@@ -423,7 +423,7 @@ export default function Results() {
             )}
 
             {tab === 'plan' && (
-              <div className="space-y-4">
+              <div className="min-w-0 space-y-4">
                 {data.improvementPlan ? (
                   <ImprovementPlan plan={data.improvementPlan} sessionId={sessionId} />
                 ) : (
@@ -443,21 +443,21 @@ export default function Results() {
             )}
 
             {tab === 'badges' && (
-              <div className="space-y-4">
+              <div className="min-w-0 space-y-4">
                 <BadgeGallery badges={data.badges || []} xp={xp} />
-                <div className="card flex flex-wrap items-center justify-between gap-3 p-5">
-                  <div>
-                    <p className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-ink-muted">
-                      <Zap className="h-3.5 w-3.5 text-violet-300" aria-hidden /> Level {levelFromXp(xp).level} · {levelFromXp(xp).title}
+                <div className="card flex min-w-0 flex-col gap-3 p-4 xs:p-5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+                  <div className="min-w-0">
+                    <p className="flex min-w-0 flex-wrap items-center gap-1.5 break-words-safe text-[10px] font-bold uppercase tracking-[0.16em] text-ink-muted">
+                      <Zap className="h-3.5 w-3.5 shrink-0 text-violet-300" aria-hidden /> <span className="min-w-0 break-words-safe">Level {levelFromXp(xp).level} · {levelFromXp(xp).title}</span>
                     </p>
-                    <p className="mt-1 text-sm text-ink-muted">Every finished interview adds XP, badges and proof to your profile.</p>
+                    <p className="mt-1 break-words-safe text-sm text-ink-muted">Every finished interview adds XP, badges and proof to your profile.</p>
                   </div>
-                  <div className="flex flex-wrap gap-2">
-                    <Button variant="secondary" onClick={handleShare}>
-                      <Share2 className="h-4 w-4" /> Share score
+                  <div className="flex min-w-0 flex-col gap-2 xs:flex-row xs:flex-wrap print:hidden">
+                    <Button variant="secondary" onClick={handleShare} className="w-full whitespace-normal xs:w-auto">
+                      <Share2 className="h-4 w-4 shrink-0" aria-hidden /> Share score
                     </Button>
-                    <Button onClick={handleDownload} loading={downloading}>
-                      {!downloading && <Download className="h-4 w-4" />} Download report
+                    <Button onClick={handleDownload} loading={downloading} className="w-full whitespace-normal xs:w-auto">
+                      {!downloading && <Download className="h-4 w-4 shrink-0" aria-hidden />} Download report
                     </Button>
                   </div>
                 </div>
@@ -467,7 +467,7 @@ export default function Results() {
         </AnimatePresence>
       </main>
 
-      <Footer />
+      <div className="print:hidden"><Footer /></div>
 
       <WeakAreaDialog
         open={weakOpen}

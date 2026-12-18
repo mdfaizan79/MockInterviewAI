@@ -3,11 +3,13 @@ import {
 } from 'recharts'
 import { useReducedMotion } from '../../hooks/useReducedMotion'
 import { useInView } from '../../hooks/useInView'
+import { useMediaQuery } from '../../hooks/useMediaQuery'
 import ChartCard, { ChartTooltip } from './ChartCard'
 
 export default function RadarScoreChart({ data = [], title = 'Skill coverage', subtitle }) {
   const reduce = useReducedMotion()
   const [ref, inView] = useInView()
+  const mobile = useMediaQuery('(max-width: 479px)')
   const hasData = data.length >= 3
   const chartData = hasData ? data : [
     { subject: 'Frontend', score: 0 }, { subject: 'Backend', score: 0 }, { subject: 'Database', score: 0 },
@@ -15,9 +17,9 @@ export default function RadarScoreChart({ data = [], title = 'Skill coverage', s
   ]
   return (
     <ChartCard title={title} subtitle={subtitle}>
-      <div ref={ref} className="h-64 w-full sm:h-72">
+      <div ref={ref} className="h-60 w-full min-w-0 xs:h-64 sm:h-72">
         <ResponsiveContainer width="100%" height="100%">
-          <RadarChart data={chartData} outerRadius="72%">
+          <RadarChart data={chartData} outerRadius={mobile ? '60%' : '70%'}>
             <defs>
               <linearGradient id="radar-fill" x1="0" y1="0" x2="1" y2="1">
                 <stop offset="0%" stopColor="#7c5cff" stopOpacity="0.55" />
@@ -25,9 +27,9 @@ export default function RadarScoreChart({ data = [], title = 'Skill coverage', s
               </linearGradient>
             </defs>
             <PolarGrid stroke="rgba(148,163,184,.16)" />
-            <PolarAngleAxis dataKey="subject" tick={{ fill: '#94a3b8', fontSize: 11, fontWeight: 600 }} />
+            <PolarAngleAxis dataKey="subject" tick={{ fill: '#94a3b8', fontSize: mobile ? 9 : 11, fontWeight: 600 }} />
             <PolarRadiusAxis domain={[0, 100]} tick={false} axisLine={false} />
-            <Tooltip content={<ChartTooltip suffix="%" />} />
+            <Tooltip content={<ChartTooltip suffix="%" />} wrapperStyle={{ outline: 'none', zIndex: 20 }} />
             <Radar
               name="Score"
               dataKey="score"

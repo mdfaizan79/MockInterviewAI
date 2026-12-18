@@ -31,25 +31,25 @@ export default class ErrorBoundary extends Component {
     if (!error) return this.props.children
 
     return (
-      <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex items-center justify-center p-6">
-        <div className="max-w-lg w-full bg-white dark:bg-slate-900 border border-red-100 dark:border-red-900/50 rounded-3xl p-8 shadow-xl">
-          <div className="w-14 h-14 rounded-2xl bg-red-50 dark:bg-red-900/20 flex items-center justify-center mb-5">
-            <AlertTriangle className="w-7 h-7 text-red-500" />
+      <div className="min-h-dvh bg-canvas flex items-center justify-center p-4 sm:p-6 pt-safe pb-safe">
+        <div className="max-w-lg w-full min-w-0 bg-[color:var(--glass-bg-strong)] border border-rose-400/20 rounded-3xl p-5 sm:p-8 shadow-xl">
+          <div className="w-14 h-14 rounded-2xl bg-rose-400/10 flex items-center justify-center mb-5">
+            <AlertTriangle className="w-7 h-7 text-rose-400" aria-hidden />
           </div>
-          <h1 className="text-2xl font-black text-slate-900 dark:text-white mb-2">Something went wrong</h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400 mb-5">
+          <h1 className="text-xl sm:text-2xl font-black text-ink mb-2 break-words-safe">Something went wrong</h1>
+          <p className="text-sm text-ink-muted mb-5">
             This page hit an unexpected error. You can go back to the home page and try again.
           </p>
-          <pre className="text-xs bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl p-3 mb-6 overflow-auto max-h-40 text-red-600 dark:text-red-400 whitespace-pre-wrap">
+          <pre className="text-xs bg-canvas-soft border border-[var(--glass-border)] rounded-xl p-3 mb-6 overflow-y-auto overflow-x-hidden max-h-40 text-rose-300 break-words-safe whitespace-pre-wrap">
             {error?.message || String(error)}
             {info?.componentStack ? `\n${info.componentStack.split('\n').slice(0, 6).join('\n')}` : ''}
           </pre>
-          <div className="flex gap-3">
-            <button onClick={this.handleReset} className="btn-primary flex items-center gap-2">
-              <Home className="w-4 h-4" /> Go Home
+          <div className="flex flex-col xs:flex-row flex-wrap gap-3">
+            <button onClick={this.handleReset} className="btn-primary min-h-11 flex items-center justify-center gap-2">
+              <Home className="w-4 h-4 shrink-0" aria-hidden /> Go Home
             </button>
-            <button onClick={() => window.location.reload()} className="btn-secondary flex items-center gap-2">
-              <RefreshCw className="w-4 h-4" /> Reload
+            <button onClick={() => window.location.reload()} className="btn-secondary min-h-11 flex items-center justify-center gap-2">
+              <RefreshCw className="w-4 h-4 shrink-0" aria-hidden /> Reload
             </button>
           </div>
         </div>

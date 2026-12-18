@@ -41,16 +41,16 @@
   --font-display: "Sora", "Space Grotesk", Inter, system-ui, sans-serif;
   --font-body: Inter, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono: "JetBrains Mono", "SFMono-Regular", Consolas, monospace;
-  --text-xs: clamp(0.7rem, 0.67rem + 0.1vw, 0.76rem);
-  --text-sm: clamp(0.8rem, 0.76rem + 0.15vw, 0.9rem);
-  --text-base: clamp(0.94rem, 0.89rem + 0.2vw, 1.05rem);
-  --text-lg: clamp(1.02rem, 0.95rem + 0.35vw, 1.22rem);
-  --text-xl: clamp(1.15rem, 1.03rem + 0.55vw, 1.5rem);
-  --text-2xl: clamp(1.35rem, 1.16rem + 0.85vw, 1.9rem);
-  --text-3xl: clamp(1.62rem, 1.3rem + 1.4vw, 2.5rem);
+  --text-xs: clamp(0.75rem, 0.73rem + 0.08vw, 0.8125rem);
+  --text-sm: clamp(0.875rem, 0.85rem + 0.12vw, 0.9375rem);
+  --text-base: clamp(1rem, 0.96rem + 0.18vw, 1.0625rem);
+  --text-lg: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
+  --text-xl: clamp(1.2rem, 1.08rem + 0.5vw, 1.5rem);
+  --text-2xl: clamp(1.4rem, 1.2rem + 0.85vw, 1.9rem);
+  --text-3xl: clamp(1.65rem, 1.32rem + 1.4vw, 2.5rem);
   --text-4xl: clamp(2rem, 1.45rem + 2.35vw, 3.35rem);
-  --text-5xl: clamp(2.45rem, 1.55rem + 3.6vw, 4.6rem);
-  --text-6xl: clamp(2.9rem, 1.5rem + 5vw, 6rem);
+  --text-5xl: clamp(2.25rem, 1.55rem + 3.2vw, 4.25rem);
+  --text-6xl: clamp(2.6rem, 1.5rem + 4.6vw, 5.5rem);
 
   /* Radii */
   --radius-sm: 12px;
@@ -101,8 +101,14 @@
   --z-toast: 90;
   --z-cursor: 100;
 
-  --page-max: 1280px;
+  --page-max: clamp(1280px, 92vw, 1440px);
+  --page-gutter: clamp(0.75rem, 4vw, 2rem);
   --nav-height: 68px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --tab-bar-height: 3.5rem;
 }
 
 html.light {

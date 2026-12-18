@@ -127,18 +127,21 @@ function RecentCard({ session, compareMode, selected, onToggleSelect, index = 0 
         active ? 'border-violet-400/50 bg-violet-400/[0.06]' : 'border-white/[0.07] hover:border-violet-400/30 hover:bg-white/[0.04]',
       )}
     >
-      <Link to={destination} className="flex items-center gap-3 p-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--violet)] sm:gap-4 sm:p-5">
+      <Link to={destination} className={cx(
+        'flex min-w-0 items-center gap-3 p-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--violet)] sm:gap-4 sm:p-5',
+        compareMode && canCompare && 'pr-14',
+      )}>
         <ScoreBlock session={session} />
 
         <div className="min-w-0 flex-1">
-          <div className="mb-1.5 flex flex-wrap items-center gap-1.5">
+          <div className="mb-1.5 flex min-w-0 flex-wrap items-center gap-1.5">
             <StatusBadge status={session.status} />
             {session.voice && <Badge tone="cyan" icon={Mic}>Voice</Badge>}
             {session.badges?.length > 0 && (
               <Badge tone="amber" icon={Trophy}>{session.badges.length}</Badge>
             )}
           </div>
-          <p className="truncate font-display text-sm font-semibold text-ink sm:text-base">
+          <p className="break-words-safe font-display text-sm font-semibold text-ink sm:text-base">
             {session.stacks?.length ? session.stacks.join(' + ') : 'General interview'}
           </p>
           <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-ink-muted">
@@ -165,7 +168,7 @@ function RecentCard({ session, compareMode, selected, onToggleSelect, index = 0 
           aria-pressed={active}
           aria-label={`${active ? 'Remove' : 'Add'} ${session.stacks?.join(' + ') || 'interview'} ${active ? 'from' : 'to'} comparison`}
           className={cx(
-            'absolute right-2 top-2 flex h-7 w-7 items-center justify-center rounded-lg border transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--violet)]',
+            'absolute right-1.5 top-1.5 flex h-11 w-11 items-center justify-center rounded-xl border transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--violet)]',
             active
               ? 'border-violet-400/60 bg-violet-400/25 text-violet-100'
               : 'border-white/15 bg-[#0b1220]/80 text-ink-muted backdrop-blur hover:border-violet-400/40 hover:text-ink',
@@ -196,13 +199,13 @@ function Pagination({ pagination, page, onPage }) {
         type="button"
         onClick={() => onPage(page - 1)}
         disabled={page <= 1}
-        className="inline-flex h-9 items-center gap-1 rounded-xl border border-white/10 bg-white/[0.03] px-3 text-xs font-semibold text-ink-muted transition hover:text-ink disabled:pointer-events-none disabled:opacity-40"
+        className="inline-flex min-h-11 items-center gap-1 rounded-xl border border-white/10 bg-white/[0.03] px-3 text-xs font-semibold text-ink-muted transition hover:text-ink disabled:pointer-events-none disabled:opacity-40"
       >
         <ChevronLeft className="h-3.5 w-3.5" aria-hidden /> Prev
       </button>
       {start > 1 && (
         <>
-          <button type="button" onClick={() => onPage(1)} className="h-9 w-9 rounded-xl border border-white/10 bg-white/[0.03] text-xs font-semibold text-ink-muted transition hover:text-ink">1</button>
+          <button type="button" onClick={() => onPage(1)} className="h-11 w-11 rounded-xl border border-white/10 bg-white/[0.03] text-xs font-semibold text-ink-muted transition hover:text-ink">1</button>
           {start > 2 && <span className="px-1 text-xs text-ink-muted" aria-hidden>…</span>}
         </>
       )}
@@ -213,7 +216,7 @@ function Pagination({ pagination, page, onPage }) {
           onClick={() => onPage(number)}
           aria-current={number === page ? 'page' : undefined}
           className={cx(
-            'h-9 w-9 rounded-xl border text-xs font-semibold transition',
+            'h-11 w-11 rounded-xl border text-xs font-semibold transition',
             number === page
               ? 'border-violet-400/50 bg-violet-400/15 text-ink'
               : 'border-white/10 bg-white/[0.03] text-ink-muted hover:text-ink',
@@ -225,14 +228,14 @@ function Pagination({ pagination, page, onPage }) {
       {end < pages && (
         <>
           {end < pages - 1 && <span className="px-1 text-xs text-ink-muted" aria-hidden>…</span>}
-          <button type="button" onClick={() => onPage(pages)} className="h-9 w-9 rounded-xl border border-white/10 bg-white/[0.03] text-xs font-semibold text-ink-muted transition hover:text-ink">{pages}</button>
+          <button type="button" onClick={() => onPage(pages)} className="h-11 w-11 rounded-xl border border-white/10 bg-white/[0.03] text-xs font-semibold text-ink-muted transition hover:text-ink">{pages}</button>
         </>
       )}
       <button
         type="button"
         onClick={() => onPage(page + 1)}
         disabled={page >= pages}
-        className="inline-flex h-9 items-center gap-1 rounded-xl border border-white/10 bg-white/[0.03] px-3 text-xs font-semibold text-ink-muted transition hover:text-ink disabled:pointer-events-none disabled:opacity-40"
+        className="inline-flex min-h-11 items-center gap-1 rounded-xl border border-white/10 bg-white/[0.03] px-3 text-xs font-semibold text-ink-muted transition hover:text-ink disabled:pointer-events-none disabled:opacity-40"
       >
         Next <ChevronRight className="h-3.5 w-3.5" aria-hidden />
       </button>
@@ -245,14 +248,14 @@ function CompareCard({ session, best }) {
   const isBest = best != null && session.score === best && session.hasReport
 
   return (
-    <div className={cx('relative overflow-hidden rounded-2xl border p-4', isBest ? 'border-amber-400/35 bg-amber-400/[0.05]' : 'border-white/[0.07] bg-white/[0.02]')}>
+    <div className={cx('relative min-w-0 overflow-hidden rounded-2xl border p-4', isBest ? 'border-amber-400/35 bg-amber-400/[0.05]' : 'border-white/[0.07] bg-white/[0.02]')}>
       {isBest && (
         <span className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-full border border-amber-400/30 bg-amber-400/10 px-2 py-0.5 text-[9px] font-bold uppercase tracking-[0.1em] text-amber-300">
           <Trophy className="h-2.5 w-2.5" aria-hidden /> Best
         </span>
       )}
       <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-ink-muted">{formatDate(session.date)}</p>
-      <p className="mt-1 truncate font-display text-sm font-semibold text-ink">{session.stacks?.join(' + ') || 'Interview'}</p>
+      <p className="mt-1 break-words-safe font-display text-sm font-semibold text-ink">{session.stacks?.join(' + ') || 'Interview'}</p>
 
       <p className={cx('mt-3 font-display text-4xl font-semibold leading-none', TONE_TEXT[tone])}>{session.score}%</p>
       <p className="mt-1 font-mono text-[11px] text-ink-muted">{session.totalScore}/{session.maxScore} correct</p>
@@ -266,17 +269,17 @@ function CompareCard({ session, best }) {
           ['Status', <StatusBadge key="s" status={session.status} />],
         ].map(([label, value]) => (
           <div key={label} className="flex items-center justify-between gap-2 border-t border-white/[0.06] pt-2 first:border-0 first:pt-0">
-            <dt className="text-ink-muted">{label}</dt>
-            <dd className="font-semibold text-ink">{value}</dd>
+            <dt className="shrink-0 text-ink-muted">{label}</dt>
+            <dd className="min-w-0 break-words-safe text-right font-semibold text-ink">{value}</dd>
           </div>
         ))}
       </dl>
 
       <Link
         to={`/results/${session.id}`}
-        className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-violet-300 transition hover:text-violet-200"
+        className="mt-4 inline-flex min-h-11 items-center gap-1 text-xs font-semibold text-violet-300 transition hover:text-violet-200"
       >
-        Open report <ChevronRight className="h-3 w-3" aria-hidden />
+        Open report <ChevronRight className="h-3 w-3 shrink-0" aria-hidden />
       </Link>
     </div>
   )
@@ -406,17 +409,22 @@ export default function History() {
   }
 
   return (
-    <div className="min-h-screen">
+    <div className="min-h-dvh">
       <AppHeader />
 
-      <main className="mx-auto max-w-6xl px-4 pb-20 pt-8 sm:pt-10">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <p className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-violet-300">
-              <HistoryIcon className="h-3.5 w-3.5" aria-hidden /> Your archive
+      <main className={cx(
+        'mx-auto max-w-6xl px-4 pt-6 sm:pt-10',
+        compareMode
+          ? 'pb-[calc(11rem+env(safe-area-inset-bottom))] lg:pb-28'
+          : 'pb-[calc(7rem+env(safe-area-inset-bottom))] lg:pb-20',
+      )}>
+        <div className="flex min-w-0 flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <div className="min-w-0">
+            <p className="flex flex-wrap items-center gap-1.5 break-words-safe text-[10px] font-bold uppercase tracking-[0.18em] text-violet-300">
+              <HistoryIcon className="h-3.5 w-3.5 shrink-0" aria-hidden /> Your archive
             </p>
-            <h1 className="mt-1 font-display text-2xl font-semibold tracking-tight text-ink sm:text-3xl">Interview history</h1>
-            <p className="mt-1.5 text-sm text-ink-muted">
+            <h1 className="mt-1 break-words-safe font-display text-2xl font-semibold tracking-tight text-ink sm:text-3xl">Interview history</h1>
+            <p className="mt-1.5 break-words-safe text-sm text-ink-muted">
               {total
                 ? `${total} ${filter === '' ? '' : filterLabel.toLowerCase()} ${mode === 'voice' ? 'voice ' : ''}interview${total === 1 ? '' : 's'} saved to your account.`
                 : mode === 'voice'
@@ -424,8 +432,8 @@ export default function History() {
                   : 'Every interview you finish is saved here.'}
             </p>
           </div>
-          <div className="flex flex-col items-start gap-2 sm:items-end">
-            <div className="w-full min-w-[15rem] sm:w-auto">
+          <div className="flex min-w-0 flex-col items-stretch gap-2 sm:items-end">
+            <div className="w-full min-w-0 sm:w-auto">
               <SegmentedControl
                 options={[
                   { id: 'standard', label: 'Standard' },
@@ -437,8 +445,8 @@ export default function History() {
                 size="sm"
               />
             </div>
-            <Button onClick={() => navigate(mode === 'voice' ? '/voice-interview' : '/upload')}>
-              <PlusCircle className="h-4 w-4" /> {mode === 'voice' ? 'New voice interview' : 'New interview'}
+            <Button onClick={() => navigate(mode === 'voice' ? '/voice-interview' : '/upload')} className="w-full sm:w-auto">
+              <PlusCircle className="h-4 w-4 shrink-0" aria-hidden /> {mode === 'voice' ? 'New voice interview' : 'New interview'}
             </Button>
           </div>
         </div>
@@ -458,7 +466,7 @@ export default function History() {
             ))}
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex min-w-0 flex-wrap items-center gap-2">
             {mode === 'standard' && (
               <button
                 type="button"
@@ -468,7 +476,7 @@ export default function History() {
                 }}
                 aria-pressed={compareMode}
                 className={cx(
-                  'inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--violet)]',
+                  'inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--violet)]',
                   compareMode
                     ? 'border-violet-400/50 bg-violet-400/15 text-ink'
                     : 'border-white/10 bg-white/[0.03] text-ink-muted hover:text-ink',
@@ -478,7 +486,7 @@ export default function History() {
               </button>
             )}
 
-            <div className="min-w-[15rem]">
+            <div className="min-w-0 flex-1 basis-full xs:basis-auto xs:min-w-[15rem]">
               <SegmentedControl
                 options={[
                   { id: 'cards', label: 'Cards', icon: LayoutGrid },
@@ -494,34 +502,34 @@ export default function History() {
         </div>
 
         {compareMode && (
-          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-violet-400/20 bg-violet-400/[0.05] px-3 py-2 text-[11px]">
-            <p className="flex items-center gap-1.5 font-medium text-ink-muted">
-              <Sparkles className="h-3.5 w-3.5 text-violet-300" aria-hidden />
-              Select up to {MAX_COMPARE} completed interviews to compare side by side.
+          <div className="mt-3 flex min-w-0 flex-wrap items-center justify-between gap-2 rounded-2xl border border-violet-400/20 bg-violet-400/[0.05] px-3 py-2 text-[11px]">
+            <p className="flex min-w-0 items-start gap-1.5 break-words-safe font-medium text-ink-muted">
+              <Sparkles className="mt-0.5 h-3.5 w-3.5 shrink-0 text-violet-300" aria-hidden />
+              <span className="min-w-0 break-words-safe">Select up to {MAX_COMPARE} completed interviews to compare side by side.</span>
             </p>
-            <span className="font-mono font-bold text-violet-200">{selected.length}/{MAX_COMPARE}</span>
+            <span className="shrink-0 font-mono font-bold text-violet-200">{selected.length}/{MAX_COMPARE}</span>
           </div>
         )}
 
         {/* Content */}
         <div className="mt-4">
           {loading ? (
-            <div className="grid gap-3 lg:grid-cols-2" aria-busy="true" aria-label="Loading history">
+            <div className="grid grid-cols-1 gap-3 lg:grid-cols-2" aria-busy="true" aria-label="Loading history">
               {Array.from({ length: 6 }, (_, index) => <Skeleton key={index} className="h-24 rounded-2xl" />)}
             </div>
           ) : error ? (
-            <div className="card p-10 text-center">
+            <div className="card min-w-0 p-6 text-center xs:p-10">
               <AlertCircle className="mx-auto mb-4 h-10 w-10 text-rose-300" aria-hidden />
-              <h2 className="font-display text-lg font-semibold text-ink">Could not load history</h2>
-              <p className="mt-1 text-sm text-ink-muted">{error}</p>
+              <h2 className="break-words-safe font-display text-lg font-semibold text-ink">Could not load history</h2>
+              <p className="mt-1 break-words-safe text-sm text-ink-muted">{error}</p>
               <Button className="mt-5" onClick={() => fetchPage(page)}>
-                <RefreshCw className="h-4 w-4" /> Try again
+                <RefreshCw className="h-4 w-4 shrink-0" aria-hidden /> Try again
               </Button>
             </div>
           ) : sessions.length ? (
             <>
               {view === 'cards' ? (
-                <div className="grid gap-3 lg:grid-cols-2">
+                <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
                   {sessions.map((session, index) => (
                     <RecentCard
                       key={session.id}
@@ -547,11 +555,11 @@ export default function History() {
                           aria-pressed={selected.includes(session.id)}
                           aria-label={`${selected.includes(session.id) ? 'Remove' : 'Add'} interview ${selected.includes(session.id) ? 'from' : 'to'} comparison`}
                           className={cx(
-                            'flex h-6 w-6 items-center justify-center rounded-md border transition',
+                            'flex h-11 w-11 items-center justify-center rounded-xl border transition',
                             selected.includes(session.id) ? 'border-violet-400/60 bg-violet-400/25 text-violet-100' : 'border-white/20 text-transparent hover:border-violet-400/40',
                           )}
                         >
-                          <CheckCircle2 className="h-3.5 w-3.5" aria-hidden />
+                          <CheckCircle2 className="h-4 w-4" aria-hidden />
                         </button>
                       ) : null),
                     }] : []),
@@ -560,11 +568,11 @@ export default function History() {
                       header: 'Interview',
                       render: session => (
                         <div className="min-w-0">
-                          <p className="flex items-center gap-1.5 truncate font-medium text-ink">
-                            {session.stacks?.length ? session.stacks.join(' + ') : 'General interview'}
-                            {session.voice && <Mic className="h-3 w-3 shrink-0 text-cyan-300" aria-label="Voice interview" />}
+                          <p className="flex items-start gap-1.5 break-words-safe font-medium text-ink">
+                            <span className="min-w-0 break-words-safe">{session.stacks?.length ? session.stacks.join(' + ') : 'General interview'}</span>
+                            {session.voice && <Mic className="mt-0.5 h-3 w-3 shrink-0 text-cyan-300" aria-label="Voice interview" />}
                           </p>
-                          <p className="mt-0.5 text-[11px] capitalize text-ink-muted">{session.level} level · {session.questionCount} questions</p>
+                          <p className="mt-0.5 break-words-safe text-[11px] capitalize text-ink-muted">{session.level} level · {session.questionCount} questions</p>
                         </div>
                       ),
                     },
@@ -596,9 +604,9 @@ export default function History() {
                         <Link
                           to={destinationFor(session)}
                           onClick={event => event.stopPropagation()}
-                          className="inline-flex items-center gap-1 text-xs font-semibold text-violet-300 transition hover:text-violet-200"
+                          className="inline-flex min-h-11 items-center gap-1 text-xs font-semibold text-violet-300 transition hover:text-violet-200"
                         >
-                          Open <ChevronRight className="h-3 w-3" aria-hidden />
+                          Open <ChevronRight className="h-3 w-3 shrink-0" aria-hidden />
                         </Link>
                       ),
                     },
@@ -612,7 +620,7 @@ export default function History() {
               <Pagination pagination={pagination} page={page} onPage={goToPage} />
             </>
           ) : (
-            <div className="card relative overflow-hidden p-4">
+            <div className="card relative min-w-0 overflow-hidden p-4">
               <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_0%,rgba(124,92,255,.12),transparent_70%)]" />
               <EmptyState
                 icon={filter ? Inbox : HistoryIcon}
@@ -634,22 +642,24 @@ export default function History() {
 
       {/* Compare tray */}
       {compareMode && (
-        <div className="fixed inset-x-0 bottom-0 z-40 px-3 pb-3 sm:pb-5">
-          <div className="glass-strong mx-auto flex max-w-xl items-center gap-3 rounded-2xl border border-[var(--violet)]/25 px-3 py-2.5 shadow-[0_20px_60px_-20px_rgba(124,92,255,.6)] sm:px-4">
-            <div className="flex min-w-0 flex-1 items-center gap-2">
+        <div className="fixed inset-x-0 bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-40 px-3 pb-2 lg:bottom-0 lg:pb-5">
+          <div className="glass-strong mx-auto flex max-w-xl flex-wrap items-center gap-2 rounded-2xl border border-[var(--violet)]/25 px-3 py-2.5 shadow-[0_20px_60px_-20px_rgba(124,92,255,.6)] sm:flex-nowrap sm:gap-3 sm:px-4">
+            <div className="flex min-w-0 flex-1 basis-full items-center gap-2 sm:basis-auto">
               <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-violet-400/30 bg-violet-400/15 font-mono text-xs font-bold text-violet-200">
                 {selected.length}
               </span>
-              <p className="truncate text-[11px] font-medium text-ink-muted">
+              <p className="min-w-0 break-words-safe text-[11px] font-medium text-ink-muted">
                 {selected.length < 2 ? 'Pick at least 2 to compare' : `${selected.length} interviews selected`}
               </p>
             </div>
-            <Button size="sm" variant="ghost" onClick={exitCompare}>
-              <X className="h-3.5 w-3.5" /> Cancel
-            </Button>
-            <Button size="sm" onClick={openCompare} disabled={selected.length < 2}>
-              <ArrowLeftRight className="h-3.5 w-3.5" /> Compare
-            </Button>
+            <div className="flex min-w-0 flex-1 items-center gap-2 sm:flex-none">
+              <Button size="sm" variant="ghost" onClick={exitCompare} className="min-h-11 flex-1 sm:flex-none">
+                <X className="h-3.5 w-3.5 shrink-0" aria-hidden /> Cancel
+              </Button>
+              <Button size="sm" onClick={openCompare} disabled={selected.length < 2} className="min-h-11 flex-1 sm:flex-none">
+                <ArrowLeftRight className="h-3.5 w-3.5 shrink-0" aria-hidden /> Compare
+              </Button>
+            </div>
           </div>
         </div>
       )}
@@ -663,13 +673,13 @@ export default function History() {
         footer={<Button onClick={() => setCompareOpen(false)}>Close</Button>}
       >
         {selectedSessions.length >= 2 ? (
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {selectedSessions.map(session => (
               <CompareCard key={session.id} session={session} best={bestSelected} />
             ))}
           </div>
         ) : (
-          <p className="rounded-2xl border border-dashed border-white/10 px-4 py-10 text-center text-sm text-ink-muted">
+          <p className="break-words-safe rounded-2xl border border-dashed border-white/10 px-4 py-10 text-center text-sm text-ink-muted">
             Select at least two completed interviews to compare.
           </p>
         )}

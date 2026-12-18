@@ -48,13 +48,13 @@ export default function FeatureHub({ data, searchRef, onDetails }) {
             onChange={event => setQuery(event.target.value)}
             placeholder="Find an interview type…"
             aria-label="Search interview features"
-            className="input h-10 w-full pl-9 pr-9 text-sm"
+            className="input h-11 w-full pl-9 pr-12 text-base sm:text-sm"
           />
           {query && (
             <button
               type="button"
               onClick={() => setQuery('')}
-              className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md p-1 text-ink-muted hover:text-ink"
+              className="absolute right-0.5 top-1/2 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-xl text-ink-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--violet)]"
               aria-label="Clear feature search"
             >
               <X className="h-3.5 w-3.5" />
@@ -71,7 +71,7 @@ export default function FeatureHub({ data, searchRef, onDetails }) {
                 aria-pressed={active}
                 onClick={() => setCategory(filter.id)}
                 className={cx(
-                  'rounded-full border px-3 py-1.5 text-[11px] font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--violet)]',
+                  'inline-flex min-h-11 items-center rounded-full border px-3.5 py-1.5 text-[11px] font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--violet)]',
                   active
                     ? 'border-violet-400/45 bg-violet-400/15 text-violet-100'
                     : 'border-[var(--glass-border)] text-ink-muted hover:border-violet-400/30 hover:text-ink',
@@ -84,7 +84,7 @@ export default function FeatureHub({ data, searchRef, onDetails }) {
         </div>
       </div>
 
-      <p className="mb-3 flex items-center gap-1.5 text-[11px] text-ink-muted" aria-live="polite">
+      <p className="mb-3 flex flex-wrap items-center gap-1.5 break-words-safe text-[11px] text-ink-muted" aria-live="polite">
         <SlidersHorizontal className="h-3 w-3" aria-hidden />
         Showing {filtered.length} of {features.length} interview types.
         {dueCount > 0 ? ` ${dueCount} review${dueCount === 1 ? '' : 's'} waiting in Practice My Mistakes.` : ''}
@@ -98,7 +98,7 @@ export default function FeatureHub({ data, searchRef, onDetails }) {
           action={<Button size="sm" variant="secondary" onClick={reset}>Reset filters</Button>}
         />
       ) : (
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="grid grid-cols-1 gap-3 xs:grid-cols-2 xl:grid-cols-4">
           {filtered.map(feature => (
             <FeatureCard
               key={feature.id}

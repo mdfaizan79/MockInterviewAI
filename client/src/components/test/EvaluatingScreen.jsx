@@ -1,9 +1,11 @@
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { AlertCircle, Brain, RefreshCw, ShieldCheck, WifiOff } from 'lucide-react'
-import { TestAmbientScene } from '../three'
 import Button from '../ui/Button'
 import { formatClock } from '../../lib/formatters'
+import { useCanRender3D } from '../visuals/useCanRender3D'
+
+const TestAmbientScene = lazy(() => import('../three/TestAmbientScene'))
 
 const PHASES = {
   submitting: {
@@ -35,6 +37,7 @@ export default function EvaluatingScreen({
   offline = false,
 }) {
   const reduce = useReducedMotion()
+  const { allowed: canRender3D } = useCanRender3D()
   const [tick, setTick] = useState(0)
   const [elapsed, setElapsed] = useState(0)
   const config = PHASES[phase] || PHASES.evaluating
@@ -51,9 +54,13 @@ export default function EvaluatingScreen({
   const message = config.steps[tick % config.steps.length]
 
   return (
-    <div className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden px-4 py-16 text-center">
+    <div className="relative flex min-h-dvh flex-col items-center justify-center overflow-hidden px-4 pt-safe pb-safe py-16 text-center">
       <div aria-hidden className="pointer-events-none absolute inset-0">
-        <TestAmbientScene urgency={0.2} className="absolute inset-0 h-full w-full opacity-40" />
+        {canRender3D && (
+          <Suspense fallback={null}>
+            <TestAmbientScene urgency={0.2} className="absolute inset-0 h-full w-full opacity-40" />
+          </Suspense>
+        )}
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_60%_50%_at_50%_35%,rgba(124,92,255,.18),transparent_65%)]" />
       </div>
 
@@ -64,18 +71,18 @@ export default function EvaluatingScreen({
       >
         <div className="relative mx-auto mb-6 flex h-20 w-20 items-center justify-center">
           <span className="absolute inset-0 rounded-[26px] border border-violet-400/30 bg-violet-400/10" />
-          {!reduce && <span className="absolute inset-0 animate-ping rounded-[26px] border border-violet-400/30" />}
+          {!reduce && <span className="absolute inset-0 animate-ping rounded-[26px] border border-violet-400/30 motion-reduce:animate-none" />}
           <Brain className="h-9 w-9 text-violet-200" aria-hidden />
         </div>
 
-        <h1 className="font-display text-2xl font-semibold text-ink sm:text-3xl">
+        <h1 className="break-words-safe font-display text-xl font-semibold text-ink xs:text-2xl sm:text-3xl">
           {error ? 'Evaluation update' : config.title}
         </h1>
         {!error && hint && <p className="mt-1 text-xs font-medium text-ink-muted">{hint}</p>}
 
         {error ? (
           <div className="mt-5">
-            <p className="mx-auto flex max-w-sm items-start justify-center gap-2 rounded-2xl border border-rose-400/25 bg-rose-400/10 px-4 py-3 text-left text-sm leading-relaxed text-rose-200">
+            <p className="mx-auto flex max-w-sm items-start justify-center gap-2 break-words-safe rounded-2xl border border-rose-400/25 bg-rose-400/10 px-4 py-3 text-left text-sm leading-relaxed text-rose-200">
               {offline ? <WifiOff className="mt-0.5 h-4 w-4 shrink-0" aria-hidden /> : <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />}
               {error}
             </p>
@@ -124,12 +131,12 @@ export default function EvaluatingScreen({
 
             <p className="mt-6 flex items-center justify-center gap-1.5 font-mono text-xs text-ink-muted">
               <span className="relative flex h-1.5 w-1.5">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-cyan-400 opacity-70" />
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-cyan-400 opacity-70 motion-reduce:animate-none" />
                 <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-cyan-300" />
               </span>
               {phase === 'submitting' ? 'Submitting' : 'Evaluating'} · {formatClock(elapsed)}
             </p>
-            <p className="mx-auto mt-4 max-w-xs text-[11px] leading-relaxed text-ink-muted/80">
+            <p className="mx-auto mt-4 max-w-xs break-words-safe text-[11px] leading-relaxed text-ink-muted/80">
               This usually takes 15–30 seconds. Keep this tab open — we&apos;ll open your report automatically.
             </p>
           </>

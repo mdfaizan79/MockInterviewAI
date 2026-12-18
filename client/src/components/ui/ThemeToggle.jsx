@@ -13,8 +13,8 @@ export default function ThemeToggle({ className = '', size = 'md' }) {
       type="button"
       onClick={toggleTheme}
       className={cx(
-        'relative inline-flex items-center justify-center overflow-hidden rounded-xl border border-[var(--glass-border)] bg-white/[0.05] text-ink-muted transition hover:border-violet-400/40 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--violet)]',
-        size === 'sm' ? 'h-9 w-9' : size === 'lg' ? 'h-11 w-11' : 'h-10 w-10',
+        'relative inline-flex h-11 w-11 min-h-11 min-w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[var(--glass-border)] bg-white/[0.05] text-ink-muted transition hover:border-violet-400/40 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--violet)]',
+        size === 'sm' ? 'h-11 w-11' : size === 'lg' ? 'h-12 w-12' : 'h-11 w-11',
         className,
       )}
       aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
@@ -27,7 +27,7 @@ export default function ThemeToggle({ className = '', size = 'md' }) {
         transition={{ type: 'spring', stiffness: 340, damping: 22 }}
         className="inline-flex"
       >
-        {isDark ? <Sun className="h-[1.125rem] w-[1.125rem]" /> : <Moon className="h-[1.125rem] w-[1.125rem]" />}
+        {isDark ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
       </motion.span>
     </button>
   )

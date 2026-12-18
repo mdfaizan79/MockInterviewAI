@@ -17,10 +17,10 @@ export default function Toggle({
   return (
     <label
       htmlFor={id}
-      className={cx('flex cursor-pointer items-center justify-between gap-4', disabled && 'cursor-not-allowed opacity-60', className)}
+      className={cx('flex min-h-11 cursor-pointer items-center justify-between gap-4 py-1', disabled && 'cursor-not-allowed opacity-60', className)}
     >
       {(label || description) && (
-        <span className="min-w-0">
+        <span className="min-w-0 flex-1 break-words-safe">
           {label && <span className="block text-sm font-semibold text-ink">{label}</span>}
           {description && <span className="mt-0.5 block text-xs text-ink-muted">{description}</span>}
         </span>

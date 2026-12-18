@@ -5,18 +5,18 @@ import { cx } from './cx'
 const Field = ({ label, hint, error, fieldId, children, required }) => (
   <>
     {label && (
-      <label htmlFor={fieldId} className="mb-1.5 flex items-center gap-1 text-sm font-semibold text-ink">
+      <label htmlFor={fieldId} className="mb-1.5 flex flex-wrap items-center gap-1 break-words-safe text-sm font-semibold text-ink">
         {label}
         {required && <span className="text-rose-400" aria-hidden>*</span>}
       </label>
     )}
     {children}
     {error ? (
-      <span id={`${fieldId}-error`} role="alert" className="mt-1.5 flex items-center gap-1.5 text-xs font-medium text-rose-300">
-        <AlertCircle className="h-3.5 w-3.5" aria-hidden /> {error}
+      <span id={`${fieldId}-error`} role="alert" className="mt-1.5 flex items-start gap-1.5 break-words-safe text-xs font-medium text-rose-300">
+        <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden /> <span className="min-w-0">{error}</span>
       </span>
     ) : hint ? (
-      <span id={`${fieldId}-hint`} className="mt-1.5 block text-xs text-ink-muted">{hint}</span>
+      <span id={`${fieldId}-hint`} className="mt-1.5 block break-words-safe text-xs text-ink-muted">{hint}</span>
     ) : null}
   </>
 )
@@ -35,7 +35,7 @@ export const Input = forwardRef(function Input({
   const autoId = useId()
   const fieldId = id || autoId
   return (
-    <div className="w-full">
+    <div className="w-full min-w-0">
       <Field label={label} hint={hint} error={error} fieldId={fieldId} required={required}>
         <div className="relative">
           {LeftIcon && (
@@ -69,7 +69,7 @@ export const Textarea = forwardRef(function Textarea({
   const autoId = useId()
   const fieldId = id || autoId
   return (
-    <div className="w-full">
+    <div className="w-full min-w-0">
       <Field label={label} hint={hint} error={error} fieldId={fieldId} required={required}>
         <textarea
           ref={ref}

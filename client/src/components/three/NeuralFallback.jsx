@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
+import { useDeviceCapabilities } from '../../hooks/useDeviceCapabilities'
 
 const NODES = [
   [18, 30, 3.2], [34, 18, 2.2], [52, 26, 2.8], [70, 14, 2.2], [84, 30, 3],
@@ -15,33 +16,47 @@ const EDGES = [
 /** Static fallback shown on low-end devices, mobile Safari or reduced motion. */
 export default function NeuralFallback({ className = '', urgent = false }) {
   const reduce = useReducedMotion()
+  const { lowPower } = useDeviceCapabilities()
+  const still = reduce || lowPower
   const ref = useRef(null)
+  const idPrefix = urgent ? 'urgent' : 'calm'
 
   useEffect(() => {
-    if (reduce) return undefined
+    if (still) return undefined
     const node = ref.current
     if (!node) return undefined
     let frame
     let t = 0
+    let visible = document.visibilityState !== 'hidden'
     const loop = () => {
+      if (!visible) return
       t += 0.004
       node.style.setProperty('--rot', `${Math.sin(t) * 8}deg`)
       frame = requestAnimationFrame(loop)
     }
+    const onVisibility = () => {
+      visible = document.visibilityState !== 'hidden'
+      cancelAnimationFrame(frame)
+      if (visible) frame = requestAnimationFrame(loop)
+    }
+    document.addEventListener('visibilitychange', onVisibility)
     frame = requestAnimationFrame(loop)
-    return () => cancelAnimationFrame(frame)
-  }, [reduce])
+    return () => {
+      document.removeEventListener('visibilitychange', onVisibility)
+      cancelAnimationFrame(frame)
+    }
+  }, [still])
 
   return (
     <div ref={ref} aria-hidden className={`relative h-full w-full ${className}`}>
-      <svg viewBox="0 0 100 100" className="h-full w-full" style={{ transform: 'rotate(var(--rot, 0deg))' }}>
+      <svg viewBox="0 0 100 100" className="h-full w-full" preserveAspectRatio="xMidYMid meet" style={{ transform: 'rotate(var(--rot, 0deg))' }}>
         <defs>
-          <radialGradient id="orb-core" cx="50%" cy="48%" r="46%">
+          <radialGradient id={`${idPrefix}-orb-core`} cx="50%" cy="48%" r="46%">
             <stop offset="0%" stopColor={urgent ? '#fbbf24' : '#c4b5fd'} stopOpacity=".9" />
             <stop offset="42%" stopColor={urgent ? '#fb7185' : '#7c5cff'} stopOpacity=".55" />
             <stop offset="100%" stopColor="#070A12" stopOpacity="0" />
           </radialGradient>
-          <radialGradient id="node-glow">
+          <radialGradient id={`${idPrefix}-node-glow`}>
             <stop offset="0%" stopColor={urgent ? '#fde68a' : '#e0f2fe'} />
             <stop offset="100%" stopColor={urgent ? '#f59e0b' : '#7c5cff'} stopOpacity="0" />
           </radialGradient>
@@ -56,14 +71,14 @@ export default function NeuralFallback({ className = '', urgent = false }) {
         {[38, 30, 22].map((r, index) => (
           <circle key={r} cx="50" cy="50" r={r} fill="none" stroke={urgent ? '#fbbf24' : '#22d3ee'} strokeOpacity={0.16 - index * 0.03} strokeWidth=".4" strokeDasharray={index % 2 ? '2 4' : '1 3'} />
         ))}
-        <circle cx="50" cy="50" r="34" fill="url(#orb-core)" />
+        <circle cx="50" cy="50" r="34" fill={`url(#${idPrefix}-orb-core)`} />
         {NODES.map(([x, y, r], index) => (
-          <circle key={index} cx={x} cy={y} r={r * 0.7} fill="url(#node-glow)" opacity=".7">
-            {!reduce && <animate attributeName="opacity" values=".35;.9;.35" dur={`${3 + (index % 5) * 0.7}s`} repeatCount="indefinite" />}
+          <circle key={index} cx={x} cy={y} r={r * 0.7} fill={`url(#${idPrefix}-node-glow)`} opacity=".7">
+            {!still && <animate attributeName="opacity" values=".35;.9;.35" dur={`${3 + (index % 5) * 0.7}s`} repeatCount="indefinite" />}
           </circle>
         ))}
       </svg>
-      {!reduce && (
+      {!still && (
         <motion.div
           className="absolute inset-[18%] rounded-full blur-2xl"
           style={{ background: urgent ? 'radial-gradient(circle,rgba(251,191,36,.25),transparent 65%)' : 'radial-gradient(circle,rgba(124,92,255,.3),transparent 65%)' }}

@@ -35,9 +35,9 @@ export default function GuestHero({ onLogin }) {
       <AuroraBackdrop />
       <div className="page-shell relative grid items-center gap-10 lg:grid-cols-[1.05fr_.95fr] lg:gap-8">
         <div className="relative z-10">
-          <span className="inline-flex items-center gap-2 rounded-full border border-violet-400/25 bg-violet-400/[0.08] px-3 py-1.5 text-[11px] font-semibold text-violet-200">
+          <span className="inline-flex max-w-full flex-wrap items-center justify-center gap-2 rounded-full border border-violet-400/25 bg-violet-400/[0.08] px-3 py-1.5 text-center text-[11px] font-semibold text-violet-200">
             <span className="relative flex h-1.5 w-1.5" aria-hidden>
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-lime-400 opacity-70" />
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-lime-400 opacity-70 motion-reduce:animate-none" />
               <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-lime-400" />
             </span>
             Free feature guide · no account needed to read
@@ -58,13 +58,13 @@ export default function GuestHero({ onLogin }) {
             <Button
               size="lg"
               onClick={onLogin}
-              leftIcon={<Sparkles className="h-4 w-4" aria-hidden />}
-              rightIcon={<ArrowRight className="h-4 w-4" aria-hidden />}
+              leftIcon={<Sparkles className="h-4 w-4 shrink-0" aria-hidden />}
+              rightIcon={<ArrowRight className="h-4 w-4 shrink-0" aria-hidden />}
               className="w-full sm:w-auto"
             >
               Get started free
             </Button>
-            <a href="#feature-guide" onClick={scrollToFeatures} className="inline-flex">
+            <a href="#feature-guide" onClick={scrollToFeatures} className="inline-flex w-full sm:w-auto">
               <Button size="lg" variant="secondary" className="w-full sm:w-auto">
                 Explore features
               </Button>
@@ -75,8 +75,8 @@ export default function GuestHero({ onLogin }) {
             {TRUST_BADGES.map(item => {
               const Icon = item.icon
               return (
-                <li key={item.label} className="inline-flex items-center gap-1.5 text-xs font-medium text-ink-muted">
-                  <Icon className={`h-3.5 w-3.5 ${item.tone}`} aria-hidden />
+                <li key={item.label} className="inline-flex min-w-0 items-center gap-1.5 text-xs font-medium text-ink-muted">
+                  <Icon className={`h-3.5 w-3.5 shrink-0 ${item.tone}`} aria-hidden />
                   {item.label}
                 </li>
               )
@@ -87,7 +87,7 @@ export default function GuestHero({ onLogin }) {
           </p>
         </div>
 
-        <div className="relative mx-auto h-[300px] w-full max-w-xl sm:h-[400px] lg:h-[480px]">
+        <div className="relative mx-auto h-[280px] w-full max-w-xl xs:h-[300px] sm:h-[400px] lg:h-[480px]">
           <div ref={artRef} className="h-full w-full">
             {showScene ? (
               <Suspense fallback={<NeuralFallback />}>
@@ -106,7 +106,7 @@ export default function GuestHero({ onLogin }) {
                   </span>
                   <div>
                     <p className="text-[11px] font-semibold text-ink">Public guide preview</p>
-                    <p className="text-[10px] text-ink-muted">Sample data, nothing fetched</p>
+                    <p className="break-words-safe text-[10px] text-ink-muted">Sample data, nothing fetched</p>
                   </div>
                 </div>
                 <span className="font-mono text-[11px] font-bold text-lime-300">Static</span>

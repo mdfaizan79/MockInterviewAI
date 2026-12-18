@@ -48,12 +48,13 @@ export default function StickerBadge({ badge, size = 96, showLabel = true, index
       <motion.div
         className="relative"
         style={{ rotate: `${rotation}deg` }}
-        whileHover={reduceMotion ? undefined : { rotate: 0, scale: 1.07, y: -4 }}
+        whileHover={reduceMotion || !window.matchMedia?.('(hover: hover) and (pointer: fine)').matches ? undefined : { rotate: 0, scale: 1.07, y: -4 }}
         transition={{ type: 'spring', stiffness: 300, damping: 18 }}
       >
         <svg
           width={size}
           height={size}
+          style={{ maxWidth: '100%', height: 'auto' }}
           viewBox="0 0 120 120"
           role="img"
           aria-label={badge?.title || 'Achievement badge'}
@@ -103,8 +104,8 @@ export default function StickerBadge({ badge, size = 96, showLabel = true, index
 
       {showLabel && (
         <div className="min-w-0">
-          <p className="text-xs font-black text-slate-800 dark:text-slate-100 leading-tight">{badge?.title || 'Achievement'}</p>
-          {badge?.desc && <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-snug mt-0.5 max-w-[8.5rem] mx-auto">{badge.desc}</p>}
+          <p className="break-words-safe text-xs font-black text-ink leading-tight">{badge?.title || 'Achievement'}</p>
+          {badge?.desc && <p className="break-words-safe text-[11px] text-ink-muted leading-snug mt-0.5 max-w-[8.5rem] mx-auto">{badge.desc}</p>}
         </div>
       )}
     </div>

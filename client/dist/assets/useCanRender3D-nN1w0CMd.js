@@ -1,0 +1,1 @@
+import{M as o}from"./index-DxnVdRDn.js";function w(){const e=o();return{ready:!0,allowed:e.webgl&&!e.reducedMotion&&!e.lowPower,reducedMotion:e.reducedMotion,weak:e.lowPower,lowPower:e.lowPower,webgl:e.webgl}}export{w as u};

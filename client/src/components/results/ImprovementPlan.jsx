@@ -73,25 +73,25 @@ export default function ImprovementPlan({ plan = '', sessionId, className = '' }
   if (!lines.length) return null
 
   return (
-    <section className={cx('card relative overflow-hidden p-5 sm:p-6', className)} aria-labelledby="plan-title">
+    <section className={cx('card relative min-w-0 overflow-hidden p-4 xs:p-5 sm:p-6', className)} aria-labelledby="plan-title">
       <div aria-hidden className="pointer-events-none absolute inset-0">
         <div className="absolute -right-24 -top-24 h-64 w-64 rounded-full bg-violet-600/15 blur-[100px]" />
         <div className="absolute -left-16 bottom-0 h-48 w-48 rounded-full bg-lime-500/10 blur-[90px]" />
       </div>
 
-      <div className="relative">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <p className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-violet-300">
-              <Sparkles className="h-3.5 w-3.5" aria-hidden /> Generated for you
+      <div className="relative min-w-0">
+        <div className="flex min-w-0 flex-wrap items-start justify-between gap-3">
+          <div className="min-w-0 flex-1">
+            <p className="flex min-w-0 flex-wrap items-center gap-1.5 break-words-safe text-[10px] font-bold uppercase tracking-[0.18em] text-violet-300">
+              <Sparkles className="h-3.5 w-3.5 shrink-0" aria-hidden /> <span className="min-w-0 break-words-safe">Generated for you</span>
             </p>
-            <h2 id="plan-title" className="mt-1 font-display text-xl font-semibold tracking-tight text-ink">Improvement roadmap</h2>
-            <p className="mt-1 max-w-xl text-xs leading-relaxed text-ink-muted">
+            <h2 id="plan-title" className="mt-1 break-words-safe font-display text-xl font-semibold tracking-tight text-ink">Improvement roadmap</h2>
+            <p className="mt-1 max-w-xl break-words-safe text-xs leading-relaxed text-ink-muted">
               A focused plan based on this round. Tick items off as you close the gaps.
             </p>
           </div>
           {tasks.length > 0 && (
-            <div className="flex items-center gap-2">
+            <div className="flex shrink-0 items-center gap-2">
               <div className="text-right">
                 <p className="font-mono text-sm font-bold text-ink">{completed}/{tasks.length}</p>
                 <p className="text-[10px] font-medium uppercase tracking-[0.12em] text-ink-muted">done</p>
@@ -112,32 +112,32 @@ export default function ImprovementPlan({ plan = '', sessionId, className = '' }
         </div>
 
         {tasks.length > 0 && (
-          <div className="mt-4 flex flex-wrap items-center gap-2">
+          <div className="mt-4 flex min-w-0 flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={markAll}
               disabled={completed === tasks.length}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.04] px-2.5 py-1.5 text-[11px] font-semibold text-ink-muted transition hover:border-lime-400/40 hover:text-ink disabled:opacity-40"
+              className="inline-flex min-h-11 min-w-11 max-w-full items-center justify-center gap-1.5 break-words-safe rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2 text-[11px] font-semibold text-ink-muted transition hover:border-lime-400/40 hover:text-ink disabled:opacity-40"
             >
-              <CheckCheck className="h-3.5 w-3.5" aria-hidden /> Mark all done
+              <CheckCheck className="h-3.5 w-3.5 shrink-0" aria-hidden /> Mark all done
             </button>
             <button
               type="button"
               onClick={reset}
               disabled={!completed}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.02] px-2.5 py-1.5 text-[11px] font-semibold text-ink-muted transition hover:text-ink disabled:opacity-40"
+              className="inline-flex min-h-11 min-w-11 max-w-full items-center justify-center gap-1.5 break-words-safe rounded-xl border border-white/10 bg-white/[0.02] px-3 py-2 text-[11px] font-semibold text-ink-muted transition hover:text-ink disabled:opacity-40"
             >
-              <RotateCcw className="h-3.5 w-3.5" aria-hidden /> Reset
+              <RotateCcw className="h-3.5 w-3.5 shrink-0" aria-hidden /> Reset
             </button>
             {percent === 100 && (
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-lime-400/25 bg-lime-400/10 px-2.5 py-1 text-[10px] font-bold text-lime-300">
-                <Target className="h-3 w-3" aria-hidden /> Roadmap complete
+              <span className="inline-flex max-w-full items-center gap-1.5 break-words-safe rounded-full border border-lime-400/25 bg-lime-400/10 px-2.5 py-1 text-[10px] font-bold text-lime-300">
+                <Target className="h-3 w-3 shrink-0" aria-hidden /> Roadmap complete
               </span>
             )}
           </div>
         )}
 
-        <div className="mt-5 space-y-2">
+        <div className="mt-5 min-w-0 space-y-2">
           {lines.map((line, index) => {
             const heading = isSection(line)
             const task = tasks.find(item => item.index === index)
@@ -150,7 +150,7 @@ export default function ImprovementPlan({ plan = '', sessionId, className = '' }
                   onClick={() => toggle(task.id)}
                   aria-pressed={checked}
                   className={cx(
-                    'flex w-full items-start gap-2.5 rounded-2xl border p-3 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--violet)]',
+                    'flex min-h-11 w-full min-w-0 items-start gap-2.5 rounded-2xl border p-3 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--violet)]',
                     checked
                       ? 'border-lime-400/25 bg-lime-400/[0.06]'
                       : 'border-white/[0.07] bg-white/[0.02] hover:border-violet-400/30 hover:bg-white/[0.04]',
@@ -163,7 +163,7 @@ export default function ImprovementPlan({ plan = '', sessionId, className = '' }
                     <CheckCheck className="h-2.5 w-2.5" aria-hidden />
                   </span>
                   <span className={cx(
-                    'text-xs leading-relaxed transition-colors',
+                    'min-w-0 flex-1 break-words-safe text-left text-xs leading-relaxed transition-colors',
                     checked ? 'text-ink-muted line-through decoration-lime-400/40' : 'text-ink',
                   )}>
                     {task.label}
@@ -173,8 +173,8 @@ export default function ImprovementPlan({ plan = '', sessionId, className = '' }
             }
             if (heading) {
               return (
-                <p key={`h-${index}`} className="flex items-center gap-1.5 pt-2 text-[11px] font-bold uppercase tracking-[0.14em] text-violet-300">
-                  <ListTodo className="h-3 w-3" aria-hidden /> {cleanInline(line)}
+                <p key={`h-${index}`} className="flex min-w-0 items-start gap-1.5 break-words-safe pt-2 text-[11px] font-bold uppercase tracking-[0.14em] text-violet-300">
+                  <ListTodo className="mt-0.5 h-3 w-3 shrink-0" aria-hidden /> <span className="min-w-0 break-words-safe">{cleanInline(line)}</span>
                 </p>
               )
             }
@@ -183,10 +183,10 @@ export default function ImprovementPlan({ plan = '', sessionId, className = '' }
                 key={`p-${index}`}
                 initial={reduce ? false : { opacity: 0, y: 4 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="flex items-start gap-1.5 pl-1 text-xs leading-relaxed text-ink-muted"
+                className="flex min-w-0 items-start gap-1.5 break-words-safe pl-1 text-xs leading-relaxed text-ink-muted"
               >
                 <Circle className="mt-1 h-1.5 w-1.5 shrink-0 fill-current opacity-50" aria-hidden />
-                {cleanInline(line)}
+                <span className="min-w-0 break-words-safe">{cleanInline(line)}</span>
               </motion.p>
             )
           })}

@@ -1,8 +1,11 @@
-import { useEffect, useMemo, useState } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { Brain, Loader2, ShieldCheck, Sparkles } from 'lucide-react'
-import { UploadScannerScene } from '../three'
 import { formatDuration } from '../../lib/formatters'
+import { useCanRender3D } from '../visuals/useCanRender3D'
+import { lockScroll, unlockScroll } from '../../lib/scrollLock'
+
+const UploadScannerScene = lazy(() => import('../three/UploadScannerScene'))
 
 const MESSAGES = [
   'Reading your resume and stack…',
@@ -14,6 +17,7 @@ const MESSAGES = [
 
 export default function GeneratingOverlay({ open, name, stacks = [], questionCount = 10, timed, timePerQ = 90 }) {
   const reduce = useReducedMotion()
+  const { allowed: canRender3D } = useCanRender3D()
   const [index, setIndex] = useState(0)
 
   const stacksLabel = useMemo(
@@ -29,16 +33,15 @@ export default function GeneratingOverlay({ open, name, stacks = [], questionCou
 
   useEffect(() => {
     if (!open) return undefined
-    const previous = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-    return () => { document.body.style.overflow = previous }
+    lockScroll()
+    return () => unlockScroll()
   }, [open])
 
   return (
     <AnimatePresence>
       {open && (
         <motion.div
-          className="fixed inset-0 z-[85] flex items-center justify-center bg-canvas/85 p-4 backdrop-blur-xl"
+          className="fixed inset-0 z-[85] flex items-center justify-center overflow-y-auto bg-canvas/85 p-4 pt-safe pb-safe backdrop-blur-xl"
           initial={reduce ? false : { opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={reduce ? undefined : { opacity: 0 }}
@@ -53,15 +56,24 @@ export default function GeneratingOverlay({ open, name, stacks = [], questionCou
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={reduce ? undefined : { opacity: 0, y: 10, scale: 0.98 }}
             transition={{ type: 'spring', stiffness: 260, damping: 26 }}
-            className="relative w-full max-w-lg overflow-hidden rounded-[28px] border border-white/10 bg-[rgba(9,14,26,.82)] shadow-[0_40px_120px_-40px_rgba(124,92,255,.55)]"
+            className="relative my-auto max-h-[calc(100dvh-2rem)] w-full max-w-lg overflow-y-auto overscroll-contain rounded-[28px] border border-white/10 bg-[rgba(9,14,26,.82)] shadow-[0_40px_120px_-40px_rgba(124,92,255,.55)]"
           >
-            <div className="relative h-44 sm:h-48">
-              <UploadScannerScene scanning className="absolute inset-0 h-full w-full" />
+            <div className="relative h-36 sm:h-48">
+              {canRender3D ? (
+                <Suspense fallback={null}>
+                  <UploadScannerScene scanning className="absolute inset-0 h-full w-full" />
+                </Suspense>
+              ) : (
+                <div aria-hidden className="absolute inset-0 bg-[radial-gradient(ellipse_60%_55%_at_50%_40%,rgba(124,92,255,.28),transparent_70%)]">
+                  <div className="absolute inset-x-10 bottom-6 top-5 rounded-2xl border border-violet-400/20 bg-white/[0.03]" />
+                  {!reduce && <div className="absolute inset-x-10 top-1/2 h-px bg-[linear-gradient(90deg,transparent,#22d3ee,transparent)] opacity-70 motion-safe:animate-pulse" />}
+                </div>
+              )}
               <div aria-hidden className="absolute inset-0 bg-[linear-gradient(180deg,transparent_55%,rgba(9,14,26,.95))]" />
               <div className="absolute bottom-3 left-0 right-0 flex justify-center">
                 <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-black/30 px-3 py-1.5 text-[11px] font-semibold text-ink backdrop-blur">
                   <span className="relative flex h-2 w-2">
-                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-cyan-400 opacity-70" />
+                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-cyan-400 opacity-70 motion-reduce:animate-none" />
                     <span className="relative inline-flex h-2 w-2 rounded-full bg-cyan-300" />
                   </span>
                   Crafting {questionCount} questions
@@ -69,11 +81,11 @@ export default function GeneratingOverlay({ open, name, stacks = [], questionCou
               </div>
             </div>
 
-            <div className="relative px-6 pb-7 pt-2 text-center">
-              <p className="font-display text-xl font-semibold text-ink">
+            <div className="relative px-4 pb-6 pt-2 text-center xs:px-6 sm:pb-7">
+              <p className="break-words-safe font-display text-lg font-semibold text-ink xs:text-xl">
                 Building your interview{name ? `, ${String(name).split(' ')[0]}` : ''}
               </p>
-              <div className="mt-1 flex items-center justify-center gap-1.5 text-xs font-medium text-ink-muted">
+              <div className="mt-1 flex flex-wrap items-center justify-center gap-1.5 break-words-safe text-xs font-medium text-ink-muted">
                 <Brain className="h-3.5 w-3.5 text-violet-300" aria-hidden /> {stacksLabel}
               </div>
 
@@ -114,7 +126,7 @@ export default function GeneratingOverlay({ open, name, stacks = [], questionCou
                 </span>
               </div>
 
-              <p className="mt-4 text-[11px] leading-relaxed text-ink-muted/80">
+              <p className="mt-4 break-words-safe text-[11px] leading-relaxed text-ink-muted/80">
                 This usually takes 20–60 seconds. Keep this tab open — we&apos;ll drop you straight into the test.
               </p>
             </div>

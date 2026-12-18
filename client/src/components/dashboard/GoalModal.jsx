@@ -31,7 +31,7 @@ export default function GoalModal({ open, week, onClose, onSave, saving = false 
       description="How many sessions do you want to finish each week? Counted in IST."
       size="sm"
     >
-      <div className="flex items-center justify-center gap-4 py-4">
+      <div className="flex flex-wrap items-center justify-center gap-4 py-4">
         <button
           type="button"
           onClick={() => setValue(current => clamp(current - 1))}
@@ -61,7 +61,7 @@ export default function GoalModal({ open, week, onClose, onSave, saving = false 
             onClick={() => setValue(preset)}
             aria-pressed={value === preset}
             className={cx(
-              'rounded-full border px-3 py-1.5 text-xs font-semibold transition',
+              'inline-flex min-h-11 min-w-11 items-center justify-center rounded-full border px-3 py-1.5 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--violet)]',
               value === preset
                 ? 'border-violet-400/45 bg-violet-400/15 text-violet-100'
                 : 'border-[var(--glass-border)] text-ink-muted hover:text-ink',
@@ -71,7 +71,7 @@ export default function GoalModal({ open, week, onClose, onSave, saving = false 
           </button>
         ))}
       </div>
-      <div className="mt-5 flex justify-end gap-2">
+      <div className="mt-5 flex flex-col-reverse gap-2 xs:flex-row xs:justify-end">
         <Button variant="secondary" size="sm" onClick={onClose} disabled={saving}>Cancel</Button>
         <Button size="sm" loading={saving} onClick={submit}>Save goal</Button>
       </div>

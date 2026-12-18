@@ -42,7 +42,7 @@ export default function CompareTable() {
           const Icon = row.icon
           const badge = statusFor(row.id)
           return (
-            <article key={row.id} className="card p-4">
+            <article key={row.id} className="card min-w-0 p-4">
               <div className="flex items-start gap-3">
                 <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-violet-400/25 bg-violet-400/10 text-violet-200">
                   <Icon className="h-4 w-4" aria-hidden />
@@ -70,7 +70,7 @@ export default function CompareTable() {
 
       {/* Desktop/tablet table */}
       <div className="card hidden overflow-hidden p-0 md:block">
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto overscroll-x-contain focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--violet)]" tabIndex={0} role="region" aria-label="Feature comparison table, scroll horizontally if needed">
           <table className="w-full min-w-[44rem] border-collapse text-left text-xs">
             <caption className="sr-only">Comparison of all eight MockAI interview features</caption>
             <thead>

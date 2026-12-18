@@ -4,8 +4,8 @@ import Modal from '../ui/Modal'
 import { cx } from '../ui/cx'
 
 const Row = ({ icon: Icon, label, value, tone }) => (
-  <div className={cx('flex items-center justify-between gap-3 rounded-2xl border px-4 py-3', tone)}>
-    <span className="flex items-center gap-2.5 text-sm font-semibold">
+  <div className={cx('flex min-h-11 items-center justify-between gap-3 rounded-2xl border px-3.5 py-3', tone)}>
+    <span className="flex min-w-0 items-center gap-2.5 text-sm font-semibold">
       <Icon className="h-4 w-4" aria-hidden /> {label}
     </span>
     <span className="font-mono text-sm font-bold">{value}</span>
@@ -70,21 +70,21 @@ export default function SubmitDialog({
       </div>
 
       {unanswered > 0 && !expired && (
-        <p className="mt-3 flex items-start gap-2 rounded-xl border border-white/[0.06] bg-white/[0.02] px-3 py-2 text-[11px] leading-relaxed text-ink-muted">
+        <p className="mt-3 flex items-start gap-2 break-words-safe rounded-xl border border-white/[0.06] bg-white/[0.02] px-3 py-2 text-[11px] leading-relaxed text-ink-muted">
           <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-300" aria-hidden />
           Unanswered questions score zero. Use the question map to jump back before submitting.
         </p>
       )}
 
       {expired && (
-        <p className="mt-3 flex items-start gap-2 rounded-xl border border-rose-400/25 bg-rose-400/10 px-3 py-2 text-[11px] font-medium leading-relaxed text-rose-200">
+        <p className="mt-3 flex items-start gap-2 break-words-safe rounded-xl border border-rose-400/25 bg-rose-400/10 px-3 py-2 text-[11px] font-medium leading-relaxed text-rose-200">
           <Clock className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden />
           The timer has ended. Answers are locked in and will be evaluated now.
         </p>
       )}
 
       {error && (
-        <p role="alert" className="mt-3 flex items-start gap-2 rounded-xl border border-rose-400/25 bg-rose-400/10 px-3 py-2 text-[11px] font-medium leading-relaxed text-rose-200">
+        <p role="alert" className="mt-3 flex items-start gap-2 break-words-safe rounded-xl border border-rose-400/25 bg-rose-400/10 px-3 py-2 text-[11px] font-medium leading-relaxed text-rose-200">
           <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden /> {error}
         </p>
       )}

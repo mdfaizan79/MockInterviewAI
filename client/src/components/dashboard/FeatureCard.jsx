@@ -39,7 +39,7 @@ export default function FeatureCard({
       >
         <article
           className={cx(
-            'card group relative flex h-full flex-col overflow-hidden p-4 transition duration-300',
+            'card group relative flex h-full min-w-0 flex-col overflow-hidden p-4 transition duration-300',
             'hover:border-violet-400/35 hover:shadow-[var(--glass-inner),0_26px_70px_-38px_rgba(124,92,255,.75)]',
             highlighted && 'border-violet-400/50 bg-violet-400/[0.04]',
             !available && 'opacity-90',
@@ -58,11 +58,11 @@ export default function FeatureCard({
             </div>
           </div>
 
-          <h3 id={`feature-${feature.id}-name`} className="relative mt-3 font-display text-sm font-semibold text-ink">
+          <h3 id={`feature-${feature.id}-name`} className="relative mt-3 break-words-safe font-display text-sm font-semibold text-ink">
             {feature.name}
           </h3>
-          <p className="relative mt-1 text-xs leading-snug text-ink-muted">{feature.description}</p>
-          <p className="relative mt-2 text-[11px] leading-snug text-ink-muted">
+          <p className="relative mt-1 break-words-safe text-xs leading-snug text-ink-muted">{feature.description}</p>
+          <p className="relative mt-2 break-words-safe text-[11px] leading-snug text-ink-muted">
             <span className="font-semibold text-ink">Best for:</span> {feature.bestFor}
           </p>
 
@@ -75,7 +75,7 @@ export default function FeatureCard({
             <button
               type="button"
               onClick={() => onDetails?.(feature)}
-              className="inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-xl border border-[var(--glass-border)] px-3 py-2 text-xs font-semibold text-ink-muted transition hover:border-violet-400/40 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--violet)]"
+              className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-[var(--glass-border)] px-3 py-2 text-xs font-semibold text-ink-muted transition hover:border-violet-400/40 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--violet)]"
             >
               <Info className="h-3.5 w-3.5" aria-hidden /> See how it works
             </button>
@@ -85,7 +85,7 @@ export default function FeatureCard({
               onClick={() => { if (available) onLogin?.(feature) }}
               title={!available ? (feature.disabledReason || 'Coming soon') : undefined}
               className={cx(
-                'inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-xl border px-3 py-2 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--violet)]',
+                'inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border px-3 py-2 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--violet)]',
                 available
                   ? 'border-violet-400/30 bg-violet-400/10 text-violet-100 hover:border-violet-400/50 hover:bg-violet-400/15'
                   : 'cursor-not-allowed border-[var(--glass-border)] text-ink-muted opacity-60',
@@ -103,7 +103,7 @@ export default function FeatureCard({
     <TiltCard intensity={5} className="h-full">
       <article
         className={cx(
-          'card group relative flex h-full flex-col overflow-hidden p-4 transition',
+          'card group relative flex h-full min-w-0 flex-col overflow-hidden p-4 transition',
           active && 'border-cyan-400/35 shadow-[var(--glass-inner),0_24px_70px_-40px_rgba(34,211,238,.7)]',
           !available && 'opacity-80',
         )}
@@ -122,10 +122,10 @@ export default function FeatureCard({
           </div>
         </div>
 
-        <h3 id={`feature-${feature.id}-name`} className="relative mt-3 font-display text-sm font-semibold text-ink">
+        <h3 id={`feature-${feature.id}-name`} className="relative mt-3 break-words-safe font-display text-sm font-semibold text-ink">
           {feature.name}
         </h3>
-        <p className="relative mt-1 line-clamp-2 text-xs leading-snug text-ink-muted">{feature.description}</p>
+        <p className="relative mt-1 break-words-safe text-xs leading-snug text-ink-muted">{feature.description}</p>
 
         <div className="relative mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-ink-muted">
           <span className="inline-flex items-center gap-1"><Clock className="h-3 w-3" aria-hidden />{feature.duration}</span>
@@ -142,14 +142,14 @@ export default function FeatureCard({
         <div className="relative mt-auto flex items-center gap-2 pt-3">
           {active ? (
             <Link to={activeItem.resumeUrl} className="min-w-0 flex-1">
-              <span className="btn-secondary inline-flex w-full items-center justify-center gap-2 px-3 py-2 text-xs font-semibold">
+              <span className="btn-secondary inline-flex min-h-11 w-full items-center justify-center gap-2 px-3 py-2 text-xs font-semibold">
                 <PlayCircle className="h-3.5 w-3.5" aria-hidden /> Resume
               </span>
             </Link>
           ) : available ? (
             <Link to={startHref} className="min-w-0 flex-1">
               <span className={cx(
-                'inline-flex w-full items-center justify-center gap-2 rounded-xl border px-3 py-2 text-xs font-semibold transition',
+                'inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border px-3 py-2 text-xs font-semibold transition',
                 'border-violet-400/30 bg-violet-400/10 text-violet-100 hover:border-violet-400/50 hover:bg-violet-400/15',
               )}>
                 Start <ArrowRight className="h-3.5 w-3.5" aria-hidden />
@@ -157,7 +157,7 @@ export default function FeatureCard({
             </Link>
           ) : (
             <span
-              className="inline-flex min-w-0 flex-1 cursor-not-allowed items-center justify-center gap-2 rounded-xl border border-[var(--glass-border)] px-3 py-2 text-xs font-semibold text-ink-muted"
+              className="inline-flex min-h-11 min-w-0 flex-1 cursor-not-allowed items-center justify-center gap-2 rounded-xl border border-[var(--glass-border)] px-3 py-2 text-xs font-semibold text-ink-muted"
               title={feature.disabledReason || 'Coming soon'}
             >
               Coming soon
@@ -166,7 +166,7 @@ export default function FeatureCard({
           <button
             type="button"
             onClick={() => onDetails?.(feature)}
-            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[var(--glass-border)] text-ink-muted transition hover:border-violet-400/40 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--violet)]"
+            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[var(--glass-border)] text-ink-muted transition hover:border-violet-400/40 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--violet)]"
             aria-label={`Details for ${feature.name}`}
           >
             <Info className="h-3.5 w-3.5" aria-hidden />

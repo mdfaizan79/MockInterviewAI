@@ -49,7 +49,7 @@ export default function FeatureFinder({ onHighlight }) {
         <div className="relative grid gap-5 lg:grid-cols-[0.8fr_1.2fr] lg:items-center lg:gap-8">
           <div>
             <p className="eyebrow"><Compass className="h-3.5 w-3.5" aria-hidden /> Quick helper</p>
-            <h2 id="feature-finder-title" className="mt-2 text-balance font-display text-xl font-bold tracking-tight text-ink sm:text-2xl">
+            <h2 id="feature-finder-title" className="mt-2 break-words-safe text-balance font-display text-xl font-bold tracking-tight text-ink sm:text-2xl">
               Which feature is right for me?
             </h2>
             <p className="mt-2 text-sm leading-relaxed text-ink-muted">
@@ -101,7 +101,7 @@ export default function FeatureFinder({ onHighlight }) {
                         aria-pressed={active}
                         onClick={() => choose(setTime)(item.id)}
                         className={cx(
-                          'inline-flex min-h-10 items-center gap-1.5 rounded-full border px-3.5 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--violet)]',
+                          'inline-flex min-h-11 max-w-full flex-wrap items-center justify-center gap-1.5 rounded-full border px-3.5 py-2 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--violet)]',
                           active
                             ? 'border-cyan-400/50 bg-cyan-400/15 text-cyan-200'
                             : 'border-[var(--glass-border)] text-ink-muted hover:border-cyan-400/30 hover:text-ink',
@@ -114,7 +114,7 @@ export default function FeatureFinder({ onHighlight }) {
                   })}
                 </div>
               </div>
-              <button type="button" onClick={show} className="btn-primary min-h-11 shrink-0 gap-2 rounded-xl px-4 py-2.5 text-xs">
+              <button type="button" onClick={show} className="btn-primary min-h-11 w-full shrink-0 gap-2 rounded-xl px-4 py-2.5 text-xs sm:w-auto">
                 <Sparkles className="h-3.5 w-3.5" aria-hidden /> Show my feature
               </button>
             </div>

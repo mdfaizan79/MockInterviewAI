@@ -1,0 +1,654 @@
+{
+  "base": "http://localhost:4173",
+  "startedAt": "2026-12-17T18:40:47.545Z",
+  "checks": [
+    {
+      "name": "delayed guest auth shows RouteSkeleton while session resolves",
+      "ok": true,
+      "detail": [
+        {
+          "skeleton": true,
+          "guestHero": false,
+          "guestText": false,
+          "profileMenu": false,
+          "dashboardMain": false
+        },
+        {
+          "skeleton": true,
+          "guestHero": false,
+          "guestText": false,
+          "profileMenu": false,
+          "dashboardMain": false
+        },
+        {
+          "skeleton": true,
+          "guestHero": false,
+          "guestText": false,
+          "profileMenu": false,
+          "dashboardMain": false
+        },
+        {
+          "skeleton": true,
+          "guestHero": false,
+          "guestText": false,
+          "profileMenu": false,
+          "dashboardMain": false
+        }
+      ]
+    },
+    {
+      "name": "delayed guest auth never flashes Dashboard while loading",
+      "ok": true,
+      "detail": {
+        "sawSkeleton": true,
+        "everGuestHero": false,
+        "everDashboard": false
+      }
+    },
+    {
+      "name": "delayed guest auth never flashes guest guide before session resolves",
+      "ok": true,
+      "detail": {
+        "sawSkeleton": true,
+        "everGuestHero": false,
+        "everDashboard": false
+      }
+    },
+    {
+      "name": "delayed guest auth resolves into the guest guide after /api/auth/me",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "delayed guest auth only calls GET /api/auth/me",
+      "ok": true,
+      "detail": [
+        "GET /api/auth/me"
+      ]
+    },
+    {
+      "name": "delayed guest auth has zero console/page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "delayed authenticated auth shows RouteSkeleton while session resolves",
+      "ok": true,
+      "detail": [
+        {
+          "skeleton": true,
+          "guestHero": false,
+          "guestText": false,
+          "profileMenu": false,
+          "dashboardMain": false
+        },
+        {
+          "skeleton": true,
+          "guestHero": false,
+          "guestText": false,
+          "profileMenu": false,
+          "dashboardMain": false
+        },
+        {
+          "skeleton": true,
+          "guestHero": false,
+          "guestText": false,
+          "profileMenu": false,
+          "dashboardMain": false
+        },
+        {
+          "skeleton": true,
+          "guestHero": false,
+          "guestText": false,
+          "profileMenu": false,
+          "dashboardMain": false
+        }
+      ]
+    },
+    {
+      "name": "delayed authenticated auth never flashes guest guide while loading",
+      "ok": true,
+      "detail": {
+        "sawSkeleton": true,
+        "everGuestHero": false,
+        "everDashboard": false
+      }
+    },
+    {
+      "name": "delayed authenticated auth never renders Dashboard before session resolves",
+      "ok": true,
+      "detail": {
+        "sawSkeleton": true,
+        "everGuestHero": false,
+        "everDashboard": false
+      }
+    },
+    {
+      "name": "delayed authenticated auth resolves into signed-in Dashboard",
+      "ok": true,
+      "detail": {
+        "guestHero": false,
+        "hasProfileMenu": true,
+        "hasMainHeading": true
+      }
+    },
+    {
+      "name": "delayed authenticated auth calls /api/auth/me then /api/dashboard, never guest-only endpoints",
+      "ok": true,
+      "detail": [
+        "GET /api/auth/me",
+        "GET /api/dashboard"
+      ]
+    },
+    {
+      "name": "delayed authenticated auth has zero console/page errors",
+      "ok": true,
+      "detail": {
+        "console": [],
+        "page": []
+      }
+    },
+    {
+      "name": "slow 3G guest guide renders hero within 30s",
+      "ok": true,
+      "detail": {
+        "heroMs": 3099
+      }
+    },
+    {
+      "name": "slow 3G lazy sample radar successfully loads",
+      "ok": true,
+      "detail": {
+        "heroVisible": true,
+        "cards": 8,
+        "radar": true,
+        "bodyLength": 9016
+      }
+    },
+    {
+      "name": "slow 3G guest page renders full guide content",
+      "ok": true,
+      "detail": 9016
+    },
+    {
+      "name": "slow 3G guest page only calls GET /api/auth/me",
+      "ok": true,
+      "detail": [
+        "GET /api/auth/me"
+      ]
+    },
+    {
+      "name": "slow 3G guest page has zero console/page errors",
+      "ok": true,
+      "detail": {
+        "console": [],
+        "page": []
+      }
+    },
+    {
+      "name": "offline guest page FAQ accordion still opens",
+      "ok": true,
+      "detail": {
+        "expanded": "true",
+        "panelHidden": false,
+        "panelText": "Yes. Creating an account and reading the public feature guide are free, and no credit card is required. A daily AI quota applies to AI Follow-up Interview and V"
+      }
+    },
+    {
+      "name": "offline guest page filter chips still filter to Live Coding",
+      "ok": true,
+      "detail": {
+        "cards": 1,
+        "text": "FEATURE GUIDE All eight interview rounds, explained Every card below comes from the same feature config as the signed-in dashboard. Open “See how it works” for the full guide, or log in to start a round. All Technical Behavioral Coding Practice Showing 1 of 8 interview rounds in Coding. COMING SOON Live Coding Round A code-editor round in JavaScript, Python or Java with visible and hidden tests. B",
+        "pressed": [
+          "Coding"
+        ]
+      }
+    },
+    {
+      "name": "offline guest page opens and closes the guide drawer with Escape",
+      "ok": true,
+      "detail": {
+        "drawerTitle": "Live Coding Round",
+        "drawerHasGuide": true
+      }
+    },
+    {
+      "name": "offline guest interactions make zero additional API requests",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "offline guest page shows the guest-safe OfflineBanner (no answers-saved claim)",
+      "ok": true,
+      "detail": [
+        "You are offline. The feature guide still works; signing in needs a connection. Retry"
+      ]
+    },
+    {
+      "name": "offline guest page has zero console/page errors",
+      "ok": true,
+      "detail": {
+        "console": [],
+        "page": []
+      }
+    },
+    {
+      "name": "signed-in offline state shows OfflineBanner with retry",
+      "ok": true,
+      "detail": {
+        "text": "You are offline. Answers are saved locally and submission will retry when the connection returns. Retry",
+        "retry": true
+      }
+    },
+    {
+      "name": "signed-in OfflineBanner clears when connection returns",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "/login?next= safe same-origin feature path: OTP request and verify succeed",
+      "ok": true,
+      "detail": {
+        "request": 200,
+        "verify": 200
+      }
+    },
+    {
+      "name": "/login?next= safe same-origin feature path: lands on /hr-round same-origin without reload",
+      "ok": true,
+      "detail": {
+        "href": "http://localhost:4173/hr-round",
+        "origin": "http://localhost:4173",
+        "pathname": "/hr-round",
+        "marker": "keep-login-page",
+        "guestHero": false,
+        "bodyStart": "Skip to content MockAI INTERVIEW STUDIO Dashboard Interviews Practice History Profile Search ⌘ K 50 of 50 AI actions left today 1 🐼 QA HR i"
+      }
+    },
+    {
+      "name": "/login?next= safe same-origin feature path: never opens external destination or guest guide",
+      "ok": true,
+      "detail": {
+        "external": [],
+        "guestHero": false
+      }
+    },
+    {
+      "name": "/login?next=/hr-round renders the HR Round page",
+      "ok": true,
+      "detail": "Skip to content MockAI INTERVIEW STUDIO Dashboard Interviews Practice History Profile Search ⌘ K 50 of 50 AI actions left today 1 🐼 QA HR i"
+    },
+    {
+      "name": "/login?next= safe same-origin feature path: zero console/page errors",
+      "ok": true,
+      "detail": {
+        "console": [],
+        "page": []
+      }
+    },
+    {
+      "name": "/login?next= external URL fallback: OTP request and verify succeed",
+      "ok": true,
+      "detail": {
+        "request": 200,
+        "verify": 200
+      }
+    },
+    {
+      "name": "/login?next= external URL fallback: lands on /dashboard same-origin without reload",
+      "ok": true,
+      "detail": {
+        "href": "http://localhost:4173/dashboard",
+        "origin": "http://localhost:4173",
+        "pathname": "/dashboard",
+        "marker": "keep-login-page",
+        "guestHero": false,
+        "bodyStart": "Skip to content MockAI INTERVIEW STUDIO Dashboard Interviews Practice History Profile Search ⌘ K 50 of 50 AI actions left today 1 🚀 QA Pull"
+      }
+    },
+    {
+      "name": "/login?next= external URL fallback: never opens external destination or guest guide",
+      "ok": true,
+      "detail": {
+        "external": [],
+        "guestHero": false
+      }
+    },
+    {
+      "name": "/login?next= external URL fallback renders signed-in Dashboard fallback",
+      "ok": true,
+      "detail": "Skip to content MockAI INTERVIEW STUDIO Dashboard Interviews Practice History Profile Search ⌘ K 50 of 50 AI actions left today 1 🚀 QA Pull"
+    },
+    {
+      "name": "/login?next= external URL fallback: zero console/page errors",
+      "ok": true,
+      "detail": {
+        "console": [],
+        "page": []
+      }
+    },
+    {
+      "name": "/login?next= protocol-relative URL fallback: OTP request and verify succeed",
+      "ok": true,
+      "detail": {
+        "request": 200,
+        "verify": 200
+      }
+    },
+    {
+      "name": "/login?next= protocol-relative URL fallback: lands on /dashboard same-origin without reload",
+      "ok": true,
+      "detail": {
+        "href": "http://localhost:4173/dashboard",
+        "origin": "http://localhost:4173",
+        "pathname": "/dashboard",
+        "marker": "keep-login-page",
+        "guestHero": false,
+        "bodyStart": "Skip to content MockAI INTERVIEW STUDIO Dashboard Interviews Practice History Profile Search ⌘ K 50 of 50 AI actions left today 1 🎯 QA Pull"
+      }
+    },
+    {
+      "name": "/login?next= protocol-relative URL fallback: never opens external destination or guest guide",
+      "ok": true,
+      "detail": {
+        "external": [],
+        "guestHero": false
+      }
+    },
+    {
+      "name": "/login?next= protocol-relative URL fallback renders signed-in Dashboard fallback",
+      "ok": true,
+      "detail": "Skip to content MockAI INTERVIEW STUDIO Dashboard Interviews Practice History Profile Search ⌘ K 50 of 50 AI actions left today 1 🎯 QA Pull"
+    },
+    {
+      "name": "/login?next= protocol-relative URL fallback: zero console/page errors",
+      "ok": true,
+      "detail": {
+        "console": [],
+        "page": []
+      }
+    },
+    {
+      "name": "/login?next= javascript URL fallback: OTP request and verify succeed",
+      "ok": true,
+      "detail": {
+        "request": 200,
+        "verify": 200
+      }
+    },
+    {
+      "name": "/login?next= javascript URL fallback: lands on /dashboard same-origin without reload",
+      "ok": true,
+      "detail": {
+        "href": "http://localhost:4173/dashboard",
+        "origin": "http://localhost:4173",
+        "pathname": "/dashboard",
+        "marker": "keep-login-page",
+        "guestHero": false,
+        "bodyStart": "Skip to content MockAI INTERVIEW STUDIO Dashboard Interviews Practice History Profile Search ⌘ K 50 of 50 AI actions left today 1 🦉 QA Pull"
+      }
+    },
+    {
+      "name": "/login?next= javascript URL fallback: never opens external destination or guest guide",
+      "ok": true,
+      "detail": {
+        "external": [],
+        "guestHero": false
+      }
+    },
+    {
+      "name": "/login?next= javascript URL fallback renders signed-in Dashboard fallback",
+      "ok": true,
+      "detail": "Skip to content MockAI INTERVIEW STUDIO Dashboard Interviews Practice History Profile Search ⌘ K 50 of 50 AI actions left today 1 🦉 QA Pull"
+    },
+    {
+      "name": "/login?next= javascript URL fallback: zero console/page errors",
+      "ok": true,
+      "detail": {
+        "console": [],
+        "page": []
+      }
+    }
+  ],
+  "consoleErrors": [],
+  "pageErrors": [],
+  "apiRequests": {
+    "delayed-guest": [
+      "GET /api/auth/me"
+    ],
+    "delayed-auth": [
+      "GET /api/auth/me",
+      "GET /api/dashboard"
+    ],
+    "slow-3g": [
+      "GET /api/auth/me"
+    ],
+    "offline-guest": [
+      "GET /api/auth/me"
+    ],
+    "offline-auth": [
+      "GET /api/auth/me",
+      "GET /api/dashboard",
+      "GET /api/dashboard"
+    ],
+    "login-next-0": [
+      "GET /api/auth/me",
+      "POST /api/auth/request-otp",
+      "POST /api/auth/verify-otp",
+      "GET /api/profile",
+      "GET /api/dashboard"
+    ],
+    "login-next-1": [
+      "GET /api/auth/me",
+      "POST /api/auth/request-otp",
+      "POST /api/auth/verify-otp",
+      "GET /api/dashboard"
+    ],
+    "login-next-2": [
+      "GET /api/auth/me",
+      "POST /api/auth/request-otp",
+      "POST /api/auth/verify-otp",
+      "GET /api/dashboard"
+    ],
+    "login-next-3": [
+      "GET /api/auth/me",
+      "POST /api/auth/request-otp",
+      "POST /api/auth/verify-otp",
+      "GET /api/dashboard"
+    ]
+  },
+  "externalRequests": [
+    {
+      "bucket": "delayed-guest",
+      "url": "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=optional",
+      "resourceType": "stylesheet"
+    },
+    {
+      "bucket": "delayed-guest",
+      "url": "https://fonts.gstatic.com/s/inter/v21/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1ZL7W0Q5nw.woff2",
+      "resourceType": "font"
+    },
+    {
+      "bucket": "delayed-guest",
+      "url": "https://fonts.gstatic.com/s/sora/v17/xMQ9uFFYT72X5wkB_18qmnndmSdSnh2BAfO5mnuyOo1lfiQwV6-xo6eeIw.woff2",
+      "resourceType": "font"
+    },
+    {
+      "bucket": "delayed-guest",
+      "url": "https://fonts.gstatic.com/s/jetbrainsmono/v24/tDbv2o-flEEny0FZhsfKu5WU4zr3E_BX0PnT8RD8yKwBNntkaToggR7BYRbKPxDcwgknk-4.woff2",
+      "resourceType": "font"
+    },
+    {
+      "bucket": "delayed-auth",
+      "url": "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=optional",
+      "resourceType": "stylesheet"
+    },
+    {
+      "bucket": "delayed-auth",
+      "url": "https://fonts.gstatic.com/s/inter/v21/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1ZL7W0Q5nw.woff2",
+      "resourceType": "font"
+    },
+    {
+      "bucket": "delayed-auth",
+      "url": "https://fonts.gstatic.com/s/sora/v17/xMQ9uFFYT72X5wkB_18qmnndmSdSnh2BAfO5mnuyOo1lfiQwV6-xo6eeIw.woff2",
+      "resourceType": "font"
+    },
+    {
+      "bucket": "delayed-auth",
+      "url": "https://fonts.gstatic.com/s/jetbrainsmono/v24/tDbv2o-flEEny0FZhsfKu5WU4zr3E_BX0PnT8RD8yKwBNntkaToggR7BYRbKPxDcwgknk-4.woff2",
+      "resourceType": "font"
+    },
+    {
+      "bucket": "slow-3g",
+      "url": "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=optional",
+      "resourceType": "stylesheet"
+    },
+    {
+      "bucket": "slow-3g",
+      "url": "https://fonts.gstatic.com/s/inter/v21/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1ZL7W0Q5nw.woff2",
+      "resourceType": "font"
+    },
+    {
+      "bucket": "slow-3g",
+      "url": "https://fonts.gstatic.com/s/sora/v17/xMQ9uFFYT72X5wkB_18qmnndmSdSnh2BAfO5mnuyOo1lfiQwV6-xo6eeIw.woff2",
+      "resourceType": "font"
+    },
+    {
+      "bucket": "slow-3g",
+      "url": "https://fonts.gstatic.com/s/jetbrainsmono/v24/tDbv2o-flEEny0FZhsfKu5WU4zr3E_BX0PnT8RD8yKwBNntkaToggR7BYRbKPxDcwgknk-4.woff2",
+      "resourceType": "font"
+    },
+    {
+      "bucket": "offline-guest",
+      "url": "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=optional",
+      "resourceType": "stylesheet"
+    },
+    {
+      "bucket": "offline-guest",
+      "url": "https://fonts.gstatic.com/s/sora/v17/xMQ9uFFYT72X5wkB_18qmnndmSdSnh2BAfO5mnuyOo1lfiQwV6-xo6eeIw.woff2",
+      "resourceType": "font"
+    },
+    {
+      "bucket": "offline-guest",
+      "url": "https://fonts.gstatic.com/s/inter/v21/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1ZL7W0Q5nw.woff2",
+      "resourceType": "font"
+    },
+    {
+      "bucket": "offline-guest",
+      "url": "https://fonts.gstatic.com/s/jetbrainsmono/v24/tDbv2o-flEEny0FZhsfKu5WU4zr3E_BX0PnT8RD8yKwBNntkaToggR7BYRbKPxDcwgknk-4.woff2",
+      "resourceType": "font"
+    },
+    {
+      "bucket": "offline-auth",
+      "url": "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=optional",
+      "resourceType": "stylesheet"
+    },
+    {
+      "bucket": "offline-auth",
+      "url": "https://fonts.gstatic.com/s/sora/v17/xMQ9uFFYT72X5wkB_18qmnndmSdSnh2BAfO5mnuyOo1lfiQwV6-xo6eeIw.woff2",
+      "resourceType": "font"
+    },
+    {
+      "bucket": "offline-auth",
+      "url": "https://fonts.gstatic.com/s/inter/v21/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1ZL7W0Q5nw.woff2",
+      "resourceType": "font"
+    },
+    {
+      "bucket": "offline-auth",
+      "url": "https://fonts.gstatic.com/s/jetbrainsmono/v24/tDbv2o-flEEny0FZhsfKu5WU4zr3E_BX0PnT8RD8yKwBNntkaToggR7BYRbKPxDcwgknk-4.woff2",
+      "resourceType": "font"
+    },
+    {
+      "bucket": "login-next-0",
+      "url": "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=optional",
+      "resourceType": "stylesheet"
+    },
+    {
+      "bucket": "login-next-0",
+      "url": "https://fonts.gstatic.com/s/sora/v17/xMQ9uFFYT72X5wkB_18qmnndmSdSnh2BAfO5mnuyOo1lfiQwV6-xo6eeIw.woff2",
+      "resourceType": "font"
+    },
+    {
+      "bucket": "login-next-0",
+      "url": "https://fonts.gstatic.com/s/inter/v21/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1ZL7W0Q5nw.woff2",
+      "resourceType": "font"
+    },
+    {
+      "bucket": "login-next-0",
+      "url": "https://fonts.gstatic.com/s/jetbrainsmono/v24/tDbv2o-flEEny0FZhsfKu5WU4zr3E_BX0PnT8RD8yKwBNntkaToggR7BYRbKPxDcwgknk-4.woff2",
+      "resourceType": "font"
+    },
+    {
+      "bucket": "login-next-1",
+      "url": "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=optional",
+      "resourceType": "stylesheet"
+    },
+    {
+      "bucket": "login-next-1",
+      "url": "https://fonts.gstatic.com/s/sora/v17/xMQ9uFFYT72X5wkB_18qmnndmSdSnh2BAfO5mnuyOo1lfiQwV6-xo6eeIw.woff2",
+      "resourceType": "font"
+    },
+    {
+      "bucket": "login-next-1",
+      "url": "https://fonts.gstatic.com/s/inter/v21/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1ZL7W0Q5nw.woff2",
+      "resourceType": "font"
+    },
+    {
+      "bucket": "login-next-1",
+      "url": "https://fonts.gstatic.com/s/jetbrainsmono/v24/tDbv2o-flEEny0FZhsfKu5WU4zr3E_BX0PnT8RD8yKwBNntkaToggR7BYRbKPxDcwgknk-4.woff2",
+      "resourceType": "font"
+    },
+    {
+      "bucket": "login-next-2",
+      "url": "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=optional",
+      "resourceType": "stylesheet"
+    },
+    {
+      "bucket": "login-next-2",
+      "url": "https://fonts.gstatic.com/s/sora/v17/xMQ9uFFYT72X5wkB_18qmnndmSdSnh2BAfO5mnuyOo1lfiQwV6-xo6eeIw.woff2",
+      "resourceType": "font"
+    },
+    {
+      "bucket": "login-next-2",
+      "url": "https://fonts.gstatic.com/s/inter/v21/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1ZL7W0Q5nw.woff2",
+      "resourceType": "font"
+    },
+    {
+      "bucket": "login-next-2",
+      "url": "https://fonts.gstatic.com/s/jetbrainsmono/v24/tDbv2o-flEEny0FZhsfKu5WU4zr3E_BX0PnT8RD8yKwBNntkaToggR7BYRbKPxDcwgknk-4.woff2",
+      "resourceType": "font"
+    },
+    {
+      "bucket": "login-next-3",
+      "url": "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=optional",
+      "resourceType": "stylesheet"
+    },
+    {
+      "bucket": "login-next-3",
+      "url": "https://fonts.gstatic.com/s/sora/v17/xMQ9uFFYT72X5wkB_18qmnndmSdSnh2BAfO5mnuyOo1lfiQwV6-xo6eeIw.woff2",
+      "resourceType": "font"
+    },
+    {
+      "bucket": "login-next-3",
+      "url": "https://fonts.gstatic.com/s/inter/v21/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1ZL7W0Q5nw.woff2",
+      "resourceType": "font"
+    },
+    {
+      "bucket": "login-next-3",
+      "url": "https://fonts.gstatic.com/s/jetbrainsmono/v24/tDbv2o-flEEny0FZhsfKu5WU4zr3E_BX0PnT8RD8yKwBNntkaToggR7BYRbKPxDcwgknk-4.woff2",
+      "resourceType": "font"
+    }
+  ],
+  "screenshots": [
+    "resilience-delayed-auth-skeleton.png",
+    "resilience-slow3g-guest.png",
+    "resilience-offline-banner.png"
+  ],
+  "finishedAt": "2026-12-17T18:41:25.375Z",
+  "summary": {
+    "total": 45,
+    "passed": 45,
+    "failed": 0
+  }
+}

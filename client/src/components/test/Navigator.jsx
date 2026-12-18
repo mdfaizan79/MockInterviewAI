@@ -32,7 +32,7 @@ export default function Navigator({
 
   if (variant === 'bar') {
     return (
-      <div className="card p-3.5">
+      <div className="card min-w-0 p-3.5">
         <div className="mb-2.5 flex items-center justify-between gap-3">
           <p className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-ink-muted">
             <Grid3X3 className="h-3.5 w-3.5" aria-hidden /> Question map
@@ -50,7 +50,7 @@ export default function Navigator({
               aria-selected={index === currentIdx}
               aria-label={`Question ${index + 1}${answers[question.id] ? ', answered' : ''}${flagged.has(question.id) ? ', flagged' : ''}`}
               onClick={() => onSelect(index)}
-              className={cx(btnClass(stateOf(question, index)), 'h-9 w-9 shrink-0')}
+              className={cx(btnClass(stateOf(question, index)), 'h-11 w-11 shrink-0')}
             >
               {index + 1}
               {flagged.has(question.id) && index !== currentIdx && (
@@ -64,7 +64,7 @@ export default function Navigator({
   }
 
   return (
-    <div className="card p-5">
+    <div className="card min-w-0 p-4 sm:p-5">
       <div className="mb-4 flex items-center justify-between gap-3">
         <p className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-ink-muted">
           <Grid3X3 className="h-3.5 w-3.5" aria-hidden /> Question map
@@ -72,7 +72,7 @@ export default function Navigator({
         <span className="font-mono text-[11px] font-semibold text-ink">{currentIdx + 1}/{questions.length}</span>
       </div>
 
-      <div className="grid grid-cols-5 gap-1.5" role="tablist" aria-label="Questions">
+      <div className="grid grid-cols-5 gap-1.5 xs:grid-cols-6 sm:grid-cols-5" role="tablist" aria-label="Questions">
         {questions.map((question, index) => (
           <button
             key={question.id}

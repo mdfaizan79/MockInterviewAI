@@ -22,22 +22,22 @@ function StatCard({ label, value, suffix = '', delta, spark, sparkColor, footnot
     amber: 'border-amber-400/25 bg-amber-400/10 text-amber-200',
   }
   return (
-    <div className="card flex flex-col p-4">
+    <div className="card flex min-w-0 flex-col p-4">
       <div className="flex items-start justify-between gap-2">
-        <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-ink-muted">{label}</p>
+        <p className="min-w-0 break-words-safe text-[11px] font-bold uppercase tracking-[0.12em] text-ink-muted">{label}</p>
         {Icon && (
-          <span className={cx('flex h-7 w-7 items-center justify-center rounded-lg border', tones[tone] || tones.violet)}>
+          <span className={cx('flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border', tones[tone] || tones.violet)}>
             <Icon className="h-3.5 w-3.5" aria-hidden />
           </span>
         )}
       </div>
-      <p className="mt-2 font-display text-2xl font-bold tracking-tight text-ink">
+      <p className="mt-2 break-words-safe font-display text-2xl font-bold tracking-tight text-ink">
         {value}{suffix && <span className="ml-0.5 text-sm font-semibold text-ink-muted">{suffix}</span>}
       </p>
       <div className="mt-auto flex items-end justify-between gap-2 pt-2">
         <div className="min-w-0">
           {delta !== undefined && (
-            <p className={cx('inline-flex items-center gap-1 text-[11px] font-semibold', tile(delta))}>
+            <p className={cx('inline-flex flex-wrap items-center gap-1 text-[11px] font-semibold', tile(delta))}>
               {TrendIcon && <TrendIcon className="h-3 w-3" aria-hidden />}
               {deltaLabel(delta)}
               <span className="font-normal text-ink-muted">vs prev. 30d</span>
@@ -45,7 +45,7 @@ function StatCard({ label, value, suffix = '', delta, spark, sparkColor, footnot
           )}
           {footnote && <p className="text-[11px] leading-snug text-ink-muted">{footnote}</p>}
         </div>
-        {spark?.length > 0 && <Sparkline data={spark} width={70} height={26} color={sparkColor || '#22d3ee'} />}
+        {spark?.length > 0 && <span className="hidden shrink-0 xs:inline-flex"><Sparkline data={spark} width={70} height={26} color={sparkColor || '#22d3ee'} /></span>}
       </div>
     </div>
   )
@@ -67,7 +67,7 @@ export default function QuickStats({ stats, trend = [], heatmap = [] }) {
   if (!stats) return null
 
   return (
-    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5 [&>*]:min-w-0">
+    <div className="grid grid-cols-1 gap-3 xs:grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 [&>*]:min-w-0">
       <StatCard
         label="Interviews"
         value={stats.totalInterviews}

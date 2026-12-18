@@ -1,14 +1,17 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import {
   ArrowRight, BarChart3, BookOpen, CircleHelp, Command, Compass, Download, History,
-  Home, Moon, Palette, Search, Settings, Sun, Upload, User,
+  Home, Moon, Palette, Search, Settings, Sun, Upload, User, X,
 } from 'lucide-react'
 import { useTheme } from '../../context/ThemeContext'
 import { useAuth } from '../../context/AuthContext'
 import { useDashboardData } from '../../context/DashboardContext'
 import { useHotkeys } from '../../hooks/useHotkeys'
+import { useBackClose } from '../../hooks/useBackClose'
+import { lockScroll, unlockScroll } from '../../lib/scrollLock'
 import { featureAnchor, featureCommands, featureTo, getFeature } from '../../lib/features'
 import { cx } from './cx'
 import Kbd from './Kbd'
@@ -40,13 +43,25 @@ export default function CommandPalette({ open, onOpenChange }) {
     onOpenChange(!open)
   }, { allowInInputs: true })
 
+  useBackClose(open, () => onOpenChange(false))
+
   useEffect(() => {
-    if (open) {
-      setQuery('')
-      setActive(0)
-      window.setTimeout(() => inputRef.current?.focus(), 40)
+    if (!open) return undefined
+    setQuery('')
+    setActive(0)
+    const timer = window.setTimeout(() => inputRef.current?.focus(), 50)
+    document.addEventListener('keydown', onPaletteKey)
+    lockScroll()
+    return () => {
+      window.clearTimeout(timer)
+      document.removeEventListener('keydown', onPaletteKey)
+      unlockScroll()
     }
   }, [open])
+
+  const onPaletteKey = (event) => {
+    if (event.key === 'Escape') onOpenChange(false)
+  }
 
   const commands = useMemo(() => {
     if (!user) {
@@ -212,11 +227,13 @@ export default function CommandPalette({ open, onOpenChange }) {
     if (event.key === 'Escape') onOpenChange(false)
   }
 
-  return (
+  if (typeof document === 'undefined') return null
+
+  return createPortal(
     <AnimatePresence>
       {open && (
         <motion.div
-          className="fixed inset-0 z-[95] flex items-start justify-center p-4 pt-[12vh] sm:pt-[16vh]"
+          className="fixed inset-0 z-[95] flex items-end justify-center sm:items-start sm:p-4 sm:pt-[12vh]"
           initial={reduce ? false : { opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={reduce ? undefined : { opacity: 0 }}
@@ -226,37 +243,49 @@ export default function CommandPalette({ open, onOpenChange }) {
             role="dialog"
             aria-modal="true"
             aria-label="Command palette"
-            initial={reduce ? false : { opacity: 0, y: -14, scale: 0.98 }}
+            initial={reduce ? false : { opacity: 0, y: 22, scale: 0.99 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={reduce ? undefined : { opacity: 0, y: -8, scale: 0.985 }}
-            transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-            className="glass-strong relative z-10 w-full max-w-xl overflow-hidden rounded-3xl shadow-2xl"
+            exit={reduce ? undefined : { opacity: 0, y: 16, scale: 0.99 }}
+            transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+            className="glass-strong relative z-10 flex max-h-[90vh] max-h-[90dvh] w-full max-w-none flex-col overflow-hidden rounded-t-3xl pb-[env(safe-area-inset-bottom)] shadow-2xl sm:max-h-[min(72vh,580px)] sm:max-w-xl sm:rounded-3xl sm:pb-0"
             onKeyDown={onKeyDown}
           >
-            <div className="flex items-center gap-3 border-b border-[var(--glass-border)] px-4 py-3.5">
+            <div aria-hidden className="mx-auto mt-2.5 h-1.5 w-11 shrink-0 rounded-full bg-white/20 sm:hidden" />
+            <div className="flex shrink-0 items-center gap-2 border-b border-[var(--glass-border)] px-3 py-2.5 sm:gap-3 sm:px-4 sm:py-3.5">
               <Search className="h-4 w-4 shrink-0 text-ink-muted" aria-hidden />
               <input
                 ref={inputRef}
                 value={query}
                 onChange={event => setQuery(event.target.value)}
                 placeholder="Search features, pages, actions…"
-                className="min-w-0 flex-1 bg-transparent text-sm text-ink outline-none placeholder:text-ink-muted"
+                className="min-h-11 min-w-0 flex-1 bg-transparent py-2 text-base text-ink outline-none placeholder:text-ink-muted"
                 aria-label="Search commands"
                 role="combobox"
                 aria-expanded="true"
                 aria-controls="command-list"
+                aria-autocomplete="list"
                 aria-activedescendant={flat[active] ? `command-${flat[active].id}` : undefined}
+                enterKeyHint="go"
+                autoComplete="off"
               />
-              <Kbd>esc</Kbd>
+              <Kbd className="keyboard-only hidden sm:inline-flex">esc</Kbd>
+              <button
+                type="button"
+                onClick={() => onOpenChange(false)}
+                className="btn-icon h-11 w-11 shrink-0 sm:hidden"
+                aria-label="Close command palette"
+              >
+                <X className="h-4 w-4" />
+              </button>
             </div>
 
-            <div ref={listRef} id="command-list" role="listbox" className="max-h-[min(56vh,420px)] overflow-y-auto p-2">
+            <div ref={listRef} id="command-list" role="listbox" className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-2">
               {flat.length === 0 && (
                 <p className="px-3 py-10 text-center text-sm text-ink-muted">No commands match “{query}”.</p>
               )}
               {groups.map(([group, items]) => (
                 <div key={group} className="mb-1">
-                  <p className="px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-ink-muted">{group}</p>
+                  <p className="px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-ink-muted">{group}</p>
                   {items.map(command => {
                     const index = flat.indexOf(command)
                     const Icon = command.icon
@@ -271,17 +300,17 @@ export default function CommandPalette({ open, onOpenChange }) {
                         onMouseEnter={() => setActive(index)}
                         onClick={() => run(command)}
                         className={cx(
-                          'flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm transition',
+                          'flex min-h-12 w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm transition',
                           command.disabled && 'opacity-55',
                           index === active ? 'bg-violet-400/12 text-ink' : 'text-ink-muted hover:bg-white/[0.05] hover:text-ink',
                         )}
                       >
-                        <span className={cx('flex h-8 w-8 items-center justify-center rounded-lg border', index === active ? 'border-violet-400/40 bg-violet-400/15 text-violet-200' : 'border-white/10 bg-white/[0.04]')}>
+                        <span className={cx('flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border', index === active ? 'border-violet-400/40 bg-violet-400/15 text-violet-200' : 'border-white/10 bg-white/[0.04]')}>
                           <Icon className="h-4 w-4" aria-hidden />
                         </span>
-                        <span className="flex-1">{command.label}</span>
-                        {command.disabled && <span className="text-[10px] font-bold uppercase tracking-[0.08em] text-ink-muted">Coming soon</span>}
-                        {index === active && !command.disabled && <ArrowRight className="h-3.5 w-3.5 text-violet-300" aria-hidden />}
+                        <span className="min-w-0 flex-1 break-words">{command.label}</span>
+                        {command.disabled && <span className="shrink-0 text-[10px] font-bold uppercase tracking-[0.08em] text-ink-muted">Coming soon</span>}
+                        {index === active && !command.disabled && <ArrowRight className="h-3.5 w-3.5 shrink-0 text-violet-300" aria-hidden />}
                       </button>
                     )
                   })}
@@ -289,9 +318,9 @@ export default function CommandPalette({ open, onOpenChange }) {
               ))}
             </div>
 
-            <div className="flex items-center justify-between gap-3 border-t border-[var(--glass-border)] px-4 py-2.5 text-[10px] text-ink-muted">
-              <span className="flex items-center gap-2"><Command className="h-3 w-3" /> MockAI command palette</span>
-              <span className="flex items-center gap-2">
+            <div className="flex shrink-0 items-center justify-between gap-3 border-t border-[var(--glass-border)] px-4 py-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] text-[11px] text-ink-muted">
+              <span className="flex min-w-0 items-center gap-2"><Command className="h-3 w-3 shrink-0" /> <span className="truncate">MockAI command palette</span></span>
+              <span className="keyboard-only hidden items-center gap-2 sm:flex">
                 <span className="flex items-center gap-1"><Kbd>↑</Kbd><Kbd>↓</Kbd> move</span>
                 <span className="flex items-center gap-1"><Kbd>↵</Kbd> open</span>
               </span>
@@ -299,6 +328,7 @@ export default function CommandPalette({ open, onOpenChange }) {
           </motion.div>
         </motion.div>
       )}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body,
   )
 }

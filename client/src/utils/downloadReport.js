@@ -1,5 +1,3 @@
-import { jsPDF } from 'jspdf'
-
 const PAGE_WIDTH = 210
 const PAGE_HEIGHT = 297
 const MARGIN = 16
@@ -43,7 +41,7 @@ const formatTime = (seconds) => {
  * Build a branded, vector PDF report entirely in the browser. Keeping this on
  * the client means no extra server renderer and the report downloads instantly.
  */
-export const downloadReport = ({
+export const downloadReport = async ({
   session = {},
   results = {},
   questions = [],
@@ -52,6 +50,8 @@ export const downloadReport = ({
   skillProofs = [],
   user = null,
 }) => {
+  // Load jsPDF on demand so the main bundle stays light until a report is requested.
+  const { jsPDF } = await import('jspdf')
   const doc = new jsPDF({ unit: 'mm', format: 'a4', compress: true })
   let y = 0
 

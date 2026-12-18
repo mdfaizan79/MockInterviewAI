@@ -127,7 +127,7 @@ export default function GuestDashboard() {
   }, [])
 
   return (
-    <div className="min-h-screen">
+    <div className="min-h-dvh">
       <GuestHeader onLogin={openLogin} onFeature={openFeature} />
 
       <main>

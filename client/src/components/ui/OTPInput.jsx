@@ -86,11 +86,11 @@ export default function OTPInput({
   }
 
   return (
-    <div>
+    <div className="w-full min-w-0">
       <div
         role="group"
         aria-label={label}
-        className={cx('flex items-center gap-2 sm:gap-2.5', error && 'animate-shake')}
+        className={cx('flex w-full min-w-0 items-center justify-between gap-1.5 xs:gap-2 sm:gap-2.5', error && 'animate-shake')}
         onPaste={handlePaste}
       >
         {digits.map((digit, index) => (
@@ -102,13 +102,16 @@ export default function OTPInput({
             onKeyDown={event => handleKeyDown(index, event)}
             onFocus={event => event.target.select()}
             disabled={disabled}
+            type="tel"
             inputMode="numeric"
+            pattern="[0-9]*"
+            enterKeyHint={index === length - 1 ? 'done' : 'next'}
             autoComplete={index === 0 ? 'one-time-code' : 'off'}
             aria-label={`Digit ${index + 1} of ${length}`}
             aria-invalid={error || undefined}
             maxLength={1}
             className={cx(
-              'h-14 w-full min-w-0 rounded-2xl border bg-white/[0.04] text-center font-mono text-2xl font-semibold text-ink outline-none transition',
+              'h-14 min-h-14 w-0 min-w-0 flex-1 basis-0 rounded-xl border bg-white/[0.04] px-0 text-center font-mono text-2xl font-semibold text-ink outline-none transition sm:rounded-2xl',
               'border-[var(--glass-border)] focus:border-[rgba(124,92,255,.75)] focus:bg-[rgba(124,92,255,.08)] focus:ring-2 focus:ring-[rgba(124,92,255,.28)]',
               'disabled:opacity-50',
               digit && 'border-[rgba(124,92,255,.45)] bg-[rgba(124,92,255,.08)]',

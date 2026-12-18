@@ -137,9 +137,9 @@ export default function Login() {
   const expiryProgress = meta ? Math.max(0, Math.min(100, (expiresIn / (Number(meta.expiresIn) || 300)) * 100)) : 0
 
   return (
-    <div className="min-h-screen">
+    <div className="min-h-dvh">
       <AppHeader minimal />
-      <main className="page-shell grid min-h-[calc(100vh-6rem)] items-center gap-10 py-10 lg:grid-cols-[1.05fr_.95fr]">
+      <main className="page-shell grid min-h-[calc(100dvh-6rem)] items-center gap-10 py-10 lg:grid-cols-[1.05fr_.95fr]">
         <AuthAside />
         <motion.div
           initial={reduce ? false : { opacity: 0, y: 24 }}
@@ -147,7 +147,7 @@ export default function Login() {
           transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
           className="mx-auto w-full max-w-md"
         >
-          <div className="glass-strong relative overflow-hidden rounded-3xl p-6 sm:p-8">
+          <div className="glass-strong relative overflow-hidden rounded-2xl p-4 xs:p-5 sm:rounded-3xl sm:p-8">
             <div className="pointer-events-none absolute -right-20 -top-24 h-52 w-52 rounded-full bg-violet-500/20 blur-3xl" />
             <AnimatePresence mode="wait">
               {step === 'identifier' ? (
@@ -163,7 +163,7 @@ export default function Login() {
                     <KeyRound className="h-6 w-6" aria-hidden />
                   </div>
                   <div>
-                    <h1 className="font-display text-2xl font-bold tracking-tight">Welcome to MockAI</h1>
+                    <h1 className="break-words-safe font-display text-xl xs:text-2xl font-bold tracking-tight">Welcome to MockAI</h1>
                     <p className="mt-1.5 text-sm text-ink-muted">We will send a 6-digit code. No password needed.</p>
                   </div>
 
@@ -187,18 +187,22 @@ export default function Login() {
                       onChange={event => handleIdentifierChange(event.target.value)}
                       placeholder="you@example.com"
                       autoComplete="email"
+                      inputMode="email"
+                      enterKeyHint="send"
+                      autoCapitalize="none"
+                      spellCheck={false}
                       leftIcon={Mail}
                       required
                     />
                   ) : (
                     <div>
                       <label htmlFor="mobile" className="mb-1.5 block text-sm font-semibold text-ink">Mobile number</label>
-                      <div className="flex gap-2">
+                      <div className="flex min-w-0 flex-col gap-2 xs:flex-row">
                         <Select
                           aria-label="Country code"
                           value={country}
                           onChange={event => setCountry(event.target.value)}
-                          className="w-[7.5rem]"
+                          className="w-full xs:w-[9.5rem] xs:shrink-0"
                           options={COUNTRY_CODES.map(item => ({ value: item.code, label: `${item.country} ${item.code}` }))}
                         />
                         <input
@@ -207,9 +211,11 @@ export default function Login() {
                           value={identifier}
                           onChange={event => handleIdentifierChange(event.target.value)}
                           placeholder="98765 43210"
+                          type="tel"
                           inputMode="tel"
-                          autoComplete="tel"
-                          className="input flex-1"
+                          enterKeyHint="send"
+                          autoComplete="tel-national"
+                          className="input min-w-0 flex-1"
                         />
                       </div>
                       <p className="mt-1.5 flex items-center gap-1.5 text-xs text-ink-muted"><ShieldCheck className="h-3.5 w-3.5" /> Country code is included automatically.</p>
@@ -223,13 +229,14 @@ export default function Login() {
                     onChange={event => { setName(event.target.value); setError('') }}
                     placeholder="What should we call you?"
                     autoComplete="name"
+                    enterKeyHint="send"
                     maxLength={80}
                     leftIcon={User}
                   />
 
                   {error && (
                     <div role="alert" className="flex items-start gap-2.5 rounded-xl border border-rose-400/30 bg-rose-400/[0.08] px-3 py-2.5 text-xs text-rose-200">
-                      <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden /> {error}
+                      <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden /> <span className="min-w-0 break-words-safe">{error}</span>
                     </div>
                   )}
 
@@ -250,13 +257,13 @@ export default function Login() {
                   <button
                     type="button"
                     onClick={resetIdentifier}
-                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-ink-muted transition hover:text-ink"
+                    className="inline-flex min-h-11 items-center gap-1.5 rounded-xl px-1 text-xs font-semibold text-ink-muted transition hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--violet)]"
                   >
-                    <ArrowLeft className="h-3.5 w-3.5" /> Change {meta?.channel === 'sms' ? 'number' : 'email'}
+                    <ArrowLeft className="h-3.5 w-3.5 shrink-0" aria-hidden /> Change {meta?.channel === 'sms' ? 'number' : 'email'}
                   </button>
 
-                  <div className="flex items-center justify-between gap-4">
-                    <div className={`flex h-12 w-12 items-center justify-center rounded-2xl border transition-colors ${verified ? 'border-lime-400/40 bg-lime-400/15 text-lime-300' : 'border-cyan-400/30 bg-cyan-400/10 text-cyan-300'}`}>
+                  <div className="flex flex-wrap items-center justify-between gap-4">
+                    <div className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border transition-colors ${verified ? 'border-lime-400/40 bg-lime-400/15 text-lime-300' : 'border-cyan-400/30 bg-cyan-400/10 text-cyan-300'}`}>
                       <AnimatePresence mode="wait">
                         {verified
                           ? <motion.span key="check" initial={{ scale: 0.4, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}><Check className="h-6 w-6" /></motion.span>
@@ -275,10 +282,10 @@ export default function Login() {
                   </div>
 
                   <div>
-                    <h1 className="font-display text-2xl font-bold tracking-tight">
+                    <h1 className="break-words-safe font-display text-xl xs:text-2xl font-bold tracking-tight">
                       Check your {meta?.channel === 'sms' ? 'messages' : 'inbox'}
                     </h1>
-                    <p className="mt-1.5 text-sm text-ink-muted">
+                    <p className="mt-1.5 break-words-safe text-sm text-ink-muted">
                       We sent a 6-digit code to <strong className="font-semibold text-ink">{meta?.masked || composed}</strong>.
                     </p>
                   </div>
@@ -296,7 +303,7 @@ export default function Login() {
 
                   {error && (
                     <div role="alert" className="flex items-start gap-2.5 rounded-xl border border-rose-400/30 bg-rose-400/[0.08] px-3 py-2.5 text-xs text-rose-200">
-                      <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden /> {error}
+                      <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden /> <span className="min-w-0 break-words-safe">{error}</span>
                     </div>
                   )}
 
@@ -304,13 +311,13 @@ export default function Login() {
                     {verified ? 'Verified' : busy ? 'Verifying…' : 'Verify & continue'}
                   </Button>
 
-                  <div className="flex items-center justify-between gap-3 text-xs">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                     <span className="text-ink-muted">Didn&apos;t get it?</span>
                     <button
                       type="button"
                       onClick={handleRequest}
                       disabled={busy || resendIn > 0}
-                      className="font-semibold text-violet-300 transition hover:text-violet-200 disabled:cursor-not-allowed disabled:text-ink-muted"
+                      className="inline-flex min-h-11 items-center rounded-xl px-2 font-semibold text-violet-300 transition hover:text-violet-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--violet)] disabled:cursor-not-allowed disabled:text-ink-muted"
                     >
                       {resendIn > 0 ? `Resend in ${resendIn}s` : 'Resend code'}
                     </button>
@@ -321,7 +328,7 @@ export default function Login() {
           </div>
 
           <p className="mt-5 text-center text-[11px] leading-relaxed text-ink-muted">
-            By continuing you agree to the demo terms. Codes expire after 5 minutes. <Link to="/" className="underline underline-offset-2 hover:text-ink">Back to home</Link>
+            By continuing you agree to the demo terms. Codes expire after 5 minutes. <Link to="/" className="inline-flex min-h-11 items-center rounded-xl px-2 underline underline-offset-2 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--violet)]">Back to home</Link>
           </p>
         </motion.div>
       </main>

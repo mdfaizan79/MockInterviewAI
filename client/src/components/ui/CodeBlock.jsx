@@ -13,11 +13,11 @@ const KEYWORD_LIST = [
 
 const TOKEN_PATTERN = new RegExp(
   [
-    '(\\/\\/[^\\n]*|#[^\\n]*|\\/\\*[\\s\\S]*?\\*\\/)', // comment
-    '("(?:[^"\\\\]|\\\\.)*"|\'(?:[^\'\\\\]|\\\\.)*\'|`(?:[^`\\\\]|\\\\.)*`)', // string
-    '(\\b\\d+(?:\\.\\d+)?\\b)', // number
-    `(\\b(?:${KEYWORD_LIST.map(word => word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})\\b)`, // keyword
-    '(\\b[A-Za-z_$][\\w$]*(?=\\s*\\())', // function call
+    '(\\/\\/[^\\n]*|#[^\\n]*|\\/\\*[\\s\\S]*?\\*\\/)',
+    '("(?:[^"\\\\]|\\\\.)*"|\'(?:[^\'\\\\]|\\\\.)*\'|`(?:[^`\\\\]|\\\\.)*`)',
+    '(\\b\\d+(?:\\.\\d+)?\\b)',
+    `(\\b(?:${KEYWORD_LIST.map(word => word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})\\b)`,
+    '(\\b[A-Za-z_$][\\w$]*(?=\\s*\\())',
   ].join('|'),
   'g',
 )
@@ -64,31 +64,34 @@ export default function CodeBlock({
   }
 
   return (
-    <div className={cx('group relative overflow-hidden rounded-2xl border border-white/10 bg-[#070b14]', className)}>
-      <div className="flex items-center justify-between gap-3 border-b border-white/[0.07] px-3.5 py-2">
-        <span className="flex items-center gap-1.5">
-          <span className="h-2.5 w-2.5 rounded-full bg-rose-400/70" />
-          <span className="h-2.5 w-2.5 rounded-full bg-amber-400/70" />
-          <span className="h-2.5 w-2.5 rounded-full bg-lime-400/70" />
-          {filename && <span className="ml-2 font-mono text-[11px] text-slate-400">{filename}</span>}
+    <div className={cx('group relative min-w-0 max-w-full overflow-hidden rounded-2xl border border-white/10 bg-[#070b14]', className)}>
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.07] px-3 py-1.5 sm:px-3.5">
+        <span className="flex min-w-0 items-center gap-1.5">
+          <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-rose-400/70" />
+          <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-amber-400/70" />
+          <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-lime-400/70" />
+          {filename && <span className="ml-1 min-w-0 truncate font-mono text-xs text-slate-400 sm:ml-2">{filename}</span>}
         </span>
-        <span className="flex items-center gap-2">
-          <span className="font-mono text-[10px] uppercase tracking-widest text-slate-500">{language}</span>
+        <span className="flex shrink-0 items-center gap-2">
+          <span className="font-mono text-[11px] uppercase tracking-widest text-slate-500">{language}</span>
           {showCopy && (
             <button
               type="button"
               onClick={copy}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.04] px-2 py-1 text-[10px] font-semibold text-slate-300 transition hover:bg-white/[0.09] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400"
+              className="inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.04] px-3 text-xs font-semibold text-slate-300 transition hover:bg-white/[0.09] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400"
               aria-label={copied ? 'Copied' : 'Copy code'}
             >
-              {copied ? <Check className="h-3 w-3 text-lime-400" /> : <Copy className="h-3 w-3" />}
+              {copied ? <Check className="h-3.5 w-3.5 text-lime-400" /> : <Copy className="h-3.5 w-3.5" />}
               {copied ? 'Copied' : 'Copy'}
             </button>
           )}
         </span>
       </div>
-      <pre className="overflow-x-auto p-4 font-mono text-[13px] leading-6 text-slate-200" style={{ maxHeight }}>
-        <code>{tokens}</code>
+      <pre
+        className="max-w-full overflow-x-auto overscroll-x-contain p-3.5 font-mono text-[13px] leading-6 text-slate-200 sm:p-4 sm:text-sm"
+        style={{ maxHeight }}
+      >
+        <code className="whitespace-pre">{tokens}</code>
       </pre>
     </div>
   )

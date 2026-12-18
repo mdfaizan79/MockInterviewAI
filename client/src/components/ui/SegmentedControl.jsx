@@ -19,7 +19,7 @@ export default function SegmentedControl({
       role="radiogroup"
       aria-label={label}
       className={cx(
-        'inline-flex w-full items-center gap-1 rounded-2xl border border-[var(--glass-border)] bg-white/[0.03] p-1',
+        'flex w-full min-w-0 flex-wrap items-center gap-1 rounded-2xl border border-[var(--glass-border)] bg-white/[0.03] p-1',
         className,
       )}
     >
@@ -34,8 +34,8 @@ export default function SegmentedControl({
             aria-checked={selected}
             onClick={() => onChange?.(option.id)}
             className={cx(
-              'relative flex flex-1 items-center justify-center gap-2 rounded-xl font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--violet)]',
-              size === 'sm' ? 'px-3 py-1.5 text-xs' : 'px-4 py-2.5 text-sm',
+              'relative flex min-h-11 min-w-0 flex-1 basis-[7rem] items-center justify-center gap-2 rounded-xl px-2.5 py-2 font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--violet)] sm:basis-auto sm:px-4',
+              size === 'sm' ? 'text-xs sm:py-1.5' : 'text-sm sm:py-2.5',
               selected ? 'text-white' : 'text-ink-muted hover:text-ink',
             )}
           >
@@ -47,9 +47,9 @@ export default function SegmentedControl({
                 aria-hidden
               />
             )}
-            <span className="relative z-10 inline-flex items-center gap-2 whitespace-nowrap">
-              {Icon && <Icon className="h-4 w-4" aria-hidden />}
-              {option.label}
+            <span className="relative z-10 inline-flex min-w-0 items-center justify-center gap-1.5 text-center">
+              {Icon && <Icon className="h-4 w-4 shrink-0" aria-hidden />}
+              <span className="min-w-0 break-words">{option.label}</span>
             </span>
           </button>
         )

@@ -6,17 +6,31 @@ const isEditable = (target) => {
   return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || target.isContentEditable
 }
 
+const hasKeyboard = () => {
+  if (typeof window === 'undefined') return false
+  const fine = window.matchMedia?.('(any-pointer: fine)').matches
+  const hover = window.matchMedia?.('(hover: hover)').matches
+  return Boolean(fine || hover)
+}
+
 /**
  * Keyboard shortcut registry.
  * Bindings are strings like "mod+k", "shift+?", "1" or arrays of strings.
  * Shortcuts do not fire while the user is typing unless allowInInputs is set.
+ * Automatically disabled on touch-only devices without a fine pointer.
  */
-export function useHotkeys(bindings, handler, { enabled = true, allowInInputs = false, event: eventName = 'keydown' } = {}) {
+export function useHotkeys(bindings, handler, {
+  enabled = true,
+  allowInInputs = false,
+  event: eventName = 'keydown',
+  requireKeyboard = true,
+} = {}) {
   const handlerRef = useRef(handler)
   handlerRef.current = handler
 
   useEffect(() => {
     if (!enabled || typeof window === 'undefined') return undefined
+    if (requireKeyboard && !hasKeyboard()) return undefined
 
     const onKey = (event) => {
       if (!allowInInputs && isEditable(event.target)) return
@@ -40,7 +54,7 @@ export function useHotkeys(bindings, handler, { enabled = true, allowInInputs = 
 
     window.addEventListener(eventName, onKey)
     return () => window.removeEventListener(eventName, onKey)
-  }, [bindings, enabled, allowInInputs, eventName])
+  }, [bindings, enabled, allowInInputs, eventName, requireKeyboard])
 }
 
 export default useHotkeys

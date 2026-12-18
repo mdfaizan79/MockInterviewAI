@@ -1,0 +1,132 @@
+PASS  guest title is Feature Guide
+PASS  guest starts in dark theme — dark
+PASS  guest has exactly one H1
+PASS  guest H1 is exact headline
+PASS  guest hero subtext is one sentence/line — Pick a round, practise realistic questions built from your own resume, and get clear feedback on what to fix next.
+PASS  guest trust badges exact and ordered
+PASS  guest hero buttons
+PASS  guest sections render in required order — guest-hero-title → feature-finder-title → feature-guide → how-it-works → compare → sample-report → sample-dashboard → safety → faq → final-cta-title
+PASS  guest footer renders after final CTA
+PASS  guest grid shows all eight hub cards in config order
+PASS  every card has description, best-for, duration, AI hint, detail and start controls
+PASS  Live Coding card is marked Coming soon and start is disabled — Coming soonLive Coding RoundA code-editor round in JavaScript, Python or Java with visible and hidden tests.Best for: Practising algorithms under a timer.25–40 minUses AI See how it works Log in to start
+PASS  only Live Coding is unavailable in the hub
+PASS  guest page omits forbidden copy: continue as guest
+PASS  guest page omits forbidden copy: try a sample test as guest
+PASS  guest page omits forbidden copy: sample test as guest
+PASS  guest page omits forbidden copy: continue without logging in
+PASS  guest page omits stale AI action counts and inaccurate product claims
+PASS  Technical Test card copy mentions AI use without numeric action count — NEW Technical Test A resume-based test with MCQ, true/false, fill-in, short answer and code-output questions. Best for: A realistic screening round built from your own CV. 15–25 min Uses AI See how it
+PASS  hero renders either lazy 3D canvas or static SVG fallback — {"canvas":false,"fallbackSvg":true,"webgl":false}
+PASS  header anchor How it works updates hash and scrolls below sticky header — {"hash":"#how-it-works","top":188.03125,"scrollY":1801}
+PASS  header anchor Sample report updates hash and scrolls below sticky header — {"hash":"#sample-report","top":187.875,"scrollY":5530}
+PASS  header anchor FAQ updates hash and scrolls below sticky header — {"hash":"#faq","top":188.359375,"scrollY":7942}
+PASS  keyboard opens Features mega-menu with 8 items and focuses first — {"items":8,"activeText":"Technical TestNewA resume-based test with MCQ, true/false, fill-in, short answer and code-output questions.","expanded":"true"}
+PASS  ArrowDown moves focus in mega-menu — {"activeText":"Practice My MistakesWrong, unanswered and flagged questions return on a 1, 3 and 7 day review schedule."}
+PASS  ArrowUp moves focus back in mega-menu — {"activeText":"Technical TestNewA resume-based test with MCQ, true/false, fill-in, short answer and code-output questions."}
+PASS  Escape closes mega-menu and restores trigger focus — {"menu":false,"activeLabel":"guest-features-menu"}
+PASS  clicking Features opens the mega-menu (even after pointer hover) — {"clickMenuOpen":true,"expandedAfterClick":"true"}
+PASS  mega-menu lists all 8 feature names with descriptions/status — {"menuHasAll":true,"menuStatus":["New","Beta","Coming soon"]}
+PASS  mega-menu item opens that feature guide drawer
+PASS  mega-menu item sets feature hash
+PASS  closing drawer via Escape clears feature hash — http://localhost:4173/dashboard
+PASS  guest header theme toggle switches dark → light — {"cls":"light","stored":"light","label":"Switch to dark theme"}
+PASS  guest header theme toggle switches back to dark
+PASS  finder default (Technical + 20 min) recommends AI Follow-up Interview — AI Follow-up Interview Practising depth and defending your reasoning. Highlighted below.
+PASS  finder highlights and scrolls to HR Round for Behavioral/10 — {"ring":true,"rec":true,"live":"HR RoundBetaCulture-fit, motivation and teamwork rounds. Highlighted below."}
+PASS  repeat finder click scrolls recommendation back into view — {"top":427.734375,"bottom":777.03125,"vh":1000}
+PASS  finder recommends coming-soon Live Coding without broken Start — {"live":"Live Coding RoundComing soonPractising algorithms under a timer.Highlighted below. Read the guide while this round is coming soon.","ring":true,"disabled":true}
+PASS  Behavioral filter shows HR Round and Voice Interview
+PASS  filter counter updates — FEATURE GUIDE All eight interview rounds, explained Every card below comes from the same feature config as the signed-in dashboard. Open “See how it works” for the full guide, or log in to start a rou
+PASS  search "voice" finds Voice Interview
+PASS  search empty state offers Reset filters
+PASS  Reset filters restores all 8 cards
+PASS  Reset filters clears search input
+PASS  compare table has 8 rows matching all hub features
+PASS  compare rows match config names/order — ["Technical TestNewA realistic screening round built from your own CV.","Practice My MistakesTurning repeated mistakes into remembered answers.","Job Description InterviewNewTargeting one specific job application.","Project Deep-diveBetaProjects on your resume, or ones you add, that interviewers will probe.","HR RoundBetaCulture-fit, motivation and teamwork rounds.","AI Follow-up InterviewPractising depth and defending your reasoning.","Voice InterviewBetaPractising how you sound, not only what you know.","Live Coding RoundComing soonPractising algorithms under a timer."]
+PASS  compare table shows format, time, yes/no requirements and reports — {"name":"Technical TestNewA realistic screening round built from your own CV.","cells":["test","15–25 min","Yes","Yes","No","Yes"]}
+PASS  desktop How it works uses pinned scroll track — {"trackVisible":true,"staticVisible":0,"stepButtons":1}
+PASS  clicking pinned stepper step activates Report and shows its data line — {"active":"Report5/6","cardText":"Step 5 of 605ReportSee scores by skill, Resume Proof labels, missing details, explanations and what to study next.Data lineScores and answers appear only after you submit","aria":"step"}
+PASS  How it works data line limits server-saved progress to Follow-up and Voice — step 4 of 6 04 interview answer one question at a time. some rounds add follow-ups, voice answers or project deep-dive questions. data line follow-up and voice progress is saved on the server · timed tests autosave on this device and auto-submit at 0:00
+PASS  sample report lazy-loads radar chart
+PASS  Resume Proof tooltip opens on keyboard focus with accuracy disclaimer — Resume Proof estimates how strongly your resume and answers support each selected skill. It is a preparation signal, not an official ATS score or hiring prediction.
+PASS  Resume Proof tooltip closes on blur
+PASS  sample report is clearly labelled sample data
+PASS  sample report uses product Resume Proof labels and 15-question sample — Sample scores out of 100 · static demoFrontendBackendDatabaseDevOpsAI/MLCore CSResume ProofLabels show how strongly your resume and answers support each selected skill. This is a preparation signal, not an official ATS score.Sample dataReact & frontendProvenSample strength88%SQL & databasesShakySample strength64%Docker & deploymentNot ShownSample strength38%
+PASS  locked dashboard preview shows hard-coded demo and login prompt — SIGNED-IN PREVIEW Your dashboard keeps the plan in one place Once you sign in, your dashboard tracks scores, weak skills, due reviews and recent interviews. Here is a locked sample preview. SAMPLE PREVIEW Interviews done 12 Average score 78% Day streak 4 Time 
+PASS  locked dashboard preview contains no user email/name
+PASS  trust notes cover privacy, no audio stored, fair use, no guarantees
+PASS  trust notes disclose Gemini fallback transcription and scoped quota — safety & fair use privacy, safety and fair use clear boundaries before you share a resume: what is stored, what is processed, and what the scores do and do not mean. privacy your data stays yours your resume, answers, reports and profile are tied to your account and scoped to you. this public guide is static and loads no personal data. you can delete your saved resume or your account from profile; deleting your account removes your saved data. audio no audio stored voice interview audio is proce
+PASS  FAQ has 9 accordion buttons
+PASS  FAQ starts closed
+PASS  FAQ opens with Enter and exposes labelled region — {"expanded":"true","panelVisible":true,"panelText":"Yes. Creating an account and reading the public feature guide are free, and no credit card is required. A daily AI quota applies to AI Follow-up Interview and Voice transcription requests; other rounds have their own request limits."}
+PASS  FAQ closes with Space and hides region
+PASS  final CTA includes Read/guide free and sign-in boundary
+PASS  final CTA Get started free opens generic login modal
+PASS  generic login modal closes with Escape
+PASS  guest palette lists 8 hub feature command options
+PASS  guest palette feature options map to the same config names — ["command-feature-technical-test","command-feature-practice-mistakes","command-feature-jd-interview","command-feature-project-deepdive","command-feature-hr-round","command-feature-ai-followup","command-feature-voice-interview","command-feature-live-coding"]
+PASS  guest palette marks Live Coding disabled/Coming soon — {"id":"command-feature-live-coding","text":"Live Coding Round (coming soon)Coming soon","disabled":"true"}
+PASS  guest palette uses guest guide/account groups, not signed-in dashboard nav — ["Guide","Feature guide","Preferences","Account"]
+PASS  guest palette search filters to HR Round — ["HR Round"]
+PASS  guest palette Enter opens HR Round guide
+PASS  Meta+K opens guest command palette
+PASS  guest session made only GET /api/auth/me (zero dashboard/AI/user-data requests) — ["GET /api/auth/me"]
+PASS  guest session produced zero console errors — []
+PASS  guest session produced zero uncaught page errors — []
+PASS  deep link /dashboard#feature-hr-round opens HR Round drawer
+PASS  guide drawer has all required ordered sections — ["What it is","Who it is for and when to use it","How it works","What you will see in your report","Rules and limits","Tips for best results","Mini preview","Privacy and requirements","Common questions"]
+PASS  HR guide has 4–5 process steps — 5
+PASS  drawer footer has login-to-start, Previous and Next controls — ["","Situation","Task","Action","Result","Log in to start HR Round","Previous feature","Next feature"]
+PASS  middle feature (HR Round) has both Previous and Next enabled
+PASS  drawer takes focus when opened
+PASS  Tab focus trap keeps focus inside guide drawer
+PASS  Shift+Tab focus trap keeps focus inside guide drawer
+PASS  Next feature advances HR Round → AI Follow-up Interview
+PASS  Next feature updates hash
+PASS  Previous feature returns AI Follow-up → HR Round
+PASS  Previous feature restores hash
+PASS  deep-linked drawer closes with Escape
+PASS  deep-linked drawer close clears hash
+PASS  body scroll lock released after drawer close
+PASS  keyboard Enter on See how it works opens guide
+PASS  closing drawer restores focus to card trigger — {"text":"See how it works","inCard":true}
+PASS  first feature boundary disables Previous and enables Next
+PASS  Live Coding guide is readable while marked Coming soon
+PASS  Live Coding guide Start/Log in CTA is disabled, not a broken link — [{"text":"","disabled":false},{"text":"Run visible tests","disabled":false},{"text":"Coding sandbox is not connected yet.","disabled":true},{"text":"Previous feature","disabled":false},{"text":"Next feature","disabled":true}]
+PASS  Live Coding guide has no enabled navigation to /live-coding
+PASS  last feature has Next disabled and Previous enabled
+PASS  Live Coding mini preview runs static visible tests only — Visible test 1 · passed Visible test 2 · failed
+PASS  root /#feature-hr-round redirects to /dashboard
+PASS  root deep link opens matching HR Round guide
+PASS  root deep link hash cleared after close
+PASS  logged-out /hr-round is redirected to login without leaking the round — http://localhost:4173/login
+PASS  /login has no guest CTA copy
+PASS  drawer/deep-link session made no dashboard or AI API requests — ["GET /api/auth/me","GET /api/auth/me","GET /api/auth/me"]
+PASS  drawer/deep-link session produced zero console errors — []
+PASS  drawer/deep-link session produced zero uncaught page errors — []
+PASS  HR Round Start opens modal titled "Log in to start HR Round"
+PASS  HR login modal contains no guest bypass CTA
+PASS  login modal describes OTP sign-in boundary
+PASS  request OTP API responds successfully — 200
+PASS  verify OTP API responds successfully — 200
+PASS  HR Round login returns to clicked feature route
+PASS  HR Round login navigation happened without full reload
+PASS  HR Round login modal closed and guest hero absent — {"marker":"keep-hr-round","path":"/hr-round","guestHero":false,"modal":false,"h1":["HR Round"],"bodyStart":"Skip to content MockAI INTERVIEW STUDIO Dashboard Interviews Practice History Profile Search ⌘ K 50 of 50 AI actions left today 1 🧑‍💻 QA HR interview practice HR Round Practice common HR answers, ge"}
+PASS  HR Round page renders its own content — Skip to content MockAI INTERVIEW STUDIO Dashboard Interviews Practice History Profile Search ⌘ K 50 of 50 AI actions left today 1 🧑‍💻 QA HR interview practice HR Round Practice common HR answers, ge
+PASS  hero Get started free opens generic login modal
+PASS  generic login OTP verifies — 200
+PASS  generic login stays on /dashboard
+PASS  generic login happens without full reload
+PASS  generic login mounts signed-in Dashboard (not guest guide) — Skip to content MockAI INTERVIEW STUDIO Dashboard Interviews Practice History Profile Search ⌘ K 50 of 50 AI actions left today 1 ⚡ QA Pull to refresh Dashboard 2026-12-18 IST Updated just now Refresh YOUR STUDIO START A STREAK TODAY Still 
+PASS  signed-in Dashboard applies its own title
+PASS  Dashboard loads /api/dashboard after sign-in — ["GET /api/auth/me","POST /api/auth/request-otp","POST /api/auth/verify-otp","GET /api/dashboard"]
+PASS  WebGL-off renders hero static fallback without crashing — {"canvas":false,"svg":true,"pathsOrCircles":45,"h1":true}
+PASS  WebGL-off session has zero page errors — []
+PASS  reduced-motion hero uses static fallback, not 3D canvas — {"canvas":false,"svg":true}
+PASS  reduced-motion How it works shows complete static 6-step grid — {"pinnedDisplay":null,"staticCards":6,"headings":["01Upload","02Analyze","03Configure","04Interview","05Report","06Practice"]}
+PASS  reduced-motion guide drawer opens
+PASS  reduced-motion guide drawer closes instantly
+PASS  reduced-motion session has zero console/page errors
+
+SUMMARY 130/130 passed, 0 failed

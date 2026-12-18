@@ -79,6 +79,7 @@ export default function ResumeDropzone({ onParsed, className = '' }) {
         tabIndex={0}
         aria-label="Upload your resume"
         aria-busy={uploading}
+        aria-disabled={uploading}
         onClick={() => !uploading && inputRef.current?.click()}
         onKeyDown={(event) => {
           if ((event.key === 'Enter' || event.key === ' ') && !uploading) {
@@ -90,7 +91,7 @@ export default function ResumeDropzone({ onParsed, className = '' }) {
         onDragLeave={() => setDragOver(false)}
         onDrop={onDrop}
         className={cx(
-          'group relative overflow-hidden rounded-3xl border border-dashed p-6 text-center transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--violet)] sm:p-10',
+          'group relative min-w-0 overflow-hidden rounded-3xl border border-dashed p-4 text-center transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--violet)] xs:p-6 sm:p-10',
           dragOver
             ? 'border-violet-400/70 bg-violet-400/[0.08] shadow-[0_0_60px_-24px_rgba(124,92,255,.8)]'
             : 'border-white/15 bg-white/[0.02] hover:border-violet-400/40 hover:bg-white/[0.04]',
@@ -127,8 +128,8 @@ export default function ResumeDropzone({ onParsed, className = '' }) {
               role="status"
               aria-live="polite"
             >
-              <div className="mb-5 flex items-center gap-3">
-                <span className="relative flex h-11 w-11 items-center justify-center rounded-2xl border border-cyan-400/30 bg-cyan-400/10 text-cyan-300">
+              <div className="mb-5 flex items-center gap-3 text-left">
+                <span className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-cyan-400/30 bg-cyan-400/10 text-cyan-300">
                   <ScanLine className="h-5 w-5" />
                   {!reduce && <span className="absolute inset-0 animate-ping rounded-2xl border border-cyan-400/40" />}
                 </span>
@@ -179,15 +180,15 @@ export default function ResumeDropzone({ onParsed, className = '' }) {
               <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl border border-[var(--glass-border)] bg-[linear-gradient(135deg,rgba(124,92,255,.28),rgba(34,211,238,.14))] text-violet-200 shadow-[0_18px_50px_-24px_rgba(124,92,255,.8)] transition-transform duration-300 group-hover:-translate-y-1">
                 <UploadCloud className="h-7 w-7" />
               </div>
-              <p className="font-display text-lg font-semibold text-ink">Drop your resume to begin</p>
-              <p className="mx-auto mt-1 max-w-sm text-sm text-ink-muted">
+              <p className="break-words-safe font-display text-base font-semibold text-ink xs:text-lg">Drop your resume to begin</p>
+              <p className="mx-auto mt-1 max-w-sm break-words-safe text-sm text-ink-muted">
                 PDF or DOCX, up to 5MB. We parse your experience, skills and projects locally — then craft questions around them.
               </p>
-              <span className="mt-5 inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-4 py-2.5 text-xs font-semibold text-ink transition group-hover:border-violet-400/40 group-hover:bg-violet-400/10">
-                <FileText className="h-4 w-4 text-violet-300" /> Browse files
+              <span className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-xl border border-violet-400/30 bg-violet-400/10 px-4 py-2.5 text-xs font-semibold text-ink transition group-hover:border-violet-400/50 group-hover:bg-violet-400/15">
+                <FileText className="h-4 w-4 text-violet-300" aria-hidden /> Choose file
               </span>
-              <p className="mt-4 text-[11px] font-medium uppercase tracking-[0.16em] text-ink-muted/70">
-                Drag & drop · click to browse
+              <p className="mt-3 break-words-safe text-[11px] font-medium uppercase tracking-[0.12em] text-ink-muted/70">
+                or drag & drop here
               </p>
             </motion.div>
           )}
@@ -199,9 +200,9 @@ export default function ResumeDropzone({ onParsed, className = '' }) {
           initial={reduce ? false : { opacity: 0, y: -4 }}
           animate={{ opacity: 1, y: 0 }}
           role="alert"
-          className="flex items-start gap-2 rounded-2xl border border-rose-400/25 bg-rose-400/10 px-4 py-3 text-xs font-medium text-rose-200"
+          className="flex min-w-0 items-start gap-2 break-words-safe rounded-2xl border border-rose-400/25 bg-rose-400/10 px-4 py-3 text-xs font-medium text-rose-200"
         >
-          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden /> {error}
+          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden /> <span className="min-w-0 break-words-safe">{error}</span>
         </motion.p>
       )}
     </div>

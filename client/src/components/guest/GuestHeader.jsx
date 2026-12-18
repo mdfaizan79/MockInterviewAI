@@ -7,6 +7,9 @@ import ThemeToggle from '../ui/ThemeToggle'
 import Badge from '../ui/Badge'
 import { cx } from '../ui/cx'
 import { hubFeatures, statusLabel } from '../../lib/features'
+import { useMediaQuery } from '../../hooks/useMediaQuery'
+import { useBackClose } from '../../hooks/useBackClose'
+import { lockScroll, unlockScroll } from '../../lib/scrollLock'
 
 const openPalette = () => window.dispatchEvent(new CustomEvent('mockai:palette'))
 
@@ -14,7 +17,7 @@ const badgeTone = (status) => (
   status === 'new' ? 'lime' : status === 'beta' ? 'cyan' : status === 'coming-soon' ? 'neutral' : 'violet'
 )
 
-const anchorClass = 'inline-flex min-h-10 items-center rounded-xl px-3 text-sm font-semibold text-ink-muted transition hover:bg-white/[0.05] hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--violet)]'
+const anchorClass = 'inline-flex min-h-11 items-center rounded-xl px-3 text-sm font-semibold text-ink-muted transition hover:bg-white/[0.05] hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--violet)]'
 
 const scrollToSection = (hash) => {
   if (typeof document === 'undefined') return
@@ -31,6 +34,7 @@ const scrollToSection = (hash) => {
  */
 export default function GuestHeader({ onLogin, onFeature }) {
   const reduce = useReducedMotion()
+  const fineHover = useMediaQuery('(hover: hover) and (pointer: fine)')
   const features = useMemo(() => hubFeatures(), [])
   const [featuresOpen, setFeaturesOpen] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
@@ -76,17 +80,18 @@ export default function GuestHeader({ onLogin, onFeature }) {
     return undefined
   }, [featuresOpen])
 
+  useBackClose(mobileOpen, () => setMobileOpen(false))
+
   useEffect(() => {
     if (!mobileOpen) return undefined
     const onKey = (event) => {
       if (event.key === 'Escape') setMobileOpen(false)
     }
     document.addEventListener('keydown', onKey)
-    const previous = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
+    lockScroll()
     return () => {
       document.removeEventListener('keydown', onKey)
-      document.body.style.overflow = previous
+      unlockScroll()
     }
   }, [mobileOpen])
 
@@ -146,9 +151,9 @@ export default function GuestHeader({ onLogin, onFeature }) {
 
   return (
     <>
-      <header className="sticky top-0 z-40 w-full pt-3">
+      <header className="sticky top-0 z-40 w-full pt-2 sm:pt-3">
         <div className="page-shell">
-          <div className="flex min-h-[var(--nav-height)] items-center gap-2 rounded-2xl border border-[var(--glass-border)] bg-[color:var(--glass-bg-strong)] px-3 shadow-[var(--glass-inner),0_18px_50px_-34px_rgba(0,0,0,.9)] backdrop-blur-xl sm:px-4">
+          <div className="flex min-h-[var(--nav-height)] min-w-0 items-center gap-1.5 rounded-2xl border border-[var(--glass-border)] bg-[color:var(--glass-bg-strong)] px-2.5 shadow-[var(--glass-inner),0_18px_50px_-34px_rgba(0,0,0,.9)] backdrop-blur-xl sm:gap-2 sm:px-4">
             <Link
               to="/dashboard"
               className="inline-flex min-h-11 shrink-0 items-center rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--violet)]"
@@ -161,18 +166,18 @@ export default function GuestHeader({ onLogin, onFeature }) {
               <div
                 ref={wrapRef}
                 className="relative"
-                onMouseEnter={() => {
+                onMouseEnter={fineHover ? () => {
                   if (!featuresOpen) {
                     openedByHover.current = true
                     setFeaturesOpen(true)
                   }
-                }}
-                onMouseLeave={() => {
+                } : undefined}
+                onMouseLeave={fineHover ? () => {
                   if (!wrapRef.current?.contains(document.activeElement)) {
                     openedByHover.current = false
                     setFeaturesOpen(false)
                   }
-                }}
+                } : undefined}
               >
                 <button
                   ref={triggerRef}
@@ -183,7 +188,7 @@ export default function GuestHeader({ onLogin, onFeature }) {
                   aria-expanded={featuresOpen}
                   aria-controls="guest-features-menu"
                   className={cx(
-                    'inline-flex min-h-10 items-center gap-1.5 rounded-xl px-3 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--violet)]',
+                    'inline-flex min-h-11 items-center gap-1.5 rounded-xl px-3 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--violet)]',
                     featuresOpen ? 'bg-white/[0.08] text-ink' : 'text-ink-muted hover:bg-white/[0.05] hover:text-ink',
                   )}
                 >
@@ -201,7 +206,7 @@ export default function GuestHeader({ onLogin, onFeature }) {
                       role="group"
                       aria-label="All features"
                       onKeyDown={onMenuKeyDown}
-                      className="glass-strong absolute left-1/2 top-full z-[60] mt-3 w-[min(44rem,calc(100vw-2rem))] -translate-x-1/2 rounded-3xl p-2.5 shadow-2xl"
+                      className="glass-strong absolute left-0 top-full z-[60] mt-3 max-h-[min(72dvh,34rem)] w-[min(44rem,calc(100vw-2rem))] overflow-y-auto overscroll-contain rounded-2xl p-2 shadow-2xl sm:rounded-3xl sm:p-2.5"
                     >
                       <div className="grid gap-1 sm:grid-cols-2">
                         {features.map((feature, index) => {
@@ -213,7 +218,7 @@ export default function GuestHeader({ onLogin, onFeature }) {
                               ref={node => { itemRefs.current[index] = node }}
                               type="button"
                               onClick={() => selectFeature(feature)}
-                              className="flex w-full items-start gap-3 rounded-xl px-3 py-2.5 text-left transition hover:bg-white/[0.06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--violet)]"
+                              className="flex min-h-11 w-full items-start gap-3 rounded-xl px-3 py-2.5 text-left transition hover:bg-white/[0.06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--violet)]"
                             >
                               <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-violet-400/25 bg-violet-400/10 text-violet-200">
                                 <Icon className="h-4 w-4" aria-hidden />
@@ -247,7 +252,7 @@ export default function GuestHeader({ onLogin, onFeature }) {
               <button
                 type="button"
                 onClick={openPalette}
-                className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--glass-border)] bg-white/[0.04] text-ink-muted transition hover:border-violet-400/35 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--violet)]"
+                className="inline-flex h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-xl border border-[var(--glass-border)] bg-white/[0.04] text-ink-muted transition hover:border-violet-400/35 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--violet)]"
                 aria-label="Open command palette"
                 title="Search features (⌘K)"
               >
@@ -256,14 +261,14 @@ export default function GuestHeader({ onLogin, onFeature }) {
               <button
                 type="button"
                 onClick={() => onLogin?.()}
-                className="inline-flex min-h-10 items-center gap-1.5 rounded-xl px-3 text-sm font-semibold text-ink-muted transition hover:bg-white/[0.05] hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--violet)]"
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-xl px-3 text-sm font-semibold text-ink-muted transition hover:bg-white/[0.05] hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--violet)]"
               >
                 <LogIn className="h-3.5 w-3.5" aria-hidden /> Log in
               </button>
               <button
                 type="button"
                 onClick={() => onLogin?.()}
-                className="btn-primary min-h-10 gap-1.5 rounded-xl px-4 py-2 text-xs font-bold shadow-[0_0_32px_-8px_rgba(124,92,255,.95),0_14px_34px_-12px_rgba(124,92,255,.8)]"
+                className="btn-primary min-h-11 gap-1.5 rounded-xl px-4 py-2 text-xs font-bold shadow-[0_0_32px_-8px_rgba(124,92,255,.95),0_14px_34px_-12px_rgba(124,92,255,.8)]"
               >
                 <Sparkles className="h-3.5 w-3.5" aria-hidden /> Get started free
               </button>
@@ -317,7 +322,7 @@ export default function GuestHeader({ onLogin, onFeature }) {
               animate={{ x: 0 }}
               exit={reduce ? undefined : { x: '100%' }}
               transition={{ type: 'spring', stiffness: 340, damping: 34 }}
-              className="glass-strong absolute inset-y-0 right-0 flex w-[min(90vw,22rem)] flex-col overflow-y-auto p-4 pb-[calc(1rem+env(safe-area-inset-bottom))]"
+              className="glass-strong absolute inset-y-0 right-0 flex w-[min(92vw,22rem)] flex-col overflow-y-auto overscroll-contain p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-[max(1rem,env(safe-area-inset-top))]"
             >
               <div className="flex items-center justify-between gap-3">
                 <Logo size="sm" />
