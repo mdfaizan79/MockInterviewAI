@@ -2,6 +2,7 @@ import fs from 'fs'
 import User from '../models/User.js'
 import TestSession from '../models/TestSession.js'
 import { httpError } from '../utils/httpError.js'
+import logger from '../utils/logger.js'
 import {
   getGeminiModel,
   parseJSON,
@@ -219,14 +220,15 @@ async function getResumeContext(req) {
   const file = req.file
   if (file) {
     assertValidResumeFile(file)
-    const { rawText, fileType, pageCount } = await extractTextFromUpload(file)
+    const { text: rawText, meta } = await extractTextFromUpload(file)
     const cleaned = normalizeExtractedText(rawText)
-    if (!cleaned || cleaned.length < 120) throw httpError(400, 'Could not extract enough readable text from the resume. Upload a text-based PDF/DOCX.')
+    if (!cleaned || cleaned.length < 120) throw httpError('Could not extract enough readable text from the resume. Upload a text-based PDF/DOCX.', 400)
     return {
       source: 'upload',
       fileName: file.originalname || '',
-      fileType,
-      pageCount,
+      fileType: meta?.type || 'unknown',
+      pageCount: meta?.pages || 0,
+      filePath: null,
       text: cleaned.slice(0, MAX_TEXT),
       skills: extractSkillsFromText(cleaned).slice(0, 20),
       name: req.user?.name || 'Candidate',
@@ -274,7 +276,7 @@ export const analyzeJobDescription = async (req, res) => {
     try {
       extracted = mergeExtracted(await extractJDWithGemini(jdText), jdText)
     } catch (err) {
-      console.warn('JD Gemini extraction fallback:', err.message)
+      logger.warn({ err: { message: err?.message } }, 'JD Gemini extraction fallback')
       extracted = mergeExtracted(null, jdText)
     }
     if (targetRoleInput) extracted.role = targetRoleInput
@@ -315,7 +317,7 @@ export const analyzeJobDescription = async (req, res) => {
     })
   } catch (error) {
     const status = error.status || 500
-    if (status >= 500) console.error('JD analyze error:', error)
+    if (status >= 500) logger.error({ err: { message: error?.message, name: error?.name } }, 'JD analyze failed')
     res.status(status).json({ success: false, message: error.message || 'Failed to analyze job description.' })
   } finally {
     cleanupUploadedFile(filePath)
@@ -501,7 +503,7 @@ Schema example:
     })
   } catch (error) {
     const status = error.status || 500
-    if (status >= 500) console.error('JD generate test error:', error)
+    if (status >= 500) logger.error({ err: { message: error?.message, name: error?.name } }, 'JD generate test failed')
     res.status(status).json({ success: false, message: error.message || 'Failed to generate job-targeted test.' })
   }
 }

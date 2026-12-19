@@ -2,8 +2,25 @@ import jwt from 'jsonwebtoken'
 import User from '../models/User.js'
 
 const cookieName = () => process.env.AUTH_COOKIE_NAME || 'mockai_token'
-const jwtSecret = () => process.env.JWT_SECRET || 'mockai-dev-secret-change-me'
+const jwtSecret = () => {
+  if (process.env.JWT_SECRET) return process.env.JWT_SECRET
+  if (process.env.NODE_ENV === 'production') throw new Error('JWT_SECRET is not configured')
+  return 'mockai-dev-secret-change-me'
+}
 const cookieMaxAge = () => Math.max(1, Number(process.env.AUTH_COOKIE_DAYS) || 7) * 24 * 60 * 60 * 1000
+
+const cookieOptions = () => {
+  const sameSite = String(process.env.COOKIE_SAMESITE || 'lax').trim().toLowerCase()
+  const secure = process.env.NODE_ENV === 'production' || String(process.env.COOKIE_SECURE).toLowerCase() === 'true'
+  const domain = String(process.env.COOKIE_DOMAIN || '').trim()
+  return {
+    httpOnly: true,
+    secure,
+    sameSite: ['lax', 'strict', 'none'].includes(sameSite) ? sameSite : 'lax',
+    path: '/',
+    ...(domain ? { domain } : {}),
+  }
+}
 
 export const signToken = (user) =>
   jwt.sign({ sub: String(user._id) }, jwtSecret(), {
@@ -11,24 +28,14 @@ export const signToken = (user) =>
   })
 
 export const setAuthCookie = (res, token) => {
-  const secure = process.env.NODE_ENV === 'production' || String(process.env.COOKIE_SECURE).toLowerCase() === 'true'
   res.cookie(cookieName(), token, {
-    httpOnly: true,
-    secure,
-    sameSite: process.env.COOKIE_SAMESITE || 'lax',
+    ...cookieOptions(),
     maxAge: cookieMaxAge(),
-    path: '/',
   })
 }
 
 export const clearAuthCookie = (res) => {
-  const secure = process.env.NODE_ENV === 'production' || String(process.env.COOKIE_SECURE).toLowerCase() === 'true'
-  res.clearCookie(cookieName(), {
-    httpOnly: true,
-    secure,
-    sameSite: process.env.COOKIE_SAMESITE || 'lax',
-    path: '/',
-  })
+  res.clearCookie(cookieName(), cookieOptions())
 }
 
 /**

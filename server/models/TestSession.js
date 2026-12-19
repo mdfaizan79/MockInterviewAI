@@ -89,9 +89,20 @@ const testSessionSchema = new mongoose.Schema({
     default: 'configured',
   },
   evaluationError: String,
+  // Durable evaluation job state. Status stays 'submitted' until evaluation
+  // finishes; a worker claims the job with a heartbeat so a restart or a
+  // second instance can safely resume stale work.
+  totalTimeTaken: Number,
+  evaluationAttempts: { type: Number, default: 0 },
+  evaluationStartedAt: Date,
+  evaluationHeartbeatAt: Date,
+  evaluationWorker: String,
   createdAt:   { type: Date, default: Date.now },
   submittedAt: Date,
   evaluatedAt: Date,
 })
+
+testSessionSchema.index({ user: 1, createdAt: -1 })
+testSessionSchema.index({ status: 1, evaluationHeartbeatAt: 1 })
 
 export default mongoose.model('TestSession', testSessionSchema)

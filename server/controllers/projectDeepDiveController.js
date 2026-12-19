@@ -1,5 +1,6 @@
 import { getGeminiModel, parseJSON, withTimeout } from '../utils/resumeFile.js'
 import ProjectDeepDiveReport from '../models/ProjectDeepDiveReport.js'
+import logger from '../utils/logger.js'
 
 const clean = (v, max = 2000) => String(v ?? '').replace(/\u0000/g, ' ').trim().slice(0, max)
 const asList = (v, max = 10) => Array.isArray(v) ? v.map(x => clean(x, 120)).filter(Boolean).slice(0, max) : []
@@ -101,7 +102,7 @@ ${answerContext(answers)}`
         }
       }).filter(f => f.question.length >= 10).slice(0, MAX_FOLLOW_UPS)
     } catch (e) {
-      console.warn('Follow-up generation fallback:', e.message)
+      logger.warn({ err: { message: e?.message } }, 'Follow-up generation fallback')
     }
 
     // Deterministic, answer-grounded fallback. It only quotes what the
@@ -125,7 +126,7 @@ ${answerContext(answers)}`
     res.json({ success: true, data: { followUps } })
   } catch (error) {
     const status = error.status || 500
-    if (status >= 500) console.error('Project follow-ups error:', error)
+    if (status >= 500) logger.error({ err: { message: error?.message, name: error?.name } }, 'Project follow-ups failed')
     res.status(status).json({ success: false, message: error.message || 'Could not generate follow-up questions.' })
   }
 }
@@ -262,7 +263,7 @@ Include all 6 areas in areaReports. Keep feedback practical and specific.`
       if (!report.weakPoints.length) report.weakPoints = areaReports.filter(r => r.score < 60).map(r => `${r.label}: ${r.missing[0] || r.feedback}`).slice(0, 5)
       if (!report.improvements.length) report.improvements = areaReports.filter(r => r.score < 75).map(r => r.improve).filter(Boolean).slice(0, 5)
     } catch (e) {
-      console.warn('Deep-dive AI report fallback:', e.message)
+      logger.warn({ err: { message: e?.message } }, 'Deep-dive AI report fallback')
       report = fallbackReport(project, answers)
     }
 
@@ -276,7 +277,7 @@ Include all 6 areas in areaReports. Keep feedback practical and specific.`
         report,
       })
     } catch (saveError) {
-      console.warn('Could not save project deep-dive report:', saveError.message)
+      logger.warn({ err: { message: saveError?.message } }, 'Could not save project deep-dive report')
     }
 
     res.json({
@@ -290,7 +291,7 @@ Include all 6 areas in areaReports. Keep feedback practical and specific.`
     })
   } catch (error) {
     const status = error.status || 500
-    if (status >= 500) console.error('Project deep-dive report error:', error)
+    if (status >= 500) logger.error({ err: { message: error?.message, name: error?.name } }, 'Project deep-dive report failed')
     res.status(status).json({ success: false, message: error.message || 'Could not generate deep-dive report.' })
   }
 }
@@ -303,7 +304,7 @@ export const listDeepDiveReports = async (req, res) => {
       .lean()
     res.json({ success: true, data: { reports: docs.map(serializeReport) } })
   } catch (error) {
-    console.error('Project deep-dive reports error:', error)
+    logger.error({ err: { message: error?.message, name: error?.name } }, 'Project deep-dive reports failed')
     res.status(500).json({ success: false, message: 'Could not load project deep-dive reports.' })
   }
 }

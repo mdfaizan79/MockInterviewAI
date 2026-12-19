@@ -222,16 +222,16 @@ test('a failed section returns null and flags the error while the rest renders',
   assert.deepEqual(data.meta.errors.map(error => error.section).sort(), ['practice', 'techStrength'])
 })
 
-test('the dashboard cache expires and can be invalidated per user', () => {
+test('the dashboard cache expires and can be invalidated per user', async () => {
   const now = Date.now()
-  setCachedDashboard('user-a', { value: 1 }, DASHBOARD_CACHE_TTL_MS)
-  assert.deepEqual(getCachedDashboard('user-a', now), { value: 1 })
-  assert.equal(getCachedDashboard('user-b', now), null)
-  assert.equal(getCachedDashboard('user-a', now + DASHBOARD_CACHE_TTL_MS + 1), null)
+  await setCachedDashboard('user-a', { value: 1 }, DASHBOARD_CACHE_TTL_MS)
+  assert.deepEqual(await getCachedDashboard('user-a', now), { value: 1 })
+  assert.equal(await getCachedDashboard('user-b', now), null)
+  assert.equal(await getCachedDashboard('user-a', now + DASHBOARD_CACHE_TTL_MS + 1), null)
 
-  setCachedDashboard('user-a', { value: 2 })
-  invalidateDashboardCache('user-a')
-  assert.equal(getCachedDashboard('user-a'), null)
+  await setCachedDashboard('user-a', { value: 2 })
+  await invalidateDashboardCache('user-a')
+  assert.equal(await getCachedDashboard('user-a'), null)
 })
 
 test('smart CTA priority is active interview, then due reviews, then resume, then recommendation', () => {

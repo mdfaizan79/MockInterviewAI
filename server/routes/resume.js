@@ -1,33 +1,23 @@
 import express from 'express'
 import multer from 'multer'
 import path from 'path'
-import fs from 'fs'
-import { fileURLToPath } from 'url'
 import { parseResume } from '../controllers/resumeController.js'
 import { requireAuth } from '../middleware/auth.js'
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url))
-const uploadDir = path.join(__dirname, '../uploads')
-fs.mkdirSync(uploadDir, { recursive: true })
-
-const storage = multer.diskStorage({
-  destination: uploadDir,
-  filename: (_, file, cb) => {
-    const safeName = path.basename(file.originalname).replace(/[^\w.\-]+/g, '_')
-    cb(null, `${Date.now()}-${safeName}`)
+// Keep uploads in memory: no persistent disk is needed and nothing is left
+// behind on ephemeral hosts.
+const upload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 5 * 1024 * 1024, files: 1 },
+  fileFilter: (_, file, cb) => {
+    const allowed = ['.pdf', '.docx']
+    const ext = path.extname(file.originalname || '').toLowerCase()
+    if (allowed.includes(ext)) return cb(null, true)
+    const error = new Error('Only PDF and DOCX files are supported')
+    error.status = 400
+    cb(error)
   },
 })
-
-const fileFilter = (_, file, cb) => {
-  const allowed = ['.pdf', '.docx']
-  const ext = path.extname(file.originalname).toLowerCase()
-  if (allowed.includes(ext)) return cb(null, true)
-  const error = new Error('Only PDF and DOCX files are supported')
-  error.status = 400
-  cb(error)
-}
-
-const upload = multer({ storage, fileFilter, limits: { fileSize: 5 * 1024 * 1024 } })
 
 const router = express.Router()
 

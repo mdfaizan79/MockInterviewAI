@@ -67,4 +67,7 @@ const followUpInterviewSchema = new mongoose.Schema({
   completedAt: Date,
 }, { timestamps: true })
 
+followUpInterviewSchema.index({ user: 1, createdAt: -1 })
+followUpInterviewSchema.index({ user: 1, status: 1 })
+
 export default mongoose.model('FollowUpInterview', followUpInterviewSchema)

@@ -1,4 +1,5 @@
 import { getGeminiModel, parseJSON, withTimeout } from '../utils/resumeFile.js'
+import logger from '../utils/logger.js'
 
 const clean = (v, max = 4000) => String(v ?? '').replace(/\u0000/g, ' ').trim().slice(0, max)
 
@@ -125,14 +126,14 @@ Candidate answer:
         usedOnlyUserFacts: true,
       }
     } catch (e) {
-      console.warn('HR feedback fallback:', e.message)
+      logger.warn({ err: { message: e?.message } }, 'HR feedback fallback')
       data = fallbackFeedback({ question, answer, level, targetRole })
     }
 
     res.json({ success: true, data: { questionId, questionLabel: question.label, level, targetRole, ...data } })
   } catch (error) {
     const status = error.status || 500
-    if (status >= 500) console.error('HR evaluate error:', error)
+    if (status >= 500) logger.error({ err: { message: error?.message, name: error?.name } }, 'HR evaluate failed')
     res.status(status).json({ success: false, message: error.message || 'Could not evaluate answer.' })
   }
 }

@@ -1,4 +1,5 @@
 import { getGeminiModel, parseJSON, withTimeout, asText, asList, assertValidResumeFile, extractTextFromUpload, cleanupUploadedFile, normalizeExtractedText } from '../utils/resumeFile.js'
+import logger from '../utils/logger.js'
 
 const getModel = () => getGeminiModel(process.env.GEMINI_MODEL || 'gemini-2.5-flash')
 
@@ -128,7 +129,7 @@ ${cleanedText.substring(0, 4000)}
       }
     })
   } catch (error) {
-    console.error('Resume parse error:', error)
+    logger.error({ err: { message: error?.message, name: error?.name } }, 'Resume parse failed')
     const status = error.status || 500
     const message = error.message || 'Unable to analyze this resume.'
     const isConfigError = message.includes('GEMINI_API_KEY')

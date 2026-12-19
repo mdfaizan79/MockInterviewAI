@@ -1,4 +1,6 @@
+import mongoose from 'mongoose'
 import TestSession from '../models/TestSession.js'
+import DashboardCache from '../models/DashboardCache.js'
 import FollowUpInterview from '../models/FollowUpInterview.js'
 import PracticeMistake from '../models/PracticeMistake.js'
 import ProjectDeepDiveReport from '../models/ProjectDeepDiveReport.js'
@@ -8,32 +10,69 @@ import User from '../models/User.js'
 import { httpError } from '../utils/httpError.js'
 import { publicUser } from '../utils/user.js'
 import { addDaysToDateString, kolkataDateString, todayKolkata } from '../utils/kolkata.js'
+import logger from '../utils/logger.js'
 
 /* ──────────────────────────────  cache  ────────────────────────────── */
 
 export const DASHBOARD_CACHE_TTL_MS = 30_000
-const cache = new Map()
 
-export const getCachedDashboard = (userId, now = Date.now()) => {
+// Shared across instances in MongoDB. The in-memory map is only used when
+// MongoDB is not connected (unit tests / dev without a database).
+const memoryCache = new Map()
+const dbConnected = () => mongoose.connection.readyState === 1
+
+export const getCachedDashboard = async (userId, now = Date.now()) => {
   if (!userId) return null
-  const entry = cache.get(String(userId))
-  if (!entry) return null
-  if (entry.expiresAt <= now) {
-    cache.delete(String(userId))
+  if (!dbConnected()) {
+    const entry = memoryCache.get(String(userId))
+    if (!entry) return null
+    if (entry.expiresAt <= now) {
+      memoryCache.delete(String(userId))
+      return null
+    }
+    return entry.data
+  }
+  try {
+    const entry = await DashboardCache.findOne({
+      user: String(userId),
+      expiresAt: { $gt: new Date(now) },
+    }).lean()
+    return entry?.data ?? null
+  } catch {
     return null
   }
-  return entry.data
 }
 
-export const setCachedDashboard = (userId, data, ttl = DASHBOARD_CACHE_TTL_MS) => {
+export const setCachedDashboard = async (userId, data, ttl = DASHBOARD_CACHE_TTL_MS) => {
   if (!userId) return
-  cache.set(String(userId), { data, expiresAt: Date.now() + ttl })
+  if (!dbConnected()) {
+    memoryCache.set(String(userId), { data, expiresAt: Date.now() + ttl })
+    return
+  }
+  try {
+    await DashboardCache.findOneAndUpdate(
+      { user: String(userId) },
+      { $set: { data, expiresAt: new Date(Date.now() + ttl) } },
+      { upsert: true },
+    )
+  } catch {
+    // Cache writes are best-effort.
+  }
 }
 
-export const invalidateDashboardCache = (userId) => {
+export const invalidateDashboardCache = async (userId) => {
   if (!userId) return
-  if (String(userId) === '*') cache.clear()
-  else cache.delete(String(userId))
+  if (dbConnected()) {
+    try {
+      if (String(userId) === '*') await DashboardCache.deleteMany({})
+      else await DashboardCache.deleteOne({ user: String(userId) })
+    } catch {
+      // Best-effort invalidation.
+    }
+  } else {
+    if (String(userId) === '*') memoryCache.clear()
+    else memoryCache.delete(String(userId))
+  }
 }
 
 /** Owner filter used by every dashboard query. Never accepts an id from the body. */
@@ -863,7 +902,7 @@ export const getDashboard = async (req, res, next) => {
     if (!req.user?._id) throw httpError('Please log in to continue.', 401)
     const userId = req.user._id
 
-    const cached = getCachedDashboard(userId)
+    const cached = await getCachedDashboard(userId)
     if (cached) {
       return res.json({ success: true, data: { ...cached, meta: { ...cached.meta, cached: true } } })
     }
@@ -874,7 +913,7 @@ export const getDashboard = async (req, res, next) => {
       try {
         return await run()
       } catch (error) {
-        console.error(`Dashboard section failed (${name}):`, error.message)
+        logger.error({ err: { message: error?.message }, section: name }, 'Dashboard section failed')
         failedSections.push(name)
         return fallback
       }
@@ -918,7 +957,7 @@ export const getDashboard = async (req, res, next) => {
       failedSections,
     })
 
-    setCachedDashboard(userId, data)
+    await setCachedDashboard(userId, data)
     res.json({ success: true, data })
   } catch (error) {
     next(error)
@@ -955,7 +994,7 @@ export const updateGoal = async (req, res, next) => {
     }
     const user = await User.findByIdAndUpdate(req.user._id, { weeklyGoal: goal }, { new: true, runValidators: true })
     if (!user) throw httpError('User not found.', 404)
-    invalidateDashboardCache(req.user._id)
+    await invalidateDashboardCache(req.user._id)
     res.json({ success: true, data: { user: publicUser(user), weeklyGoal: goal } })
   } catch (error) {
     next(error)
@@ -971,7 +1010,7 @@ export const discardActiveItem = async (req, res, next) => {
     if (!model) throw httpError('Unknown active item type.', 400)
     const result = await model.deleteOne({ _id: id, user: req.user._id })
     if (!result.deletedCount) throw httpError('Active item not found.', 404)
-    invalidateDashboardCache(req.user._id)
+    await invalidateDashboardCache(req.user._id)
     res.json({ success: true, message: 'Removed from your active list.' })
   } catch (error) {
     next(error)

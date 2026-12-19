@@ -1,6 +1,7 @@
 import crypto from 'crypto'
 import nodemailer from 'nodemailer'
 import { httpError } from './httpError.js'
+import logger from './logger.js'
 
 const isProduction = () => process.env.NODE_ENV === 'production'
 
@@ -13,8 +14,12 @@ export const OTP_MAX_ATTEMPTS = Math.max(1, Number(process.env.OTP_MAX_ATTEMPTS)
 export const OTP_RESEND_SECONDS = Math.max(5, Number(process.env.OTP_RESEND_SECONDS) || 30)
 export const OTP_LENGTH = 6
 
-const otpSecret = () =>
-  process.env.OTP_SECRET || process.env.JWT_SECRET || 'mockai-dev-otp-secret'
+const otpSecret = () => {
+  if (process.env.OTP_SECRET) return process.env.OTP_SECRET
+  if (process.env.JWT_SECRET) return process.env.JWT_SECRET
+  if (isProduction()) throw new Error('OTP_SECRET/JWT_SECRET is not configured')
+  return 'mockai-dev-otp-secret'
+}
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 
@@ -93,7 +98,7 @@ const emailHtml = (otp) => `
   </div>
 `
 
-const sendEmailOtp = async (to, otp) => {
+export const sendEmailOtp = async (to, otp) => {
   const transport = getTransporter()
   if (!transport) {
     if (isProduction()) {
@@ -169,7 +174,7 @@ const sendTwilioOtp = async (to, otp) => {
   return { dev: false, sentVia: 'twilio' }
 }
 
-const sendSmsOtp = async (to, otp) => {
+export const sendSmsOtp = async (to, otp) => {
   const configured = String(process.env.SMS_PROVIDER || '').toLowerCase()
   const provider = configured
     || (process.env.MSG91_AUTH_KEY ? 'msg91' : process.env.TWILIO_ACCOUNT_SID ? 'twilio' : 'console')
@@ -197,8 +202,31 @@ export const deliverOtp = async ({ channel, identifier, otp }) => {
 
   if (!isProduction()) {
     const minutes = Math.round(OTP_TTL_MS / 60000)
-    console.log(`\n[DEV OTP] ${channel.toUpperCase()} ${identifier} → ${otp} (expires in ${minutes} min)\n`)
+    logger.info(
+      { channel, identifier: maskIdentifier(identifier), devCode: otp, expiresInMinutes: minutes },
+      'Development OTP (never logged in production)',
+    )
   }
 
   return { ...delivery, dev: !isProduction() || delivery.dev }
+}
+
+/** Startup sanity check for delivery configuration (production only). */
+export const assertDeliveryReady = () => {
+  if (!isProduction()) return
+  const smtpReady = Boolean(process.env.SMTP_HOST)
+  const smsProvider = String(process.env.SMS_PROVIDER || '').trim().toLowerCase()
+  const smsReady = smsProvider === 'msg91'
+    ? Boolean(process.env.MSG91_AUTH_KEY && process.env.MSG91_TEMPLATE_ID)
+    : smsProvider === 'twilio'
+      ? Boolean(process.env.TWILIO_ACCOUNT_SID && process.env.TWILIO_AUTH_TOKEN && process.env.TWILIO_FROM)
+      : false
+  if (!smtpReady && !smsReady) {
+    logger.fatal('No OTP delivery provider configured. Set SMTP_HOST or SMS_PROVIDER=msg91/twilio.')
+    process.exit(1)
+  }
+  if (smtpReady && !process.env.MAIL_FROM) {
+    logger.fatal('SMTP_HOST is set but MAIL_FROM is missing.')
+    process.exit(1)
+  }
 }

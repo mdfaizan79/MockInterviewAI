@@ -10,6 +10,7 @@ import User from '../models/User.js'
 import { publicUser } from '../utils/user.js'
 import { httpError } from '../utils/httpError.js'
 import { clearAuthCookie } from '../middleware/auth.js'
+import { addDaysToDateString, kolkataDateString, todayKolkata } from '../utils/kolkata.js'
 
 const scoreOf = (session) => {
   const percentage = Number(session?.results?.percentage)
@@ -69,33 +70,27 @@ const normalizeProjectItems = (value) => {
   })).filter(item => item.name || item.description).slice(0, 10)
 }
 
-const startOfDay = (date) => {
-  const d = new Date(date)
-  d.setHours(0, 0, 0, 0)
-  return d
-}
-
+// Streaks and weekly progress are computed on the Asia/Kolkata calendar day,
+// independent of the server's TZ (which should be UTC in production).
 const computeStreak = (sessions) => {
   const days = [...new Set(
     sessions
       .map(s => s.evaluatedAt || s.createdAt)
       .filter(Boolean)
-      .map(d => startOfDay(d).getTime())
-  )].sort((a, b) => b - a)
+      .map(d => kolkataDateString(new Date(d)))
+  )].sort((a, b) => (a < b ? 1 : a > b ? -1 : 0))
 
   if (!days.length) return { current: 0, longest: 0, activeToday: false, lastActiveDate: null }
 
-  const today = startOfDay(new Date()).getTime()
-  const oneDay = 24 * 60 * 60 * 1000
+  const today = todayKolkata()
+  const yesterday = addDaysToDateString(today, -1)
   const activeToday = days[0] === today
   let current = 0
-  let cursor = activeToday ? today : (today - oneDay)
   // allow streak if last active was yesterday or today
-  if (days[0] !== today && days[0] !== today - oneDay) {
-    current = 0
-  } else {
+  if (days[0] === today || days[0] === yesterday) {
+    let cursor = days[0]
     for (const day of days) {
-      if (day === cursor) { current += 1; cursor -= oneDay }
+      if (day === cursor) { current += 1; cursor = addDaysToDateString(cursor, -1) }
       else if (day < cursor) break
     }
   }
@@ -104,26 +99,30 @@ const computeStreak = (sessions) => {
   let longest = 1
   let run = 1
   for (let i = 1; i < days.length; i++) {
-    const diff = days[i - 1] - days[i]
-    if (diff === oneDay) { run += 1; longest = Math.max(longest, run) }
-    else if (diff === 0) continue
+    if (addDaysToDateString(days[i], 1) === days[i - 1]) { run += 1; longest = Math.max(longest, run) }
+    else if (days[i] === days[i - 1]) continue
     else run = 1
   }
-  if (days.length === 0) longest = 0
 
-  return { current, longest, activeToday, lastActiveDate: new Date(days[0]).toISOString() }
+  return {
+    current,
+    longest,
+    activeToday,
+    lastActiveDate: new Date(`${days[0]}T00:00:00.000Z`).toISOString(),
+  }
 }
 
 const computeWeeklyProgress = (sessions, weeklyGoal) => {
-  const now = new Date()
-  const start = startOfDay(now)
-  const day = start.getDay() // 0 Sun
-  const diffToMonday = (day + 6) % 7
-  start.setDate(start.getDate() - diffToMonday)
-  const startMs = start.getTime()
+  const today = todayKolkata()
+  const [y, m, d] = today.split('-').map(Number)
+  const dayOfWeek = new Date(Date.UTC(y, m - 1, d)).getUTCDay() // 0 Sun
+  const diffToMonday = (dayOfWeek + 6) % 7
+  const weekStart = addDaysToDateString(today, -diffToMonday)
   const completed = sessions.filter(s => {
-    const d = new Date(s.evaluatedAt || s.createdAt).getTime()
-    return d >= startMs
+    const date = s.evaluatedAt || s.createdAt
+    if (!date) return false
+    const day = kolkataDateString(new Date(date))
+    return day >= weekStart && day <= today
   }).length
   const goal = Math.min(20, Math.max(1, Number(weeklyGoal) || 3))
   return { completed, goal, percent: Math.min(100, Math.round((completed / goal) * 100)) }

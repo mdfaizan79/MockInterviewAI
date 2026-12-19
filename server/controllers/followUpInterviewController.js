@@ -4,6 +4,7 @@ import { getGeminiModel, parseJSON, withTimeout } from '../utils/resumeFile.js'
 import { ownsSession } from '../middleware/auth.js'
 import { sanitizeAnswerMetrics } from '../utils/speakingMetrics.js'
 import { invalidateDashboardCache } from './dashboardController.js'
+import logger from '../utils/logger.js'
 
 const clean = (v, max = 4000) => String(v ?? '').replace(/\u0000/g, ' ').trim().slice(0, max)
 const clamp10 = (n) => Math.max(0, Math.min(10, Math.round((Number(n) || 0) * 10) / 10))
@@ -151,7 +152,7 @@ Rules:
       return cleaned.slice(0, count).map((q,i)=>({ ...q, id:i+1 }))
     }
   } catch (e) {
-    console.warn('Follow-up interview question generation fallback:', e.message)
+    logger.warn({ err: { message: e?.message } }, 'Follow-up interview question generation fallback')
   }
   return fallbackMainQuestions(technologies, count)
 }
@@ -281,7 +282,7 @@ export const startFollowUpInterview = async (req, res) => {
 
     res.json({ success: true, data: publicState(session) })
   } catch (error) {
-    console.error('Start follow-up interview error:', error)
+    logger.error({ err: { message: error?.message, name: error?.name } }, 'Start follow-up interview failed')
     res.status(500).json({ success: false, message: error.message || 'Could not start follow-up interview.' })
   }
 }
@@ -354,7 +355,7 @@ Question: ${pendingQuestion}`
     const hint = clean(parsed?.hint, 200)
     if (hint) return hint
   } catch (e) {
-    console.warn('Hint fallback:', e.message)
+    logger.warn({ err: { message: e?.message } }, 'Hint fallback')
   }
   return 'Think about the core trade-off and explain your reasoning step by step.'
 }
@@ -460,7 +461,7 @@ ${transcript.slice(0, 12000)}`
       topicsToStudy: asList(parsed?.topicsToStudy, 8),
     }
   } catch (e) {
-    console.warn('Follow-up interview report fallback:', e.message)
+    logger.warn({ err: { message: e?.message } }, 'Follow-up interview report fallback')
     return buildFallbackReport(session)
   }
 }
@@ -547,7 +548,7 @@ export const submitFollowUpAnswer = async (req, res) => {
           nextFollowupCount = session.current.followupCount + 1
         }
       } catch (e) {
-        console.warn('Follow-up generation error:', e.message)
+        logger.warn({ err: { message: e?.message } }, 'Follow-up generation failed')
         if (/timed out/i.test(String(e?.message || ''))) {
           // A slow model should cost one wait, not one wait per answer. Keep the
           // rest of the interview moving with main questions.
@@ -586,7 +587,7 @@ export const submitFollowUpAnswer = async (req, res) => {
 
     res.json({ success: true, data: publicState(session) })
   } catch (error) {
-    console.error('Follow-up answer error:', error)
+    logger.error({ err: { message: error?.message, name: error?.name } }, 'Follow-up answer failed')
     res.status(error.status || 500).json({ success: false, message: error.message || 'Could not submit answer.' })
   }
 }
@@ -609,7 +610,7 @@ export const endFollowUpInterview = async (req, res) => {
     if (session.status !== 'completed') await completeSession(session)
     res.json({ success: true, data: publicState(session) })
   } catch (error) {
-    console.error('End follow-up interview error:', error)
+    logger.error({ err: { message: error?.message, name: error?.name } }, 'End follow-up interview failed')
     res.status(error.status || 500).json({ success: false, message: error.message || 'Could not end interview.' })
   }
 }

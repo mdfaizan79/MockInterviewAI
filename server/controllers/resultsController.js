@@ -1,5 +1,6 @@
 import TestSession from '../models/TestSession.js'
 import { ownsSession } from '../middleware/auth.js'
+import logger from '../utils/logger.js'
 
 // @desc  Get full results for a session
 // @route GET /api/results/:sessionId
@@ -78,7 +79,7 @@ export const getResults = async (req, res) => {
       badges:          session.badges || [],
     })
   } catch (error) {
-    console.error('Results error:', error)
+    logger.error({ err: { message: error?.message, name: error?.name } }, 'Results fetch failed')
     res.status(500).json({ success: false, message: 'Failed to load results' })
   }
 }

@@ -299,7 +299,7 @@ const calcContentScore = (text) => {
   const hasDates = years.length >= 2 || monthYears >= 1
   let dateScore = 0
   if (hasDates) dateScore += 3
-  const currentYear = new Date().getFullYear() + 1
+  const currentYear = Number(kolkataDateString().slice(0, 4)) + 1
   const badYears = years.filter(y => y < 1990 || y > currentYear)
   if (years.length >= 2 && badYears.length === 0) dateScore += 2
   if (!hasDates) reasons.push('Dates are missing or unclear; add consistent month/year ranges.')

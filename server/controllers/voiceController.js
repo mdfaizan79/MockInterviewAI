@@ -1,5 +1,6 @@
 import { getGeminiModel, withTimeout } from '../utils/resumeFile.js'
 import { httpError } from '../utils/httpError.js'
+import logger from '../utils/logger.js'
 
 const MAX_AUDIO_BYTES = 12 * 1024 * 1024
 const MAX_TRANSCRIPT_CHARS = 6000
@@ -75,7 +76,7 @@ Rules:
         })
       } catch (error) {
         lastError = error
-        console.warn(`Voice transcription failed with ${modelName}:`, error.message)
+        logger.warn({ err: { message: error?.message }, model: modelName }, 'Voice transcription model failed')
       }
     }
 

@@ -1,6 +1,8 @@
+import crypto from 'crypto'
 import { GoogleGenerativeAI } from '@google/generative-ai'
 import TestSession from '../models/TestSession.js'
 import { ownsSession } from '../middleware/auth.js'
+import logger from '../utils/logger.js'
 import {
   canonicalSkill,
   matchProofSkills,
@@ -89,9 +91,10 @@ const withTimeout = (promise, ms, message) => new Promise((resolve, reject) => {
 })
 
 const callGemini = async (prompt, timeoutMs = 120000) => {
+  const cap = Math.max(5000, Number(process.env.GEMINI_TIMEOUT_MS) || 110000)
   const result = await withTimeout(
     getModel().generateContent(prompt),
-    timeoutMs,
+    Math.min(timeoutMs, cap),
     'The AI request timed out. Please try again.',
   )
   const text = result?.response?.text?.()
@@ -444,7 +447,7 @@ ${QUESTION_QUALITY_RULES}`
       tech: question.tech && question.tech !== 'General' ? question.tech : skill,
     }))
   } catch (error) {
-    console.error(`Proof generation failed for ${skill}:`, error.message)
+    logger.error({ err: { message: error?.message }, skill }, 'Proof generation failed')
     return []
   }
 }
@@ -556,7 +559,7 @@ export const generateTest = async (req, res) => {
         })
         questions = dedupeQuestions([...questions, ...extra])
       } catch (e) {
-        console.warn('Question top-up failed:', e.message)
+        logger.warn({ err: { message: e?.message } }, 'Question top-up failed')
       }
     }
 
@@ -618,7 +621,7 @@ export const generateTest = async (req, res) => {
       },
     })
   } catch (error) {
-    console.error('Test generation error:', error)
+    logger.error({ err: { message: error?.message, name: error?.name } }, 'Test generation failed')
     res.status(502).json({
       success: false,
       message: `Failed to generate test: ${error.message}`,
@@ -664,7 +667,7 @@ export const getSession = async (req, res) => {
       },
     })
   } catch (error) {
-    console.error('Get session error:', error)
+    logger.error({ err: { message: error?.message, name: error?.name } }, 'Get session failed')
     res.status(500).json({ success: false, message: 'Server error' })
   }
 }
@@ -720,7 +723,12 @@ export const submitTest = async (req, res) => {
           userAnswers: cleanedAnswers,
           status: 'submitted',
           submittedAt: new Date(),
+          totalTimeTaken: Math.max(0, Number(totalTimeTaken) || 0),
           evaluationError: undefined,
+          evaluationAttempts: 0,
+          evaluationStartedAt: null,
+          evaluationHeartbeatAt: null,
+          evaluationWorker: undefined,
         },
       },
       { new: true },
@@ -734,14 +742,16 @@ export const submitTest = async (req, res) => {
       return res.json({ success: true, message: 'Already submitted. Evaluating…', sessionId: session._id })
     }
 
-    // Kick off async evaluation; failures are recorded on the session.
-    invalidateDashboardCache(claimed.user || req.user?._id)
-    evaluateAnswers(claimed._id.toString(), claimed.userAnswers, Math.max(0, Number(totalTimeTaken) || 0))
-      .catch(error => console.error('Async evaluation crashed:', error))
+    // Kick off durable evaluation in the background; the job is stored on the
+    // session so a restart or another instance resumes it if this one dies.
+    await invalidateDashboardCache(claimed.user || req.user?._id)
+    claimAndEvaluate(claimed._id.toString()).catch(error => {
+      logger.error({ err: { message: error?.message, name: error?.name } }, 'Async evaluation kick failed')
+    })
 
     res.json({ success: true, message: 'Submitted. Evaluating…', sessionId: session._id })
   } catch (error) {
-    console.error('Submit error:', error)
+    logger.error({ err: { message: error?.message, name: error?.name } }, 'Submit failed')
     res.status(500).json({ success: false, message: 'Submit failed' })
   }
 }
@@ -761,7 +771,7 @@ export const getStatus = async (req, res) => {
       message: session.evaluationError || undefined,
     })
   } catch (error) {
-    console.error('Get status error:', error)
+    logger.error({ err: { message: error?.message, name: error?.name } }, 'Get status failed')
     res.status(500).json({ success: false, message: 'Server error' })
   }
 }
@@ -886,7 +896,7 @@ Return ONLY a valid JSON array:
       if (key && reason && tip) feedback.set(key, { reason, tip })
     }
   } catch (error) {
-    console.error('Skill proof feedback generation failed:', error.message)
+    logger.error({ err: { message: error?.message } }, 'Skill proof feedback generation failed')
   }
 
   return feedback
@@ -912,15 +922,31 @@ Keep it encouraging, specific, and actionable. Use bullet points. Plain text, no
 
     return (await callGemini(planPrompt, 120000)).trim()
   } catch (error) {
-    console.error('Improvement plan generation failed:', error.message)
+    logger.error({ err: { message: error?.message } }, 'Improvement plan generation failed')
     return 'Focus on your weak areas and practice a little every day. Review the explanations for the questions you missed.'
   }
 }
 
-async function evaluateAnswers(sessionId, answers, totalTimeTaken) {
+async function evaluateAnswers(sessionId) {
+  const workerId = WORKER_ID
+  let heartbeat = null
   try {
     const session = await TestSession.findById(sessionId)
     if (!session) return
+    if (session.status !== 'submitted') return
+
+    const answers = session.userAnswers || []
+    const totalTimeTaken = Math.max(0, Number(session.totalTimeTaken) || 0)
+
+    // Keep the claim alive while long Gemini calls run.
+    const heartbeatEvery = Math.max(2000, Math.floor(evalStaleAfterMs() / 3))
+    heartbeat = setInterval(() => {
+      TestSession.updateOne(
+        { _id: sessionId, status: 'submitted', evaluationWorker: workerId },
+        { $set: { evaluationHeartbeatAt: new Date() } },
+      ).catch(() => {})
+    }, heartbeatEvery)
+    heartbeat.unref?.()
 
     const questions = session.questions || []
     const answerMap = new Map((answers || []).map(answer => [Number(answer.questionId), answer]))
@@ -978,7 +1004,7 @@ verdict: "correct" | "partial" | "incorrect"`
               specificFeedback: asText(evaluation?.specificFeedback),
             }
           } catch (error) {
-            console.error(`Short answer evaluation failed for Q${question.id}:`, error.message)
+            logger.error({ err: { message: error?.message }, questionId: question.id }, 'Short answer evaluation failed')
             aiEvaluation = {
               score: 0,
               verdict: 'incorrect',
@@ -1102,25 +1128,159 @@ verdict: "correct" | "partial" | "incorrect"`
     session.evaluationError = undefined
     session.evaluatedAt = new Date()
     await session.save()
-    invalidateDashboardCache(session.user)
+    await invalidateDashboardCache(session.user).catch(() => {})
 
     // Save wrong/unanswered/flagged questions for spaced review (logged-in users only).
     try {
       await upsertMistakesFromEvaluation({ userId: session.user, session })
     } catch (mistakeError) {
-      console.error('Practice mistake upsert failed:', mistakeError)
+      logger.error({ err: { message: mistakeError?.message } }, 'Practice mistake upsert failed')
     }
   } catch (error) {
-    console.error('Evaluation failed:', error)
+    logger.error({ err: { message: error?.message, name: error?.name } }, 'Evaluation failed')
     try {
       const session = await TestSession.findById(sessionId)
-      if (session) {
+      if (session && session.status === 'submitted') {
         session.status = 'failed'
         session.evaluationError = error.message || 'Evaluation failed'
         await session.save()
       }
     } catch (saveError) {
-      console.error('Could not mark session as failed:', saveError)
+      logger.error({ err: { message: saveError?.message } }, 'Could not mark session as failed')
     }
+  } finally {
+    if (heartbeat) clearInterval(heartbeat)
   }
+}
+
+/* ─── Durable evaluation worker ───────────────────────────────────────────
+ * Jobs live on the TestSession document (status 'submitted'). Any instance
+ * can claim a pending or stale job atomically; a heartbeat prevents another
+ * instance from stealing live work. On startup and on an interval the worker
+ * sweeps for unfinished evaluations, so a restart never leaves a session
+ * stuck at "evaluating".
+ */
+const WORKER_ID = `worker-${process.pid}-${crypto.randomBytes(4).toString('hex')}`
+const evalPollInterval = () => Math.max(1000, Number(process.env.EVAL_POLL_INTERVAL_MS) || 10000)
+const evalStaleAfterMs = () => Math.max(10000, Number(process.env.EVAL_STALE_AFTER_MS) || 120000)
+const evalMaxAttempts = () => Math.max(1, Number(process.env.EVAL_MAX_ATTEMPTS) || 3)
+
+const activeEvaluations = new Map()
+let workerTimer = null
+let sweepInFlight = null
+
+async function claimAndEvaluate(sessionId) {
+  const id = String(sessionId)
+  if (activeEvaluations.has(id)) return false
+
+  const now = new Date()
+  const staleBefore = new Date(now.getTime() - evalStaleAfterMs())
+  const maxAttempts = evalMaxAttempts()
+
+  let claimed
+  try {
+    claimed = await TestSession.findOneAndUpdate(
+      {
+        _id: id,
+        status: 'submitted',
+        evaluationAttempts: { $lt: maxAttempts },
+        $or: [
+          { evaluationHeartbeatAt: null },
+          { evaluationHeartbeatAt: { $exists: false } },
+          { evaluationHeartbeatAt: { $lt: staleBefore } },
+        ],
+      },
+      {
+        $set: {
+          evaluationStartedAt: now,
+          evaluationHeartbeatAt: now,
+          evaluationWorker: WORKER_ID,
+        },
+        $inc: { evaluationAttempts: 1 },
+      },
+      { new: true },
+    ).select('_id').lean()
+  } catch (error) {
+    logger.error({ err: { message: error?.message } }, 'Evaluation claim failed')
+    return false
+  }
+
+  if (!claimed) return false
+
+  const run = evaluateAnswers(id)
+    .catch(error => logger.error({ err: { message: error?.message } }, 'Evaluation worker crashed'))
+    .finally(() => activeEvaluations.delete(id))
+  activeEvaluations.set(id, run)
+  await run
+  return true
+}
+
+async function sweepPendingEvaluations() {
+  if (sweepInFlight) return sweepInFlight
+  sweepInFlight = (async () => {
+    try {
+      const now = new Date()
+      const staleBefore = new Date(now.getTime() - evalStaleAfterMs())
+      const maxAttempts = evalMaxAttempts()
+
+      // Mark jobs that exhausted crash retries as failed instead of spinning.
+      await TestSession.updateMany(
+        {
+          status: 'submitted',
+          evaluationAttempts: { $gte: maxAttempts },
+          $or: [
+            { evaluationHeartbeatAt: null },
+            { evaluationHeartbeatAt: { $exists: false } },
+            { evaluationHeartbeatAt: { $lt: staleBefore } },
+          ],
+        },
+        {
+          $set: {
+            status: 'failed',
+            evaluationError: 'Evaluation stopped unexpectedly and could not be completed. Please start a new interview.',
+          },
+        },
+      )
+
+      const pending = await TestSession.find({
+        status: 'submitted',
+        evaluationAttempts: { $lt: maxAttempts },
+        $or: [
+          { evaluationHeartbeatAt: null },
+          { evaluationHeartbeatAt: { $exists: false } },
+          { evaluationHeartbeatAt: { $lt: staleBefore } },
+        ],
+      }).select('_id').sort({ submittedAt: 1 }).limit(5).lean()
+
+      for (const job of pending) {
+        // Run one job at a time per instance so a burst does not starve the event loop.
+        await claimAndEvaluate(job._id)
+      }
+    } catch (error) {
+      logger.error({ err: { message: error?.message } }, 'Evaluation sweep failed')
+    } finally {
+      sweepInFlight = null
+    }
+  })()
+  return sweepInFlight
+}
+
+export const startEvaluationWorker = () => {
+  if (workerTimer) return
+  sweepPendingEvaluations()
+  workerTimer = setInterval(sweepPendingEvaluations, evalPollInterval())
+  workerTimer.unref?.()
+}
+
+/** Stop polling and wait (bounded) for in-flight evaluations to finish. */
+export const stopEvaluationWorker = async (timeoutMs = 10000) => {
+  if (workerTimer) {
+    clearInterval(workerTimer)
+    workerTimer = null
+  }
+  if (!activeEvaluations.size) return
+  await Promise.race([
+    Promise.allSettled([...activeEvaluations.values()]),
+    new Promise(resolve => setTimeout(resolve, timeoutMs)),
+  ])
 }

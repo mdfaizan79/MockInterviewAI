@@ -1,8 +1,14 @@
 import axios from 'axios'
+import { resolveApiBaseUrl } from '../lib/apiConfig.js'
+
+// Empty = same-origin `/api` (dev proxy, Nginx proxy, or same-domain deploy).
+// Set VITE_API_BASE_URL=https://api.example.com for a split-origin API.
+export const API_BASE_URL = resolveApiBaseUrl(import.meta.env.VITE_API_BASE_URL)
+export const API_HEALTH_URL = `${API_BASE_URL}/health`
 
 // Give slow AI endpoints room to finish, but never spin forever.
-// `withCredentials` sends the httpOnly auth cookie (same-origin via Vite proxy).
-const api = axios.create({ baseURL: '/api', timeout: 180000, withCredentials: true })
+// `withCredentials` sends the httpOnly auth cookie on allowed origins.
+const api = axios.create({ baseURL: API_BASE_URL, timeout: 180000, withCredentials: true })
 
 api.interceptors.response.use(
   (response) => response,

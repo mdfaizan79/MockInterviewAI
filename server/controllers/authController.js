@@ -3,6 +3,7 @@ import Otp from '../models/Otp.js'
 import User from '../models/User.js'
 import { httpError } from '../utils/httpError.js'
 import { publicUser } from '../utils/user.js'
+import logger from '../utils/logger.js'
 import {
   OTP_GRACE_MS,
   OTP_MAX_ATTEMPTS,
@@ -140,7 +141,7 @@ export const verifyOtp = async (req, res, next) => {
 
     if (!record) {
       if (process.env.NODE_ENV !== 'production') {
-        console.log(`[OTP] No active code for ${value} — it expired, was already used, or was never requested.`)
+        logger.info({ masked: maskIdentifier(value) }, 'No active OTP for identifier')
       }
       throw httpError(
         `No active code found for ${maskIdentifier(value)}. It may have expired or already been used — request a new code.`,

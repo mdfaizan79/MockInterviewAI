@@ -53,4 +53,7 @@ const atsReportSchema = new mongoose.Schema({
   lastCheckedAt: { type: Date, default: Date.now },
 }, { timestamps: true })
 
+atsReportSchema.index({ user: 1, createdAt: -1 })
+atsReportSchema.index({ user: 1, lastCheckedAt: -1 })
+
 export default mongoose.model('ATSReport', atsReportSchema)

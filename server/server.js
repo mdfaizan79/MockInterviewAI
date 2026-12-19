@@ -1,107 +1,206 @@
+// Load .env and validate configuration before anything else uses it.
+import { assertValidEnv, EnvValidationError } from './config/env.js'
 import express from 'express'
 import cors from 'cors'
 import cookieParser from 'cookie-parser'
-import dotenv from 'dotenv'
+import helmet from 'helmet'
+import compression from 'compression'
 import mongoose from 'mongoose'
-import path from 'path'
-import fs from 'fs'
-import zlib from 'zlib'
-import { fileURLToPath } from 'url'
-
-dotenv.config()
-
-import resumeRoutes  from './routes/resume.js'
-import testRoutes    from './routes/test.js'
-import resultsRoutes from './routes/results.js'
-import authRoutes    from './routes/auth.js'
-import profileRoutes from './routes/profile.js'
-import historyRoutes from './routes/history.js'
-import atsRoutes     from './routes/ats.js'
-import practiceRoutes from './routes/practice.js'
-import jdRoutes       from './routes/jd.js'
-import projectDeepDiveRoutes from './routes/projectDeepDive.js'
-import hrRoutes       from './routes/hr.js'
-import voiceRoutes    from './routes/voice.js'
-import followUpInterviewRoutes from './routes/followUpInterview.js'
-import dashboardRoutes from './routes/dashboard.js'
+import crypto from 'crypto'
+import pinoHttp from 'pino-http'
+import logger from './utils/logger.js'
 import { attachUser } from './middleware/auth.js'
 
-const __filename = fileURLToPath(import.meta.url)
-const __dirname  = path.dirname(__filename)
-fs.mkdirSync(path.join(__dirname, 'uploads'), { recursive: true })
+let env
+try {
+  env = assertValidEnv(process.env)
+} catch (error) {
+  if (error instanceof EnvValidationError) {
+    // Messages list variable names and rules only, never secret values.
+    logger.fatal({ problems: error.problems }, 'Invalid server environment configuration')
+    process.exit(1)
+  }
+  throw error
+}
 
-const app  = express()
-const PORT = process.env.PORT || 5001
+const { production } = env
+
+// Optional Sentry (only initialized when SENTRY_DSN is provided). PII is stripped.
+let sentry = null
+if (process.env.SENTRY_DSN) {
+  try {
+    sentry = await import('@sentry/node')
+    sentry.init({
+      dsn: process.env.SENTRY_DSN,
+      environment: env.nodeEnv,
+      sendDefaultPii: false,
+      tracesSampleRate: 0,
+      beforeSend(event) {
+        if (event.request) {
+          delete event.request.data
+          delete event.request.cookies
+          delete event.request.query_string
+          if (event.request.headers) {
+            for (const key of Object.keys(event.request.headers)) {
+              if (['authorization', 'cookie', 'x-api-key'].includes(key.toLowerCase())) {
+                delete event.request.headers[key]
+              }
+            }
+          }
+        }
+        if (event.user) {
+          delete event.user.email
+          delete event.user.ip_address
+          delete event.user.username
+        }
+        return event
+      },
+    })
+  } catch (error) {
+    logger.warn({ err: { message: error?.message } }, 'Sentry could not be initialized')
+    sentry = null
+  }
+}
+
+import resumeRoutes from './routes/resume.js'
+import testRoutes from './routes/test.js'
+import resultsRoutes from './routes/results.js'
+import authRoutes from './routes/auth.js'
+import profileRoutes from './routes/profile.js'
+import historyRoutes from './routes/history.js'
+import atsRoutes from './routes/ats.js'
+import practiceRoutes from './routes/practice.js'
+import jdRoutes from './routes/jd.js'
+import projectDeepDiveRoutes from './routes/projectDeepDive.js'
+import hrRoutes from './routes/hr.js'
+import voiceRoutes from './routes/voice.js'
+import followUpInterviewRoutes from './routes/followUpInterview.js'
+import dashboardRoutes from './routes/dashboard.js'
+import { assertDeliveryReady } from './utils/otp.js'
+import { startEvaluationWorker, stopEvaluationWorker } from './controllers/testController.js'
+
+assertDeliveryReady()
+
+const app = express()
+const PORT = env.port
 
 app.disable('x-powered-by')
 app.set('trust proxy', 1)
 
-// Allow local development from any port plus any explicitly configured origin.
-const configuredOrigins = (process.env.CLIENT_ORIGIN || '')
-  .split(',')
-  .map(origin => origin.trim())
-  .filter(Boolean)
-const isLocalOrigin = (origin) => /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)
+// ── Security headers ────────────────────────────────────────
+const cspConnect = ["'self'", ...env.clientOrigins]
+app.use(helmet({
+  contentSecurityPolicy: {
+    useDefaults: false,
+    directives: {
+      'default-src': ["'self'"],
+      'base-uri': ["'self'"],
+      'font-src': ["'self'", 'https://fonts.gstatic.com', 'data:'],
+      'form-action': ["'self'"],
+      'frame-ancestors': ["'none'"],
+      'img-src': ["'self'", 'data:', 'blob:', 'https:'],
+      'object-src': ["'none'"],
+      'script-src': ["'self'"],
+      'script-src-attr': ["'none'"],
+      'style-src': ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
+      'connect-src': cspConnect,
+      'worker-src': ["'self'", 'blob:'],
+      'media-src': ["'self'", 'blob:'],
+      ...(production ? { 'upgrade-insecure-requests': [] } : {}),
+    },
+  },
+  crossOriginResourcePolicy: { policy: 'cross-origin' },
+  referrerPolicy: { policy: 'strict-origin-when-cross-origin' },
+}))
+
+// ── Request logging with request IDs ────────────────────────
+app.use(pinoHttp({
+  logger,
+  genReqId(req, res) {
+    const incoming = req.headers['x-request-id']
+    const id = typeof incoming === 'string' && /^[A-Za-z0-9._-]{8,64}$/.test(incoming)
+      ? incoming
+      : crypto.randomUUID()
+    res.setHeader('X-Request-Id', id)
+    return id
+  },
+  autoLogging: {
+    ignore: req => req.url === '/api/health' || req.url === '/api/ready',
+  },
+  customLogLevel(req, res, err) {
+    if (err || res.statusCode >= 500) return 'error'
+    if (res.statusCode >= 400) return 'warn'
+    return 'info'
+  },
+  serializers: {
+    req(req) {
+      return {
+        id: req.id,
+        method: req.method,
+        path: String(req.url || '').split('?')[0],
+        remoteAddress: req.remoteAddress,
+      }
+    },
+    res(res) {
+      return { statusCode: res.statusCode }
+    },
+  },
+}))
+
+// ── CORS: strict allowlist from CLIENT_ORIGIN ──────────────
+const allowedOrigins = new Set(env.clientOrigins)
+const isLocalOrigin = origin => /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)
+const isAllowedOrigin = (origin) => {
+  if (!origin) return true // same-origin, curl, server-to-server
+  if (allowedOrigins.has(origin)) return true
+  return !production && isLocalOrigin(origin)
+}
 
 app.use(cors({
-  origin: (origin, callback) => {
-    if (!origin || isLocalOrigin(origin) || configuredOrigins.includes(origin)) {
-      return callback(null, true)
-    }
-    return callback(null, false)
+  origin(origin, callback) {
+    callback(null, isAllowedOrigin(origin))
   },
   credentials: true,
+  methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization', 'X-Request-Id'],
+  exposedHeaders: ['X-Request-Id'],
+  maxAge: 600,
 }))
-app.use(express.json({ limit: '10mb' }))
-app.use(express.urlencoded({ extended: true }))
-app.use(cookieParser())
 
-// Gzip JSON/text responses for clients that accept it. Uses Node's built-in
-// zlib so there is no extra runtime dependency. Responses under 1 KB and
-// already-encoded streams are passed through untouched.
-function gzipJsonResponses(req, res, next) {
-  const accept = String(req.headers['accept-encoding'] || '')
-  if (req.method === 'HEAD' || !/\bgzip\b/.test(accept)) return next()
-  const originalJson = res.json.bind(res)
-  res.json = (body) => {
-    if (res.headersSent || res.getHeader('Content-Encoding')) return originalJson(body)
-    const type = 'application/json; charset=utf-8'
-    let raw
-    try {
-      raw = JSON.stringify(body)
-    } catch {
-      return originalJson(body)
-    }
-    if (raw == null) return originalJson(body)
-    const payload = Buffer.from(raw)
-    const vary = String(res.getHeader('Vary') || '')
-    if (!/\bAccept-Encoding\b/i.test(vary)) {
-      res.setHeader('Vary', vary ? `${vary}, Accept-Encoding` : 'Accept-Encoding')
-    }
-    if (payload.length < 1024) {
-      res.setHeader('Content-Type', type)
-      res.setHeader('Content-Length', payload.length)
-      return res.end(payload)
-    }
-    const compressed = zlib.gzipSync(payload, { level: 6 })
-    res.setHeader('Content-Type', type)
-    res.setHeader('Content-Encoding', 'gzip')
-    res.setHeader('Content-Length', compressed.length)
-    return res.end(compressed)
-  }
-  return next()
-}
-app.use(gzipJsonResponses)
+app.use(compression())
+app.use(express.json({ limit: '2mb' }))
+app.use(express.urlencoded({ extended: false, limit: '100kb' }))
+app.use(cookieParser())
 
 // Attach req.user when a valid JWT cookie exists. Guest requests continue.
 app.use('/api', attachUser)
 
-// Routes
-app.use('/api/auth',    authRoutes)
+// ── Health checks ───────────────────────────────────────────
+const dbState = () => (mongoose.connection.readyState === 1 ? 'connected' : 'disconnected')
+app.get('/api/health', (_, res) => {
+  res.setHeader('Cache-Control', 'no-store')
+  res.json({ status: 'ok', database: dbState() })
+})
+
+app.get('/api/ready', async (_, res) => {
+  res.setHeader('Cache-Control', 'no-store')
+  if (mongoose.connection.readyState !== 1) {
+    return res.status(503).json({ status: 'not_ready', database: 'disconnected' })
+  }
+  try {
+    await mongoose.connection.db.admin().ping()
+    return res.json({ status: 'ready', database: 'connected' })
+  } catch {
+    return res.status(503).json({ status: 'not_ready', database: 'disconnected' })
+  }
+})
+
+// ── Routes ──────────────────────────────────────────────────
+app.use('/api/auth', authRoutes)
 app.use('/api/profile', profileRoutes)
 app.use('/api/history', historyRoutes)
-app.use('/api/resume',  resumeRoutes)
-app.use('/api/ats',     atsRoutes)
+app.use('/api/resume', resumeRoutes)
+app.use('/api/ats', atsRoutes)
 app.use('/api/practice', practiceRoutes)
 app.use('/api/jd', jdRoutes)
 app.use('/api/project-deepdive', projectDeepDiveRoutes)
@@ -109,13 +208,8 @@ app.use('/api/hr', hrRoutes)
 app.use('/api/voice', voiceRoutes)
 app.use('/api/followup', followUpInterviewRoutes)
 app.use('/api/dashboard', dashboardRoutes)
-app.use('/api/test',    testRoutes)
+app.use('/api/test', testRoutes)
 app.use('/api/results', resultsRoutes)
-
-app.get('/api/health', (_, res) => res.json({
-  status: 'ok',
-  database: mongoose.connection.readyState === 1 ? 'connected' : 'disconnected',
-}))
 
 app.get('/', (_, res) => res.json({
   success: true,
@@ -124,12 +218,14 @@ app.get('/', (_, res) => res.json({
 
 // Unknown API routes should return JSON instead of Express HTML.
 app.use('/api', (req, res) => {
-  res.status(404).json({ success: false, message: `Route not found: ${req.method} ${req.originalUrl}` })
+  res.status(404).json({ success: false, message: `Route not found: ${req.method} ${req.path}` })
 })
 
-// Global error handler
-app.use((err, req, res, next) => {
-  let status = err.status || 500
+if (sentry) sentry.setupExpressErrorHandler(app)
+
+// Global error handler: never leak stacks; generic 500 message in production.
+app.use((err, req, res, _next) => {
+  let status = Number(err.status) || 500
   let message = err.message || 'Internal server error'
 
   if (err.name === 'CastError') {
@@ -144,27 +240,107 @@ app.use((err, req, res, next) => {
     status = 400
     message = 'Invalid JSON request body.'
   }
-
-  if (status >= 500) {
-    console.error(err.stack || err)
-  } else {
-    // Expected validation/auth failures should not fill the log with stacks.
-    console.warn(`[${status}] ${req.method} ${req.originalUrl} — ${err.message}`)
+  if (err.type === 'entity.too.large') {
+    status = 413
+    message = 'Request body is too large.'
+  }
+  if (err.name === 'MulterError') {
+    status = 400
+    message = err.code === 'LIMIT_FILE_SIZE' ? 'File must be under 5MB' : 'Invalid file upload.'
   }
 
+  if (status >= 500) {
+    logger.error({ err, reqId: req.id, status }, 'Request failed')
+    if (production) message = 'Internal server error'
+  } else if (status === 404) {
+    logger.warn({ reqId: req.id, status }, 'Not found')
+  } else {
+    logger.info({ reqId: req.id, status, reason: err.message }, 'Request rejected')
+  }
+
+  if (res.headersSent) return res.end()
   res.status(status).json({ success: false, message })
 })
 
-// Connect to MongoDB and start
+// ── MongoDB connection (Atlas-ready: pool, timeouts, retry) ──
 const mongoUri = process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/mock-interview'
+const mongoOptions = {
+  maxPoolSize: 20,
+  minPoolSize: 2,
+  maxIdleTimeMS: 60000,
+  serverSelectionTimeoutMS: 10000,
+  connectTimeoutMS: 10000,
+  socketTimeoutMS: 45000,
+  autoIndex: !production,
+}
 
-mongoose.connect(mongoUri, { serverSelectionTimeoutMS: 10000 })
-  .then(() => {
-    console.log('MongoDB connected')
-    app.listen(PORT, () => console.log(`Server running on http://localhost:${PORT}`))
-  })
-  .catch(err => {
-    console.error('MongoDB connection failed:', err.message)
-    console.error('Start MongoDB locally or update MONGO_URI in server/.env.')
+const sleep = ms => new Promise(resolve => setTimeout(resolve, ms))
+
+async function connectMongo(attempts = 5) {
+  for (let attempt = 1; attempt <= attempts; attempt += 1) {
+    try {
+      await mongoose.connect(mongoUri, mongoOptions)
+      logger.info('MongoDB connected')
+      return
+    } catch (error) {
+      logger.error(
+        { attempt, attempts, err: { name: error?.name, message: error?.message } },
+        'MongoDB connection failed',
+      )
+      if (attempt === attempts) throw error
+      await sleep(Math.min(8000, 500 * 2 ** (attempt - 1)))
+    }
+  }
+}
+
+let server = null
+let shuttingDown = false
+
+async function shutdown(signal) {
+  if (shuttingDown) return
+  shuttingDown = true
+  logger.info({ signal }, 'Shutting down gracefully')
+  const forced = setTimeout(() => {
+    logger.warn('Graceful shutdown timed out; forcing exit')
     process.exit(1)
-  })
+  }, 15000)
+  forced.unref?.()
+
+  try {
+    if (server) {
+      await new Promise(resolve => {
+        server.close(resolve)
+        if (typeof server.closeIdleConnections === 'function') server.closeIdleConnections()
+        setTimeout(() => {
+          if (typeof server.closeAllConnections === 'function') server.closeAllConnections()
+        }, 5000).unref?.()
+      })
+    }
+    await stopEvaluationWorker(8000)
+    await mongoose.connection.close(false)
+  } catch (error) {
+    logger.error({ err: { message: error?.message } }, 'Error during shutdown')
+  } finally {
+    clearTimeout(forced)
+    process.exit(0)
+  }
+}
+
+process.on('SIGTERM', () => { shutdown('SIGTERM') })
+process.on('SIGINT', () => { shutdown('SIGINT') })
+
+try {
+  await connectMongo()
+} catch {
+  logger.fatal('Could not connect to MongoDB. Check MONGO_URI and network access.')
+  process.exit(1)
+}
+
+server = app.listen(PORT, '0.0.0.0', () => {
+  logger.info({ port: PORT, env: env.nodeEnv }, 'Server listening')
+})
+server.requestTimeout = env.requestTimeoutMs
+server.headersTimeout = Math.min(60000, env.requestTimeoutMs)
+server.keepAliveTimeout = 65000
+
+startEvaluationWorker()

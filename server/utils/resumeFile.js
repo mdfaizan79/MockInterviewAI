@@ -17,7 +17,9 @@ export const parseJSON = (text) => {
 }
 
 export const withTimeout = (promise, ms, message) => new Promise((resolve, reject) => {
-  const timer = setTimeout(() => reject(new Error(message)), ms)
+  // Never let an AI call outlive the host's request timeout.
+  const cap = Math.max(5000, Number(process.env.GEMINI_TIMEOUT_MS) || 110000)
+  const timer = setTimeout(() => reject(new Error(message)), Math.min(ms, cap))
   timer.unref?.()
   promise.then(
     value => { clearTimeout(timer); resolve(value) },
@@ -33,46 +35,90 @@ export const asList = (value) =>
     ? value.map(item => String(item).trim()).filter(Boolean)
     : []
 
-export const isPdfBuffer = (buffer) => buffer?.slice(0, 4).toString('utf8') === '%PDF'
-export const isZipBuffer = (buffer) => buffer?.length >= 4 && buffer[0] === 0x50 && buffer[1] === 0x4b && buffer[2] === 0x03 && buffer[3] === 0x04
+export const isPdfBuffer = (buffer) =>
+  Boolean(buffer && buffer.length >= 4 && buffer.subarray(0, 4).toString('utf8') === '%PDF')
 
+// A DOCX is a ZIP archive (PK\x03\x04) that contains a word/ document part
+// or the OOXML content-types manifest. This rejects renamed images/ZIPs.
+export const isZipBuffer = (buffer) =>
+  Boolean(buffer?.length >= 4 && buffer[0] === 0x50 && buffer[1] === 0x4b && buffer[2] === 0x03 && buffer[3] === 0x04)
+
+export const isDocxBuffer = (buffer) => {
+  if (!isZipBuffer(buffer)) return false
+  const probe = buffer.toString('latin1')
+  return probe.includes('word/document.xml') || probe.includes('[Content_Types].xml')
+}
+
+/** Returns 'pdf' | 'docx' | null based on file content (magic bytes), not name. */
+export const detectResumeType = (buffer) => {
+  if (isPdfBuffer(buffer)) return 'pdf'
+  if (isDocxBuffer(buffer)) return 'docx'
+  return null
+}
+
+const fileBuffer = (file) => {
+  if (Buffer.isBuffer(file?.buffer)) return file.buffer
+  if (file?.path) return fs.readFileSync(file.path)
+  return Buffer.alloc(0)
+}
+
+/**
+ * Validate the upload by content. Memory storage is used everywhere, but a
+ * path fallback is kept so existing callers/tests keep working.
+ */
 export const assertValidResumeFile = (file) => {
-  const ext = path.extname(file.originalname).toLowerCase()
-  const buffer = fs.readFileSync(file.path)
-  if (ext === '.pdf' && !isPdfBuffer(buffer)) {
+  const ext = path.extname(file?.originalname || '').toLowerCase()
+  const buffer = fileBuffer(file)
+  const detected = detectResumeType(buffer)
+
+  if (!detected) {
+    throw Object.assign(new Error('The uploaded file is not a valid PDF or DOCX document.'), { status: 422 })
+  }
+  if (ext === '.pdf' && detected !== 'pdf') {
     throw Object.assign(new Error('The uploaded file is not a valid PDF document.'), { status: 422 })
   }
-  if (ext === '.docx' && !isZipBuffer(buffer)) {
+  if (ext === '.docx' && detected !== 'docx') {
     throw Object.assign(new Error('The uploaded file is not a valid DOCX document.'), { status: 422 })
   }
   return buffer
 }
 
-export const extractTextFromUpload = async (file) => {
-  const ext = path.extname(file.originalname).toLowerCase()
+export const getResumeFileType = (file) => detectResumeType(fileBuffer(file)) || 'unknown'
 
-  if (ext === '.pdf') {
+export const extractTextFromUpload = async (file) => {
+  const ext = path.extname(file?.originalname || '').toLowerCase()
+  const buffer = fileBuffer(file)
+  const detected = detectResumeType(buffer) || (ext === '.pdf' ? 'pdf' : ext === '.docx' ? 'docx' : 'unknown')
+
+  if (detected === 'pdf') {
+    // Import the parser entry directly: pdf-parse's package index reads a
+    // bundled test file at import time, which breaks in production installs.
     const { default: pdfParse } = await import('pdf-parse/lib/pdf-parse.js')
-    const buffer = fs.readFileSync(file.path)
     const data = await withTimeout(
       pdfParse(buffer),
       30000,
       'Reading the PDF took too long. Please upload a smaller, text-based PDF.',
     )
-    return { text: data.text || '', meta: { pages: data.numpages || 0, info: data.info || null } }
+    return {
+      text: data.text || '',
+      meta: { type: 'pdf', pages: data.numpages || 0, info: data.info || null },
+    }
   }
 
-  if (ext === '.docx') {
+  if (detected === 'docx') {
     const mammoth = await import('mammoth')
     const result = await withTimeout(
-      mammoth.extractRawText({ path: file.path }),
+      mammoth.extractRawText({ buffer }),
       30000,
       'Reading the DOCX file took too long. Please try another file.',
     )
-    return { text: result.value || '', meta: { messages: result.messages || [] } }
+    return {
+      text: result.value || '',
+      meta: { type: 'docx', messages: result.messages || [] },
+    }
   }
 
-  return { text: '', meta: {} }
+  return { text: '', meta: { type: 'unknown' } }
 }
 
 export const cleanupUploadedFile = (filePath) => {

@@ -2,6 +2,7 @@ import crypto from 'crypto'
 import PracticeMistake from '../models/PracticeMistake.js'
 import { todayKolkata, addDaysToDateString } from '../utils/kolkata.js'
 import { invalidateDashboardCache } from './dashboardController.js'
+import logger from '../utils/logger.js'
 
 const normalize = (value) => String(value || '').trim().toLowerCase().replace(/\s+/g, ' ')
 
@@ -186,7 +187,7 @@ export const getPracticeItems = async (req, res) => {
       items: filtered,
     })
   } catch (error) {
-    console.error('Get practice items error:', error)
+    logger.error({ err: { message: error?.message, name: error?.name } }, 'Get practice items failed')
     res.status(500).json({ success: false, message: 'Failed to load practice mistakes.' })
   }
 }
@@ -220,7 +221,7 @@ export const getPracticeItem = async (req, res) => {
       },
     })
   } catch (error) {
-    console.error('Get practice item error:', error)
+    logger.error({ err: { message: error?.message, name: error?.name } }, 'Get practice item failed')
     res.status(500).json({ success: false, message: 'Failed to load practice item.' })
   }
 }
@@ -332,7 +333,7 @@ export const reviewPracticeItem = async (req, res) => {
       },
     })
   } catch (error) {
-    console.error('Review practice item error:', error)
+    logger.error({ err: { message: error?.message, name: error?.name } }, 'Review practice item failed')
     res.status(500).json({ success: false, message: 'Failed to submit review.' })
   }
 }
