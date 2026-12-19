@@ -992,7 +992,7 @@ export const updateGoal = async (req, res, next) => {
     if (!Number.isInteger(goal) || goal < 1 || goal > 20) {
       throw httpError('Weekly goal must be a number between 1 and 20.', 400)
     }
-    const user = await User.findByIdAndUpdate(req.user._id, { weeklyGoal: goal }, { new: true, runValidators: true })
+    const user = await User.findByIdAndUpdate(req.user._id, { weeklyGoal: goal }, { returnDocument: 'after', runValidators: true })
     if (!user) throw httpError('User not found.', 404)
     await invalidateDashboardCache(req.user._id)
     res.json({ success: true, data: { user: publicUser(user), weeklyGoal: goal } })

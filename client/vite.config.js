@@ -26,24 +26,16 @@ export default defineConfig(({ mode }) => {
       // Heavy WebGL/chart libraries live in lazy route chunks; those chunks
       // are intentionally large and only downloaded when that route opens.
       chunkSizeWarningLimit: 1100,
+      // Let Rollup split on actual dynamic-import boundaries so heavy
+      // libraries (three.js, recharts, jsPDF) load only with their lazy route.
       rollupOptions: {
         output: {
           manualChunks(id) {
             if (!id.includes('node_modules')) return undefined
-            // Keep the React runtime in one eager chunk.
+            // Keep the React runtime in one chunk shared by entry and lazy routes.
             if (
               /[\\/]node_modules[\\/](react|react-dom|scheduler|react-is|use-sync-external-store)[\\/]/.test(id)
             ) return 'react-vendor'
-            // WebGL / three.js is only used by lazy decorative scenes.
-            if (/[\\/]node_modules[\\/](three|@react-three)[\\/]/.test(id)) return 'three-vendor'
-            // Recharts and its d3/victory dependencies are only used by charts.
-            if (/[\\/]node_modules[\\/](recharts|d3-[^\\/]+|victory-vendor|internmap|vite-vendor)[\\/]/.test(id)) {
-              return 'charts-vendor'
-            }
-            // PDF export is dynamically imported on download.
-            if (/[\\/]node_modules[\\/](jspdf|html2canvas|canvg|dompurify|fflate|iobuffer|core-js|svg-pathdata|performance-now|raf|rgbcolor|stackblur-canvas|utrie|base64-arraybuffer|text-segmentation)[\\/]/.test(id)) {
-              return 'pdf-vendor'
-            }
             return undefined
           },
         },

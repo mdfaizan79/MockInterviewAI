@@ -1,7 +1,7 @@
 import { getGeminiModel, parseJSON, withTimeout, asText, asList, assertValidResumeFile, extractTextFromUpload, cleanupUploadedFile, normalizeExtractedText } from '../utils/resumeFile.js'
 import logger from '../utils/logger.js'
 
-const getModel = () => getGeminiModel(process.env.GEMINI_MODEL || 'gemini-2.5-flash')
+const getModel = () => getGeminiModel(process.env.GEMINI_MODEL || 'gemini-3.6-flash')
 
 const normalizeProjectItems = (value) => {
   const list = Array.isArray(value) ? value : []

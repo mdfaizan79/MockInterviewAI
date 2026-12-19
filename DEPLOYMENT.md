@@ -75,7 +75,7 @@ Copy `server/.env.example` for local use; set production values as Fly secrets. 
 | `MSG91_AUTH_KEY`, `MSG91_TEMPLATE_ID`, `MSG91_SENDER_ID` | msg91 | — | MSG91 SMS OTP |
 | `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_FROM` | twilio | — | Twilio SMS OTP |
 | `GEMINI_API_KEY` | yes | — | Google AI key (billing enabled) |
-| `GEMINI_MODEL` | no | `gemini-2.5-flash` | Model name |
+| `GEMINI_MODEL` | no | `gemini-3.6-flash` | Model name |
 | `GEMINI_TIMEOUT_MS` | no | `110000` | Per-request AI timeout cap (below request timeout) |
 | `AI_DAILY_LIMIT` | no | `50` | Shared daily Gemini calls per user (Asia/Kolkata day) |
 | `FOLLOWUP_RATE_LIMIT_IP` / `FOLLOWUP_RATE_LIMIT_USER` / `VOICE_TRANSCRIBE_RATE_LIMIT` | no | `30` / `60` / `30` | Additional AI route limits (MongoDB shared) |

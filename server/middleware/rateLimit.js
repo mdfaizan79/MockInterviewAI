@@ -41,7 +41,7 @@ const consumeMongo = async (key, windowMs, max) => {
       const active = await RateLimit.findOneAndUpdate(
         { key, resetAt: { $gt: nowDate } },
         { $inc: { count: 1 } },
-        { new: true },
+        { returnDocument: 'after' },
       ).lean()
       if (active) return { count: active.count, resetAt: active.resetAt.getTime(), max }
 
@@ -50,7 +50,7 @@ const consumeMongo = async (key, windowMs, max) => {
       const fresh = await RateLimit.findOneAndUpdate(
         { key, resetAt: { $lte: nowDate } },
         { $set: { count: 1, resetAt: nextReset } },
-        { upsert: true, new: true, setDefaultsOnInsert: true },
+        { upsert: true, returnDocument: 'after', setDefaultsOnInsert: true },
       ).lean()
       if (fresh) return { count: 1, resetAt: nextReset.getTime(), max }
     } catch (error) {

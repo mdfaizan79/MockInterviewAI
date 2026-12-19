@@ -4,7 +4,6 @@ import {
   AlertCircle, CheckCircle, FileText, Loader2, Upload, Trash2, Sparkles,
   ArrowRight, RefreshCw, Download, ShieldCheck, X, Plus, ChevronDown
 } from 'lucide-react'
-import { jsPDF } from 'jspdf'
 import AppHeader from '../components/AppHeader'
 import Modal from '../components/ui/Modal'
 import { atsAPI, messageFrom } from '../services/api'
@@ -40,7 +39,8 @@ function downloadBlob(blob, filename) {
   URL.revokeObjectURL(url)
 }
 
-function exportPdf(text, filename = 'resume-draft.pdf') {
+async function exportPdf(text, filename = 'resume-draft.pdf') {
+  const { jsPDF } = await import('jspdf')
   const doc = new jsPDF({ unit: 'pt', format: 'a4' })
   const margin = 48
   const pageWidth = doc.internal.pageSize.getWidth()

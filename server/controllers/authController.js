@@ -98,7 +98,7 @@ export const requestOtp = async (req, res, next) => {
           ? {}
           : { $unset: { previousHash: '', previousSalt: '', previousExpiresAt: '' } }),
       },
-      { upsert: true, new: true, setDefaultsOnInsert: true },
+      { upsert: true, returnDocument: 'after', setDefaultsOnInsert: true },
     )
 
     let delivery
@@ -256,7 +256,7 @@ export const updateProfile = async (req, res, next) => {
     if (!Object.keys(updates).length) throw httpError('Nothing to update.')
 
     const user = await User.findByIdAndUpdate(req.user._id, updates, {
-      new: true,
+      returnDocument: 'after',
       runValidators: true,
     })
     if (!user) throw httpError('User not found.', 404)

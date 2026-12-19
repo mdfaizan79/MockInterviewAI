@@ -51,7 +51,7 @@ export function recognitionFallbackMessage(code) {
     case 'empty':
       return 'We did not catch any speech. Try again, or type your answer below.'
     case 'insecure':
-      return 'Microphone access needs HTTPS or localhost. Open MockAI on localhost or HTTPS, or type your answer below.'
+      return 'Microphone access requires a secure HTTPS connection. Open MockAI over HTTPS, or type your answer below.'
     case 'start':
       return 'Speech recognition could not start. Check your microphone, or type your answer below.'
     default:

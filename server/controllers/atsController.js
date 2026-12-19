@@ -386,7 +386,7 @@ const isLikelyResume = (text) => {
 }
 
 const safeJsonFromGemini = async (prompt, timeoutMs = 45000) => {
-  const model = getGeminiModel(process.env.GEMINI_MODEL || 'gemini-2.5-flash')
+  const model = getGeminiModel(process.env.GEMINI_MODEL || 'gemini-3.6-flash')
   const result = await withTimeout(model.generateContent(prompt), timeoutMs, 'AI analysis timed out. Please try again.')
   const raw = parseJSON(result.response.text())
   return raw

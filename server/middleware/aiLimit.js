@@ -19,7 +19,7 @@ export const aiDailyLimit = async (req, res, next) => {
     const usage = await AiUsage.findOneAndUpdate(
       { user: req.user._id, day },
       { $inc: { count: 1 }, $setOnInsert: { limit } },
-      { new: true, upsert: true, setDefaultsOnInsert: true },
+      { returnDocument: 'after', upsert: true, setDefaultsOnInsert: true },
     ).lean()
 
     if (usage.count > limit) {
@@ -47,7 +47,7 @@ export const aiDailyLimit = async (req, res, next) => {
         const usage = await AiUsage.findOneAndUpdate(
           { user: req.user._id, day },
           { $inc: { count: 1 } },
-          { new: true },
+          { returnDocument: 'after' },
         ).lean()
         if (usage && usage.count <= limit) return next()
         return res.status(429).json({

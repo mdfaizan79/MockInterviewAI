@@ -280,7 +280,7 @@ export const updateProfileDetails = async (req, res, next) => {
 
     if (!Object.keys(updates).length) throw httpError('Nothing to update.')
 
-    const user = await User.findByIdAndUpdate(req.user._id, updates, { new: true, runValidators: true })
+    const user = await User.findByIdAndUpdate(req.user._id, updates, { returnDocument: 'after', runValidators: true })
     if (!user) throw httpError('User not found.', 404)
     res.json({ success: true, user: publicUser(user) })
   } catch (error) {
@@ -317,7 +317,7 @@ export const saveResume = async (req, res, next) => {
     const user = await User.findByIdAndUpdate(
       req.user._id,
       { $set: { savedResume, skills: mergedSkills } },
-      { new: true, runValidators: true },
+      { returnDocument: 'after', runValidators: true },
     )
     if (!user) throw httpError('User not found.', 404)
     res.json({ success: true, user: publicUser(user), message: 'Resume saved to your profile.' })
@@ -345,7 +345,7 @@ export const updateSavedProjects = async (req, res, next) => {
           'savedResume.projects': projectItems.length,
         },
       },
-      { new: true, runValidators: true },
+      { returnDocument: 'after', runValidators: true },
     )
     if (!user) throw httpError('User not found.', 404)
     res.json({ success: true, user: publicUser(user), message: 'Projects updated.' })
@@ -358,7 +358,7 @@ export const updateSavedProjects = async (req, res, next) => {
 // @route DELETE /api/profile/resume
 export const deleteSavedResume = async (req, res, next) => {
   try {
-    const user = await User.findByIdAndUpdate(req.user._id, { $set: { savedResume: null } }, { new: true })
+    const user = await User.findByIdAndUpdate(req.user._id, { $set: { savedResume: null } }, { returnDocument: 'after' })
     if (!user) throw httpError('User not found.', 404)
     res.json({ success: true, user: publicUser(user), message: 'Saved resume deleted.' })
   } catch (error) {

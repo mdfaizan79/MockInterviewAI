@@ -2,7 +2,7 @@ import { GoogleGenerativeAI } from '@google/generative-ai'
 import fs from 'fs'
 import path from 'path'
 
-export const getGeminiModel = (modelName = process.env.GEMINI_MODEL || 'gemini-2.5-flash') => {
+export const getGeminiModel = (modelName = process.env.GEMINI_MODEL || 'gemini-3.6-flash') => {
   if (!process.env.GEMINI_API_KEY) throw new Error('GEMINI_API_KEY is not configured on the server')
   const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY)
   return genAI.getGenerativeModel({ model: modelName })

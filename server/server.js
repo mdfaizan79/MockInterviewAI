@@ -110,6 +110,7 @@ app.use(helmet({
     },
   },
   crossOriginResourcePolicy: { policy: 'cross-origin' },
+  frameguard: { action: 'deny' },
   referrerPolicy: { policy: 'strict-origin-when-cross-origin' },
 }))
 

@@ -76,7 +76,7 @@ const QUESTION_QUALITY_RULES = `Quality rules:
 const getModel = () => {
   if (!process.env.GEMINI_API_KEY) throw new Error('GEMINI_API_KEY is not configured on the server')
   const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY)
-  return genAI.getGenerativeModel({ model: process.env.GEMINI_MODEL || 'gemini-2.5-flash' })
+  return genAI.getGenerativeModel({ model: process.env.GEMINI_MODEL || 'gemini-3.6-flash' })
 }
 
 // ─── Helpers ────────────────────────────────────────────────
@@ -731,7 +731,7 @@ export const submitTest = async (req, res) => {
           evaluationWorker: undefined,
         },
       },
-      { new: true },
+      { returnDocument: 'after' },
     )
 
     if (!claimed) {
@@ -1198,7 +1198,7 @@ async function claimAndEvaluate(sessionId) {
         },
         $inc: { evaluationAttempts: 1 },
       },
-      { new: true },
+      { returnDocument: 'after' },
     ).select('_id').lean()
   } catch (error) {
     logger.error({ err: { message: error?.message } }, 'Evaluation claim failed')
