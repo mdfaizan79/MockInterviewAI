@@ -17,7 +17,7 @@ const COLUMNS = [
     links: [
       { label: 'ATS resume check', to: '/ats' },
       { label: 'Practice mistakes', to: '/practice' },
-      { label: 'Job description interview', to: '/jd' },
+      { label: 'Job description interview', to: '/jd-interview' },
       { label: 'Project deep dive', to: '/project-deepdive' },
     ],
   },
@@ -33,6 +33,11 @@ const COLUMNS = [
 ]
 
 export default function Footer() {
+  const columns = COLUMNS.map(column => ({
+    ...column,
+    links: column.links.filter(link => import.meta.env.DEV || link.to !== '/design'),
+  }))
+
   return (
     <footer className="relative mt-16 overflow-hidden border-t border-[var(--glass-border)] sm:mt-24">
       <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-[linear-gradient(90deg,transparent,rgba(124,92,255,.7),rgba(34,211,238,.5),transparent)]" />
@@ -67,7 +72,7 @@ export default function Footer() {
           </div>
 
           <div className="grid grid-cols-1 gap-6 xs:grid-cols-2 sm:grid-cols-3 sm:gap-8">
-            {COLUMNS.map(column => (
+            {columns.map(column => (
               <div key={column.title} className="min-w-0">
                 <h3 className="text-[11px] font-bold uppercase tracking-[0.18em] text-ink-muted">{column.title}</h3>
                 <ul className="mt-2.5 space-y-0.5 sm:mt-3.5 sm:space-y-1.5">

@@ -18,7 +18,7 @@ export default class ErrorBoundary extends Component {
 
   componentDidCatch(error, info) {
     this.setState({ info })
-    console.error('Unhandled UI error:', error, info)
+    if (import.meta.env.DEV) console.error('Unhandled UI error:', error, info)
   }
 
   handleReset = () => {
@@ -40,10 +40,12 @@ export default class ErrorBoundary extends Component {
           <p className="text-sm text-ink-muted mb-5">
             This page hit an unexpected error. You can go back to the home page and try again.
           </p>
-          <pre className="text-xs bg-canvas-soft border border-[var(--glass-border)] rounded-xl p-3 mb-6 overflow-y-auto overflow-x-hidden max-h-40 text-rose-300 break-words-safe whitespace-pre-wrap">
-            {error?.message || String(error)}
-            {info?.componentStack ? `\n${info.componentStack.split('\n').slice(0, 6).join('\n')}` : ''}
-          </pre>
+          {import.meta.env.DEV && (
+            <pre className="text-xs bg-canvas-soft border border-[var(--glass-border)] rounded-xl p-3 mb-6 overflow-y-auto overflow-x-hidden max-h-40 text-rose-300 break-words-safe whitespace-pre-wrap">
+              {error?.message || String(error)}
+              {info?.componentStack ? `\n${info.componentStack.split('\n').slice(0, 6).join('\n')}` : ''}
+            </pre>
+          )}
           <div className="flex flex-col xs:flex-row flex-wrap gap-3">
             <button onClick={this.handleReset} className="btn-primary min-h-11 flex items-center justify-center gap-2">
               <Home className="w-4 h-4 shrink-0" aria-hidden /> Go Home

@@ -1,0 +1,55 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version: [22]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: npm
+          cache-dependency-path: |
+            server/package-lock.json
+            client/package-lock.json
+
+      - name: Lint (syntax, import case, logger usage, JSON)
+        run: node scripts/lint.mjs
+
+      - name: Install server dependencies
+        working-directory: server
+        run: npm ci
+
+      - name: Server tests
+        working-directory: server
+        run: npm test
+
+      - name: Install client dependencies
+        working-directory: client
+        run: npm ci
+
+      - name: Client unit tests
+        working-directory: client
+        run: npm run test:unit
+
+      - name: Client production build
+        working-directory: client
+        run: npm run build
+
+      - name: Server production dependency audit (fail on high)
+        working-directory: server
+        run: npm audit --omit=dev --audit-level=high
+
+      - name: Client production dependency audit (fail on high)
+        working-directory: client
+        run: npm audit --omit=dev --audit-level=high
