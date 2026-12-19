@@ -48,11 +48,10 @@ const userSchema = new mongoose.Schema(
   { timestamps: true, minimize: false },
 )
 
-userSchema.pre('validate', function ensureIdentifier(next) {
+userSchema.pre('validate', function ensureIdentifier() {
   if (!this.email && !this.mobile) {
-    return next(new Error('A user needs an email or mobile number'))
+    throw new Error('A user needs an email or mobile number')
   }
-  next()
 })
 
 export default mongoose.model('User', userSchema)
