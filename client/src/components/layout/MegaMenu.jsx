@@ -152,7 +152,7 @@ export default function MegaMenu({
   return (
     <div
       ref={wrapRef}
-      className="relative"
+      className="relative shrink-0"
       onMouseEnter={fineHover ? () => onOpenChange(id) : undefined}
       onMouseLeave={fineHover ? () => { if (!wrapRef.current?.contains(document.activeElement)) onOpenChange(null) } : undefined}
     >
@@ -165,7 +165,7 @@ export default function MegaMenu({
         aria-expanded={open}
         aria-controls={`mega-${id}`}
         className={cx(
-          'inline-flex min-h-11 items-center gap-1.5 rounded-xl px-3 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--violet)]',
+          'inline-flex min-h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl px-2 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--violet)] xl:px-3',
           open || isActive
             ? 'bg-white/[0.07] text-ink shadow-[inset_0_1px_0_rgba(255,255,255,.08)]'
             : 'text-ink-muted hover:bg-white/[0.05] hover:text-ink',

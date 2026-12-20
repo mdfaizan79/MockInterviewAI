@@ -60,7 +60,7 @@ export default function ProfileMenu({ className = '', compact = false }) {
         aria-label="Open profile menu"
       >
         <Avatar avatar={user.avatar} name={user.name} size="sm" />
-        <span className={cx('min-w-0 max-w-[7rem] truncate text-sm font-semibold text-ink', compact ? 'hidden xl:block' : 'hidden sm:block')}>
+        <span className={cx('min-w-0 max-w-[7rem] truncate text-sm font-semibold text-ink', compact ? 'hidden 2xl:block' : 'hidden sm:block')}>
           {String(user.name || 'You').split(' ')[0]}
         </span>
         <ChevronDown className={cx('h-3.5 w-3.5 shrink-0 text-ink-muted transition-transform', open && 'rotate-180')} aria-hidden />

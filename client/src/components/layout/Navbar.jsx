@@ -17,7 +17,7 @@ import { prefetchRoute } from '../../lib/routePrefetch'
 const openPalette = () => window.dispatchEvent(new CustomEvent('mockai:palette'))
 
 const linkClass = (active) => cx(
-  'inline-flex min-h-11 items-center rounded-xl px-3 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--violet)]',
+  'inline-flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-xl px-2 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--violet)] xl:px-3',
   active
     ? 'bg-white/[0.08] text-ink shadow-[inset_0_1px_0_rgba(255,255,255,.08)]'
     : 'text-ink-muted hover:bg-white/[0.05] hover:text-ink',
@@ -103,16 +103,16 @@ export default function Navbar({ minimal = false }) {
           </Link>
 
           {!minimal && (
-            <nav className="ml-2 hidden min-w-0 items-center gap-0.5 lg:flex" aria-label="Main navigation">
+            <nav className="ml-2 hidden shrink-0 items-center gap-0.5 lg:flex" aria-label="Main navigation">
               {NAV_ITEMS.map(navItem)}
             </nav>
           )}
 
-          <div className="ml-auto flex min-w-0 shrink-0 items-center gap-1 xs:gap-1.5 sm:gap-2">
+          <div className="ml-auto flex min-w-0 shrink-0 items-center gap-1 xs:gap-1.5 sm:gap-2 lg:gap-1.5 xl:gap-2">
             <button
               type="button"
               onClick={openPalette}
-              className="hidden min-h-11 items-center gap-2 rounded-xl border border-[var(--glass-border)] bg-white/[0.04] px-3 py-2 text-xs font-medium text-ink-muted transition hover:border-violet-400/35 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--violet)] xl:inline-flex"
+              className="hidden min-h-11 items-center gap-2 whitespace-nowrap rounded-xl border border-[var(--glass-border)] bg-white/[0.04] px-3 py-2 text-xs font-medium text-ink-muted transition hover:border-violet-400/35 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--violet)] 2xl:inline-flex"
               aria-label="Open command palette"
             >
               <Search className="h-3.5 w-3.5" aria-hidden />
@@ -122,14 +122,14 @@ export default function Navbar({ minimal = false }) {
             <button
               type="button"
               onClick={openPalette}
-              className="inline-flex h-11 w-11 min-h-11 min-w-11 shrink-0 items-center justify-center rounded-xl border border-[var(--glass-border)] bg-white/[0.04] text-ink-muted transition hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--violet)] xl:hidden"
+              className="inline-flex h-11 w-11 min-h-11 min-w-11 shrink-0 items-center justify-center rounded-xl border border-[var(--glass-border)] bg-white/[0.04] text-ink-muted transition hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--violet)] 2xl:hidden"
               aria-label="Search"
             >
               <Command className="h-4 w-4" aria-hidden />
             </button>
 
-            <HelpMenu className="hidden md:block" />
-            <AiCreditsPill className="hidden xs:inline-flex" />
+            <HelpMenu className="hidden md:block lg:hidden xl:block" />
+            <AiCreditsPill className="hidden sm:inline-flex" />
             <NotificationBell className="hidden md:block" />
             <ThemeToggle size="sm" className="hidden md:inline-flex" />
             <ProfileMenu compact />
