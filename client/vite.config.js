@@ -9,7 +9,7 @@ export default defineConfig(({ mode }) => {
     plugins: [react()],
     server: {
       port: 5173,
-      // Local development only: proxy /api to the local Express server.
+      
       proxy: {
         '/api': { target: devApiTarget, changeOrigin: true },
       },
