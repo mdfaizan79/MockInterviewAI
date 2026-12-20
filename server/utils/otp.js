@@ -80,9 +80,16 @@ const getTransporter = () => {
     auth: process.env.SMTP_USER
       ? { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS }
       : undefined,
+    // Fail with a clear server error instead of hanging a login request when
+    // the SMTP host is unreachable or slow.
+    connectionTimeout: 15000,
+    greetingTimeout: 15000,
+    socketTimeout: 20000,
   })
   return transporter
 }
+
+const mailFrom = () => process.env.MAIL_FROM || 'MockAI <no-reply@mockai.local>'
 
 const emailHtml = (otp) => `
   <div style="font-family:Inter,Arial,sans-serif;max-width:520px;margin:0 auto;padding:28px;background:#f8fafc">
@@ -107,14 +114,47 @@ export const sendEmailOtp = async (to, otp) => {
     return { dev: true, sentVia: 'console' }
   }
 
-  await transport.sendMail({
-    from: process.env.MAIL_FROM || 'MockAI <no-reply@mockai.local>',
-    to,
-    subject: `${otp} is your MockAI sign-in code`,
-    text: `Your MockAI verification code is ${otp}. It expires in ${Math.round(OTP_TTL_MS / 60000)} minutes.`,
-    html: emailHtml(otp),
-  })
-  return { dev: false, sentVia: 'email' }
+  try {
+    const info = await transport.sendMail({
+      from: mailFrom(),
+      to,
+      subject: `${otp} is your MockAI sign-in code`,
+      text: `Your MockAI verification code is ${otp}. It expires in ${Math.round(OTP_TTL_MS / 60000)} minutes.`,
+      html: emailHtml(otp),
+    })
+
+    const accepted = Array.isArray(info?.accepted) ? info.accepted : []
+    const rejected = Array.isArray(info?.rejected) ? info.rejected : []
+    if (!accepted.length || rejected.length) {
+      logger.error(
+        { to: maskIdentifier(to), accepted: accepted.length, rejected: rejected.length },
+        'OTP email was rejected by the SMTP server',
+      )
+      throw httpError('The email server rejected that recipient address. Check the address and try again.', 502)
+    }
+
+    logger.info(
+      { to: maskIdentifier(to), messageId: info.messageId },
+      'OTP email accepted by SMTP server',
+    )
+    return { dev: false, sentVia: 'email' }
+  } catch (error) {
+    if (error.status) throw error
+    logger.error(
+      {
+        to: maskIdentifier(to),
+        code: error?.code,
+        responseCode: error?.responseCode,
+        command: error?.command,
+        reason: String(error?.message || '').slice(0, 240),
+      },
+      'OTP email delivery failed',
+    )
+    const message = ['EAUTH', 'ENOAUTH'].includes(error?.code)
+      ? 'Email delivery is not configured correctly on the server.'
+      : 'Could not send the verification email. Please try again.'
+    throw httpError(message, 502)
+  }
 }
 
 // ── SMS (MSG91 or Twilio) ───────────────────────────────────
@@ -192,23 +232,24 @@ export const sendSmsOtp = async (to, otp) => {
 }
 
 /**
- * Deliver an OTP. In development the code is always printed to the server
- * console so the flow can be tested without a paid SMS/email provider.
+ * Deliver an OTP. When no email/SMS provider is configured in development the
+ * code is printed to the server console so the flow can be tested locally.
+ * Only that console fallback is reported as `dev: true` to the client.
  */
 export const deliverOtp = async ({ channel, identifier, otp }) => {
   const delivery = channel === 'email'
     ? await sendEmailOtp(identifier, otp)
     : await sendSmsOtp(identifier, otp)
 
-  if (!isProduction()) {
+  if (delivery?.dev && !isProduction()) {
     const minutes = Math.round(OTP_TTL_MS / 60000)
     logger.info(
       { channel, identifier: maskIdentifier(identifier), devCode: otp, expiresInMinutes: minutes },
-      'Development OTP (never logged in production)',
+      'Development OTP printed to console (no delivery provider configured)',
     )
   }
 
-  return { ...delivery, dev: !isProduction() || delivery.dev }
+  return { ...delivery, dev: Boolean(delivery?.dev) }
 }
 
 /** Startup sanity check for delivery configuration (production only). */
