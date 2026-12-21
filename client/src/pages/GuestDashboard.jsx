@@ -40,8 +40,7 @@ export default function GuestDashboard() {
   )
   const drawerIndex = drawerFeature ? features.findIndex(feature => feature.id === drawerFeature.id) : -1
 
-  // Guide SEO, Open Graph and FAQ JSON-LD are applied only while the guest view
-  // is mounted and restored before the signed-in dashboard takes over.
+
   useEffect(() => applyGuideSeo(), [])
 
   const clearFeatureHash = useCallback(() => {
