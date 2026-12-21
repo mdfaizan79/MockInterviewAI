@@ -25,6 +25,7 @@ const CLOSED_LOGIN = { open: false, returnTo: DEFAULT_RETURN_TO, featureName: ''
  * Public read-only Feature Guide rendered on /dashboard for logged-out
  * visitors. It never calls dashboard or AI endpoints; every preview is static.
  */
+
 export default function GuestDashboard() {
   const location = useLocation()
   const navigate = useNavigate()
@@ -42,6 +43,7 @@ export default function GuestDashboard() {
 
   // Guide SEO, Open Graph and FAQ JSON-LD are applied only while the guest view
   // is mounted and restored before the signed-in dashboard takes over.
+  
   useEffect(() => applyGuideSeo(), [])
 
   const clearFeatureHash = useCallback(() => {
