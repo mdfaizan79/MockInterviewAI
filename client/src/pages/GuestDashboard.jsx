@@ -21,7 +21,10 @@ import { applyGuideSeo } from '../lib/seo'
 
 const CLOSED_LOGIN = { open: false, returnTo: DEFAULT_RETURN_TO, featureName: '' }
 
-
+/**
+ * Public read-only Feature Guide rendered on /dashboard for logged-out
+ * visitors. It never calls dashboard or AI endpoints; every preview is static.
+ */
 
 export default function GuestDashboard() {
   const location = useLocation()
