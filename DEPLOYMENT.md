@@ -77,7 +77,8 @@ Copy `server/.env.example` for local use; set production values as Fly secrets. 
 | `GEMINI_API_KEY` | yes | — | Google AI key (billing enabled) |
 | `GEMINI_MODEL` | no | `gemini-3.6-flash` | Model name |
 | `GEMINI_TIMEOUT_MS` | no | `110000` | Per-request AI timeout cap (below request timeout) |
-| `AI_DAILY_LIMIT` | no | `50` | Shared daily Gemini calls per user (Asia/Kolkata day) |
+| `AI_DAILY_LIMIT` | no | `50` | Shared daily AI credits per user (Asia/Kolkata day). Single-call routes cost 1; test/JD generation costs up to 5 |
+| `AI_RATE_LIMIT_MAX` / `AI_RATE_WINDOW_MS` | no | `30` / `300000` | Shared per-user AI request burst limit across all AI routes |
 | `FOLLOWUP_RATE_LIMIT_IP` / `FOLLOWUP_RATE_LIMIT_USER` / `VOICE_TRANSCRIBE_RATE_LIMIT` | no | `30` / `60` / `30` | Additional AI route limits (MongoDB shared) |
 | `FOLLOWUP_DECISION_TIMEOUT_MS` | no | `20000` | Follow-up decision timeout |
 | `REQUEST_TIMEOUT_MS` | no | `120000` | Node HTTP request timeout |

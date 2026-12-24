@@ -107,7 +107,7 @@ Open `server/.env` and add your real values:
 
 ```env
 GEMINI_API_KEY=your_real_gemini_api_key
-GEMINI_MODEL=gemini-2.5-flash
+GEMINI_MODEL=gemini-3.6-flash
 MONGO_URI=mongodb://127.0.0.1:27017/mock-interview
 PORT=5001
 ```

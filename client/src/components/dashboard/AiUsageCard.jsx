@@ -28,9 +28,9 @@ export default function AiUsageCard({ usage }) {
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
           <h3 className="inline-flex items-center gap-1.5 font-display text-sm font-semibold text-ink">
-            <Sparkles className="h-4 w-4 text-violet-300" aria-hidden /> AI actions today
+            <Sparkles className="h-4 w-4 text-violet-300" aria-hidden /> AI credits today
           </h3>
-          <p className="mt-0.5 break-words-safe text-xs text-ink-muted">Counted per Asia/Kolkata day.</p>
+          <p className="mt-0.5 break-words-safe text-xs text-ink-muted">Counted per Asia/Kolkata day. Heavier features use more credits.</p>
         </div>
         <span className={cx(
           'shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.08em]',
@@ -51,7 +51,7 @@ export default function AiUsageCard({ usage }) {
       </p>
 
       <p className="mt-2 text-[10px] leading-snug text-ink-muted/80">
-        Per-feature AI usage is not tracked yet, so this is a daily total only.
+        Per-feature credit usage is not tracked yet, so this is a daily total only.
       </p>
     </div>
   )

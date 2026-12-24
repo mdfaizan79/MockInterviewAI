@@ -226,7 +226,51 @@ export const getPracticeItem = async (req, res) => {
   }
 }
 
-function isAnswerCorrect(item, userAnswer) {
+const SHORT_STOP_WORDS = new Set(['a', 'an', 'the'])
+const NEGATION_RE = /\b(not|no|never|neither|nor|without|cannot|can't|isn't|aren't|doesn't|don't)\b/i
+
+const shortAnswerText = (value) =>
+  normalize(value)
+    .replace(/[.!?,;:]+$/g, '')
+    .replace(/^["'`]+|["'`]+$/g, '')
+    .trim()
+
+const shortAnswerTokens = (value) =>
+  (shortAnswerText(value).match(/[a-z0-9]+(?:[+#]|\.[a-z0-9]+)*/g) || [])
+    .filter(token => !SHORT_STOP_WORDS.has(token))
+
+export function isShortAnswerCorrect(userAnswer, correctAnswer) {
+  const given = shortAnswerText(userAnswer)
+  const correct = shortAnswerText(correctAnswer)
+  if (!given || !correct) return false
+  if (given === correct) return true
+
+  const givenTokens = shortAnswerTokens(given)
+  const correctTokens = shortAnswerTokens(correct)
+  if (!givenTokens.length || !correctTokens.length) return false
+
+  const givenPhrase = givenTokens.join(' ')
+  const correctPhrase = correctTokens.join(' ')
+  if (givenPhrase === correctPhrase) return true
+  if (NEGATION_RE.test(given) !== NEGATION_RE.test(correct)) return false
+
+  const paddedGiven = ` ${givenPhrase} `
+  const paddedCorrect = ` ${correctPhrase} `
+
+  // Given answer contains the complete key answer on token boundaries.
+  if (correctTokens.length <= 8 && paddedGiven.includes(paddedCorrect)) return true
+
+  // Given answer is a substantive partial of a longer key answer.
+  if (
+    givenTokens.length <= correctTokens.length &&
+    givenTokens.length >= Math.ceil(correctTokens.length * 0.6) &&
+    paddedCorrect.includes(paddedGiven)
+  ) return true
+
+  return false
+}
+
+export function isAnswerCorrect(item, userAnswer) {
   const given = normalize(userAnswer)
   const correct = normalize(item.correctAnswer)
   if (!given) return false
@@ -243,16 +287,11 @@ function isAnswerCorrect(item, userAnswer) {
   if (item.type === 'true_false') {
     return given === correct
   }
-  // fill_blank / short_answer: be lenient for fill blank, strict-ish for short answer
   if (item.type === 'fill_blank') {
-    return given === correct || given.replace(/[`"']/g,'') === correct.replace(/[`"']/g,'')
+    const normalizeBlank = (value) => value.replace(/[`"']/g, '')
+    return given === correct || normalizeBlank(given) === normalizeBlank(correct)
   }
-  // short_answer: simple normalization compare; accept if contains key answer or exact. 
-  if (given === correct) return true
-  // allow close match: if user answer contains the correct answer (for short factual)
-  if (correct.length <= 60 && given.includes(correct)) return true
-  if (given.length <= 60 && correct.includes(given) && given.length >= Math.max(3, correct.length * 0.6)) return true
-  return false
+  return isShortAnswerCorrect(given, correct)
 }
 
 // POST /api/practice/:id/review

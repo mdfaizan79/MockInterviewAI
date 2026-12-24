@@ -79,6 +79,9 @@ export function validateEnv(env = process.env) {
     ['EVAL_STALE_AFTER_MS', 10000, 3600000],
     ['EVAL_MAX_ATTEMPTS', 1, 20],
     ['GEMINI_TIMEOUT_MS', 5000, 300000],
+    ['AI_DAILY_LIMIT', 1, 100000],
+    ['AI_RATE_LIMIT_MAX', 1, 100000],
+    ['AI_RATE_WINDOW_MS', 1000, 86400000],
   ]
   for (const [name, min, max] of numericVars) {
     const raw = env[name]

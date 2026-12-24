@@ -1,8 +1,8 @@
 # 🔐 Auth, Profile, History & PDF Reports — Setup & Testing
 
-This document covers the account layer added on top of the existing MockAI
-interview flow. Guest interviews still work exactly as before; logging in only
-adds saved history, profile stats, badges and downloadable reports.
+This document covers the account layer on top of the MockAI interview flow.
+Every interview flow requires a signed-in account; logging in links saved
+history, profile stats, badges and downloadable reports to that user.
 
 ---
 
@@ -14,10 +14,10 @@ adds saved history, profile stats, badges and downloadable reports.
 | OTP delivery | Nodemailer (SMTP) for email, MSG91 **or** Twilio (REST) for SMS. |
 | Dev OTP | In development the code is printed to the **server console**. |
 | OTP security | HMAC-SHA256 hash + random salt, 5-minute expiry (with a 60-second grace window), 5 attempts, 30-second resend cooldown, per-IP rate limits. The previous code stays valid until its own expiry after a resend. |
-| Session | JWT in an `httpOnly` cookie (`SameSite=Lax`, `Secure` in production). |
+| Session | JWT in an `httpOnly` cookie (`SameSite=Lax`, `Secure` in production). Logout increments `tokenVersion`, revoking all previously issued tokens for the user. |
 | Profile | Name, emoji/image avatar, email/mobile, skills, total tests, average/best score, progress chart and sticker badges. |
 | History | Every session created while logged in is linked to the user and listed with date, technologies and score. |
-| Ownership | A logged-in user can only read/submit their own sessions. Guest sessions keep their capability URL. |
+| Ownership | Requests without a valid session receive `401`; a logged-in user can only read/submit their own sessions. |
 | Report | “Download Report” generates a branded vector PDF with scores, strengths, weak areas, improvement plan and badges. |
 | UI | Glass/gradient cards, page transitions, skeletons, empty/error states, dark mode, hover effects, confetti for ≥ 80%, reduced-motion support, original SVG sticker badges. |
 
@@ -146,27 +146,30 @@ extra CORS setup.
 | POST | `/api/auth/request-otp` | — | Send an OTP (`{ identifier, name? }`) |
 | POST | `/api/auth/verify-otp` | — | Verify OTP, create user if needed, set cookie |
 | GET | `/api/auth/me` | optional | Current user or `null` |
-| POST | `/api/auth/logout` | — | Clear the auth cookie |
+| POST | `/api/auth/logout` | — | Revoke issued tokens and clear the auth cookie |
 | PATCH | `/api/auth/profile` | required | Update name, avatar, skills |
 | GET | `/api/profile` | required | Profile + stats + progress + badges |
 | GET | `/api/history?page=1&limit=10&status=evaluated` | required | Paginated own history |
-| POST | `/api/test/generate` | optional | Links the new session to the logged-in user |
-| GET/POST | `/api/test/:id`, `/api/test/:id/submit`, `/api/test/:id/status` | optional | Owned sessions require the owner |
-| GET | `/api/results/:id` | optional | Owned results require the owner |
+| POST | `/api/test/generate` | required | Links the new session to the logged-in user |
+| GET/POST | `/api/test/:id`, `/api/test/:id/submit`, `/api/test/:id/status` | required | Owned sessions require the owner |
+| GET | `/api/results/:id` | required | Owned results require the owner |
 
-“Optional” means guests can still use the endpoint, but sessions owned by a
-user are protected by the JWT cookie.
+All interview, result, resume, AI and profile endpoints require a valid JWT
+cookie. After logout, previously issued tokens are rejected by `attachUser`.
 
 ---
 
 ## 6. Testing checklist
 
-### A. Guest flow still works
+### A. Auth is required
 
 1. Log out (or use a private window).
-2. Upload a resume → choose stacks → generate → submit → results.
-3. Confirm results load and “Download Report” works.
-4. Reopen the result URL in the same browser — it still loads (capability URL).
+2. Try to open an interview, upload a resume or call `/api/test/generate`: the
+   API returns `401` and the UI redirects to `/login`.
+3. After logging in, upload a resume → choose stacks → generate → submit →
+   results; confirm results load and “Download Report” works.
+4. Log out and replay the old cookie: `attachUser` rejects it because the
+   user's `tokenVersion` was incremented on logout.
 
 ### B. Email/mobile login (development)
 
@@ -242,12 +245,16 @@ curl -b cookies.txt -X POST http://localhost:5001/api/auth/logout
 - Auth uses an `httpOnly` JWT cookie, so JavaScript cannot read the token.
 - Auth endpoints are rate-limited per IP; OTPs additionally enforce a resend
   cooldown and a hard attempt limit.
-- Session and result routes call `ownsSession()`: a session linked to a user is
-  only readable/submittable by that user. Guest sessions (no `user`) keep the
-  existing capability-URL behaviour.
+- Logout increments `tokenVersion` on the user, so every previously issued JWT
+  for that user is rejected on the next request.
+- Session and result routes call `ownsSession()`: a session is only
+  readable/submittable by its owning user.
+- State-changing requests from browsers are checked against `CLIENT_ORIGIN`
+  (plus same-host and dev localhost); cross-site requests return `403`.
 - Set `JWT_SECRET` and `OTP_SECRET` to strong random values in production.
-- The in-memory rate limiter is per process. For multiple API instances, use a
-  shared store such as Redis.
+- Rate limits and the daily AI quota are shared through MongoDB, so they apply
+  across multiple API instances. The limiter falls back to in-memory only when
+  MongoDB is disconnected.
 
 ---
 

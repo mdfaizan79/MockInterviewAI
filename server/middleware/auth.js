@@ -23,7 +23,10 @@ const cookieOptions = () => {
 }
 
 export const signToken = (user) =>
-  jwt.sign({ sub: String(user._id) }, jwtSecret(), {
+  jwt.sign({
+    sub: String(user._id),
+    tv: Number(user.tokenVersion) || 0,
+  }, jwtSecret(), {
     expiresIn: process.env.JWT_EXPIRES_IN || '7d',
   })
 
@@ -51,7 +54,9 @@ export const attachUser = async (req, res, next) => {
   try {
     const payload = jwt.verify(token, jwtSecret())
     const user = await User.findById(payload.sub).lean()
-    if (user) req.user = user
+    const tokenVersion = Number(payload.tv) || 0
+    const userVersion = Number(user?.tokenVersion) || 0
+    if (user && tokenVersion === userVersion) req.user = user
     else clearAuthCookie(res)
   } catch {
     clearAuthCookie(res)

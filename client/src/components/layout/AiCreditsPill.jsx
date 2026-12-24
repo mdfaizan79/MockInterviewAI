@@ -41,8 +41,8 @@ export default function AiCreditsPill({ className = '', compact = false }) {
       ? 'border-amber-400/40 bg-amber-400/10 text-amber-200'
       : 'border-lime-400/30 bg-lime-400/[0.08] text-lime-200'
   const dot = remaining === 0 ? 'bg-rose-400' : ratio < 0.2 ? 'bg-amber-400' : 'bg-lime-400'
-  const text = `${remaining} of ${limit} AI actions left today`
-  const tooltip = `${remaining} of ${limit} AI actions left today. ${resetLabel(usage.resetsAt)}.`
+  const text = `${remaining} of ${limit} AI credits left today`
+  const tooltip = `${remaining} of ${limit} AI credits left today. ${resetLabel(usage.resetsAt)}.`
 
   return (
     <Tooltip content={tooltip} side="bottom">

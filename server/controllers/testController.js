@@ -622,9 +622,12 @@ export const generateTest = async (req, res) => {
     })
   } catch (error) {
     logger.error({ err: { message: error?.message, name: error?.name } }, 'Test generation failed')
+    const production = process.env.NODE_ENV === 'production'
     res.status(502).json({
       success: false,
-      message: `Failed to generate test: ${error.message}`,
+      message: production
+        ? 'Failed to generate test. Please try again later.'
+        : `Failed to generate test: ${error.message}`,
     })
   }
 }
@@ -1052,7 +1055,7 @@ verdict: "correct" | "partial" | "incorrect"`
 
       const diff = normalizeDifficulty(question.difficulty)
       difficultyScores[diff].total += 1
-      if (correct) difficultyScores[diff].got += 1
+      difficultyScores[diff].got += partialScore
 
       const type = normalizeType(question.type)
       if (!typeScores[type]) typeScores[type] = { got: 0, total: 0 }

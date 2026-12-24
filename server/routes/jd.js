@@ -2,6 +2,7 @@ import express from 'express'
 import multer from 'multer'
 import path from 'path'
 import { requireAuth } from '../middleware/auth.js'
+import { aiUserRateLimit, aiQuota } from '../middleware/aiGuards.js'
 import { analyzeJobDescription, generateJDTest } from '../controllers/jdController.js'
 
 const upload = multer({
@@ -27,7 +28,10 @@ const uploadSingle = (req, res, next) => {
 const router = express.Router()
 router.use(requireAuth)
 
-router.post('/analyze', uploadSingle, analyzeJobDescription)
-router.post('/generate-test', express.json({ limit: '1mb' }), generateJDTest)
+const analyzeQuota = aiQuota(2)
+const generateTestQuota = aiQuota(4)
+
+router.post('/analyze', uploadSingle, aiUserRateLimit, analyzeQuota, analyzeJobDescription)
+router.post('/generate-test', express.json({ limit: '1mb' }), aiUserRateLimit, generateTestQuota, generateJDTest)
 
 export default router

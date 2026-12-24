@@ -10,6 +10,7 @@ import crypto from 'crypto'
 import pinoHttp from 'pino-http'
 import logger from './utils/logger.js'
 import { attachUser } from './middleware/auth.js'
+import { createCsrfProtection } from './middleware/csrf.js'
 
 let env
 try {
@@ -167,6 +168,9 @@ app.use(cors({
   exposedHeaders: ['X-Request-Id'],
   maxAge: 600,
 }))
+
+// Reject cross-site state-changing requests before parsing bodies or hitting routes.
+app.use(createCsrfProtection({ allowedOrigins: env.clientOrigins, production }))
 
 app.use(compression())
 app.use(express.json({ limit: '2mb' }))

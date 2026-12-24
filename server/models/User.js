@@ -43,6 +43,8 @@ const userSchema = new mongoose.Schema(
     links: { type: linkSchema, default: () => ({}) },
     savedResume: { type: savedResumeSchema, default: null },
     weeklyGoal: { type: Number, min: 1, max: 20, default: 3 },
+    // Incremented on logout to invalidate previously issued JWTs.
+    tokenVersion: { type: Number, default: 0 },
     lastLoginAt: Date,
   },
   { timestamps: true, minimize: false },

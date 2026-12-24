@@ -223,9 +223,16 @@ export const getMe = (req, res) => {
   res.json({ success: true, user: req.user ? publicUser(req.user) : null })
 }
 
-// @desc  Clear the auth cookie
+// @desc  Revoke issued tokens and clear the auth cookie
 // @route POST /api/auth/logout
-export const logout = (req, res) => {
+export const logout = async (req, res) => {
+  if (req.user?._id) {
+    try {
+      await User.updateOne({ _id: req.user._id }, { $inc: { tokenVersion: 1 } })
+    } catch (error) {
+      logger.warn({ err: { message: error?.message, name: error?.name } }, 'Could not revoke tokens on logout')
+    }
+  }
   clearAuthCookie(res)
   res.json({ success: true, message: 'Logged out.' })
 }

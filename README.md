@@ -1,7 +1,7 @@
 # 🚀 MockAI - AI Powered Technical Mock Interview Platform
 
 <p align="center">
-  <img src="https://img.shields.io/badge/React-19-blue?logo=react" />
+  <img src="https://img.shields.io/badge/React-18-blue?logo=react" />
   <img src="https://img.shields.io/badge/Vite-Fast-purple?logo=vite" />
   <img src="https://img.shields.io/badge/Node.js-Backend-green?logo=node.js" />
   <img src="https://img.shields.io/badge/Express.js-API-black?logo=express" />
@@ -38,12 +38,12 @@ After the interview, MockAI evaluates the answers using **Google Gemini AI** and
 - Nodemailer (SMTP) for email, MSG91 or Twilio for SMS
 - Development mode prints the OTP to the server console (never sent to the browser)
 - Hashed OTPs, 5-minute expiry, 5 attempts, resend cooldown and rate limiting
-- JWT stored in an httpOnly cookie, with logout
+- JWT stored in an httpOnly cookie, with logout and server-side token revocation
 - Profile page: avatar, skills, total tests, average/best score, progress chart and badges
 - Interview history with date, technologies and score
 - Sessions are linked to the logged-in user and only visible to that user
 - Branded PDF report download with scores, strengths, weak areas, improvement plan and badges
-- Guest interviews still work — logging in is optional
+- All interview flows require a signed-in account
 
 See **[AUTH_PROFILE_SETUP.md](./AUTH_PROFILE_SETUP.md)** for provider setup and the full testing checklist.
 
@@ -397,7 +397,12 @@ MONGO_URI=your_mongodb_uri
 
 GEMINI_API_KEY=your_gemini_key
 
-GEMINI_MODEL=gemini-2.5-flash
+GEMINI_MODEL=gemini-3.6-flash
+
+# AI usage limits
+AI_DAILY_LIMIT=50
+AI_RATE_LIMIT_MAX=30
+AI_RATE_WINDOW_MS=300000
 
 # Auth
 JWT_SECRET=replace_with_a_long_random_string
@@ -482,18 +487,20 @@ paid providers — the OTP is printed in the server console.
 
 ✔ OTPs hashed (HMAC-SHA256 + salt), expire in 5 minutes and are limited to 5 attempts
 
-✔ JWT stored in an httpOnly cookie; users can only access their own sessions and results
+✔ JWT stored in an httpOnly cookie; logout revokes previously issued tokens; users can only access their own sessions and results
 
 ✔ Auth endpoints rate-limited per IP, with a resend cooldown
+
+✔ State-changing requests checked against allowlisted origins (CSRF protection)
+
+✔ Per-user AI rate limit and weighted daily AI quota shared across every AI route
 
 ---
 
 # 🚀 Future Enhancements
 
-- 🔐 User Authentication
 - 📧 Email Reports
 - 🌍 Multi-language Support
-- 🎙 Voice Interviews
 - 💻 Live Coding Editor
 - 🎥 Video Interviews
 - 📱 Mobile App

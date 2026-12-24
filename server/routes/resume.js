@@ -3,6 +3,7 @@ import multer from 'multer'
 import path from 'path'
 import { parseResume } from '../controllers/resumeController.js'
 import { requireAuth } from '../middleware/auth.js'
+import { aiUserRateLimit, aiQuota } from '../middleware/aiGuards.js'
 
 // Keep uploads in memory: no persistent disk is needed and nothing is left
 // behind on ephemeral hosts.
@@ -32,6 +33,8 @@ const uploadSingle = (req, res, next) => {
   })
 }
 
-router.post('/parse', requireAuth, uploadSingle, parseResume)
+const parseQuota = aiQuota(1)
+
+router.post('/parse', requireAuth, uploadSingle, aiUserRateLimit, parseQuota, parseResume)
 
 export default router
