@@ -5,6 +5,13 @@ import Logo from './layout/Logo'
 import ThemeToggle from './ui/ThemeToggle'
 import { useAuth } from '../context/AuthContext'
 
+const LANDING_LINKS = [
+  { label: 'How it works', href: '/#how' },
+  { label: 'Features', href: '/#features' },
+  { label: 'Proof score', href: '/#proof' },
+  { label: 'FAQ', href: '/#faq' },
+]
+
 /**
  * Header entry point used by every page.
  *
@@ -16,10 +23,11 @@ export default function AppHeader({ minimal = false }) {
 
   if (loading) {
     return (
-      <header className="sticky top-0 z-40 w-full pt-2 sm:pt-3">
+      <header className="sticky top-0 z-40 w-full pt-2 sm:pt-4">
         <div className="page-shell">
-          <div className="flex min-h-[var(--nav-height)] items-center rounded-2xl border border-white/[0.06] bg-[color:var(--glass-bg)] px-4 backdrop-blur-md">
+          <div className="flex min-h-[var(--nav-height)] items-center justify-between rounded-2xl border border-[var(--glass-border)] bg-[color:var(--glass-bg)] px-3 shadow-[var(--glass-inner),var(--shadow-sm)] backdrop-blur-xl sm:px-4">
             <Logo size="sm" />
+            <span className="skeleton h-9 w-24 rounded-xl" aria-hidden />
           </div>
         </div>
       </header>
@@ -31,16 +39,32 @@ export default function AppHeader({ minimal = false }) {
   return (
     <header className="sticky top-0 z-40 w-full pt-2 sm:pt-4">
       <div className="page-shell">
-        <div className="flex min-h-[var(--nav-height)] min-w-0 items-center gap-2 rounded-2xl border border-white/[0.06] bg-[color:var(--glass-bg)] px-2.5 backdrop-blur-md sm:gap-3 sm:px-4">
-          <Link to="/" className="inline-flex min-h-11 shrink-0 items-center rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--violet)]">
+        <div className="relative flex min-h-[var(--nav-height)] min-w-0 items-center gap-2 overflow-hidden rounded-2xl border border-[var(--glass-border)] bg-[color:var(--glass-bg)] px-2.5 shadow-[var(--glass-inner),var(--shadow-md)] backdrop-blur-xl sm:gap-3 sm:px-4">
+          <span
+            aria-hidden
+            className="pointer-events-none absolute inset-x-8 top-0 h-px bg-[linear-gradient(90deg,transparent,rgba(124,92,255,.55),rgba(34,211,238,.4),transparent)]"
+          />
+          <Link
+            to="/"
+            className="inline-flex min-h-11 shrink-0 items-center rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--violet)]"
+          >
             <Logo size="sm" />
           </Link>
 
           {!minimal && (
-            <nav className="ml-4 hidden items-center gap-1 lg:flex" aria-label="Landing">
-              <a href="/#how" className="inline-flex min-h-11 items-center rounded-xl px-3 text-sm font-semibold text-ink-muted transition hover:bg-white/[0.05] hover:text-ink">How it works</a>
-              <a href="/#features" className="inline-flex min-h-11 items-center rounded-xl px-3 text-sm font-semibold text-ink-muted transition hover:bg-white/[0.05] hover:text-ink">Features</a>
-              <a href="/#faq" className="inline-flex min-h-11 items-center rounded-xl px-3 text-sm font-semibold text-ink-muted transition hover:bg-white/[0.05] hover:text-ink">FAQ</a>
+            <nav
+              className="mx-auto hidden items-center gap-0.5 rounded-xl border border-[var(--glass-border)] bg-[color:var(--glass-bg)] p-1 lg:flex"
+              aria-label="Landing"
+            >
+              {LANDING_LINKS.map(link => (
+                <a
+                  key={link.href}
+                  href={link.href}
+                  className="inline-flex min-h-9 items-center rounded-lg px-3 text-[13px] font-semibold text-ink-muted transition hover:bg-white/[0.05] hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--violet)]"
+                >
+                  {link.label}
+                </a>
+              ))}
             </nav>
           )}
 
