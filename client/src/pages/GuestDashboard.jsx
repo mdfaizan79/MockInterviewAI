@@ -98,7 +98,7 @@ export default function GuestDashboard() {
     setDrawerId(current => (current === id ? current : id))
   }, [location.hash, features])
 
-
+ // Deep links such as /dashboard#how-it-works or palette jumps scroll to non-drawer sections. 
   useEffect(() => {
     if (!location.hash || location.hash.startsWith('#feature-')) return undefined
     const id = location.hash.slice(1)
