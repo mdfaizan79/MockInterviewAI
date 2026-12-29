@@ -111,7 +111,7 @@ export default function GuestDashboard() {
     return () => window.clearTimeout(timer)
   }, [location.hash, reduce])
 
-
+ // Scroll the recommended card into view after the finder highlights it. 
   useEffect(() => {
     if (!highlightedId) return undefined
     const timer = window.setTimeout(() => {
